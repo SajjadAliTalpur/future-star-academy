@@ -85,7 +85,7 @@ tbody tr:nth-child(even){background:#f7fafd}
 .video-card h4{margin:10px 0 4px;font-size:.98rem;line-height:1.4}
 .video-card a{font-size:.9rem}
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-/* v1.4.24: main-page polish — reveal on scroll, hero entrance, card hover lift, quotes, courses, slider */
+/* v1.4.25: main-page polish — reveal on scroll, hero entrance, card hover lift, quotes, courses, slider */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 @keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -97,7 +97,7 @@ tbody tr:nth-child(even){background:#f7fafd}
 .quote-nav{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .course-card ul{margin:10px 0 0;padding-left:20px}
 .course-card li{margin:4px 0}
-/* v1.4.24: Our Faculty cards */
+/* v1.4.25: Our Faculty cards */
 .faculty-card{text-align:center;padding:24px 18px}
 .faculty-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 12px;display:block;background:#e8edf5}
 .faculty-initial{display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:var(--blue)}
@@ -211,7 +211,7 @@ body *{visibility:hidden}
 .stat.pink{background:linear-gradient(135deg,#a4137a,#e0529b)}
 .stat.amber{background:linear-gradient(135deg,#b45309,#f59e0b)}
 .stat.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}
-/* ---------- v1.4.24: portal dashboards (student / parent / teacher) ---------- */
+/* ---------- v1.4.25: portal dashboards (student / parent / teacher) ---------- */
 #studentPanel .modal-box.portal-box,#parentPanel .modal-box.portal-box,#teacherPanel .modal-box.portal-box{max-width:1180px;padding:0;min-height:calc(100vh - 48px);overflow:hidden}
 .portal-head{background:linear-gradient(120deg,#0b3d91,#1565d8 55%,#0aa5a0);color:#fff;padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .portal-head .portal-logo{width:56px;height:56px;border-radius:50%;background:#fff;padding:3px;flex-shrink:0}
@@ -220,15 +220,15 @@ body *{visibility:hidden}
 .portal-head .btn{margin-left:auto}
 .portal-head .btn.outline{background:#fff;border-color:#fff;color:var(--blue) !important}
 .portal-head{position:relative}
-/* v1.4.24: dashboard-open state — public page disappears, background scroll locks */
+/* v1.4.25: dashboard-open state — public page disappears, background scroll locks */
 html.portal-open,body.portal-open{overflow:hidden !important;height:100%}
 body.portal-open>*:not(.modal):not(#printArea){display:none !important}
 body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{background:#eef2f8}
-/* v1.4.24: red-circle-X close control, top right of each dashboard header */
+/* v1.4.25: red-circle-X close control, top right of each dashboard header */
 .dash-close{width:34px;height:34px;min-width:34px;border-radius:50%;background:#b91c1c;color:#fff;border:2px solid rgba(255,255,255,.9);font-size:17px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0}
 .dash-close:hover{background:#991b1b}
 .portal-head .dash-close{align-self:flex-start;margin-top:2px}
-/* v1.4.24: one unified admin theme — same language as the dashboard */
+/* v1.4.25: one unified admin theme — same language as the dashboard */
 #adminPanel .admin-main h4{color:var(--blue);font-size:1.05rem;margin:22px 0 8px}
 #adminPanel .admin-main h4:first-child{margin-top:6px}
 #adminPanel .admin-main .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(11,61,145,.05)}
@@ -247,13 +247,13 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .tt-menu button:hover{background:#eef3fb}
 .report-card p{color:var(--muted);margin:4px 0 12px}
 .report-card h4{margin-bottom:2px}
-/* v1.4.24: toasts (top-right, auto-dismiss after 5 seconds) */
+/* v1.4.25: toasts (top-right, auto-dismiss after 5 seconds) */
 #toastWrap{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
 .toast{background:#0b3d91;color:#fff;border-radius:10px;padding:11px 14px;font-size:.92rem;box-shadow:0 6px 20px rgba(11,61,145,.28);animation:toastIn .25s ease-out}
 .toast.ok{background:#1d8a4e}
 .toast.err{background:#b3261e}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-/* v1.4.24: colourful Settings + Reports cards — soft accent per card, blue/gold theme */
+/* v1.4.25: colourful Settings + Reports cards — soft accent per card, blue/gold theme */
 .set-card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--set-acc,#0b3d91);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(11,61,145,.07)}
 #adminPanel .admin-main .set-card>h4:first-child{margin-top:0;color:var(--set-acc-dark,#0b3d91)}
 .acc-blue{--set-acc:#0b3d91;--set-acc-dark:#0b3d91}
@@ -266,12 +266,23 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .portal-section.report-card{border-top:5px solid var(--set-acc,#dbe4f0)}
 .portal-section.acc-card{border-top:5px solid var(--set-acc,#0b3d91)}
 .portal-section.report-card>h4:first-child{color:var(--set-acc-dark,#0b3d91)}
-/* v1.4.24: Students-at-a-Glance modal */
+/* v1.4.25: portal blocks (student / parent / teacher dashboards) get the same
+   coloured top border as the admin cards, so every block has a clear boundary */
+#studentPanel .portal-section, #parentPanel .portal-section, #teacherPanel .portal-section{border-top:5px solid #0b3d91}
+/* v1.4.25: horizontal fee summary table + live payment preview */
+.fee-summary{width:100%;border-collapse:collapse;margin-top:6px}
+.fee-summary th,.fee-summary td{padding:8px 10px;border:1px solid var(--line);text-align:center;white-space:nowrap}
+.fee-summary th{background:var(--bg);color:var(--blue);font-size:13px}
+.fee-summary td{font-weight:700}
+.fee-summary td.total{color:var(--blue)}
+.fee-preview{margin-top:8px;padding:10px 12px;border:2px solid var(--gold);border-radius:10px;background:#fff8e1;display:flex;gap:8px 22px;flex-wrap:wrap}
+.fee-preview b{color:var(--blue)}
+/* v1.4.25: Students-at-a-Glance modal */
 .glance-modal{position:fixed;inset:0;background:rgba(11,61,145,.45);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
 .glance-box{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(11,61,145,.3)}
 .glance-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .glance-row:last-child{border-bottom:0}
-/* v1.4.24: beautiful challan (A4) print layout */
+/* v1.4.25: beautiful challan (A4) print layout */
 @page challanA4{size:A4;margin:12mm}
 #printArea.challan{page:challanA4;padding:0}
 .challan-print{font-size:14px;color:#111}
@@ -285,7 +296,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .challan-print td:nth-child(2){text-align:right}
 .challan-print .ch-total td{font-weight:800;background:#eef4ff}
 .challan-print .ch-sign{display:flex;justify-content:space-between;margin-top:34px}
-/* v1.4.24: beautiful report print layout (A4) */
+/* v1.4.25: beautiful report print layout (A4) */
 .report-print{font-size:13px;color:#111}
 .report-print .rp-head{background:linear-gradient(120deg,#0b3d91,#1565d8 55%,#0aa5a0);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px}
 .report-print .rp-head h2{margin:0;color:#fff;font-size:1.2rem}
@@ -315,7 +326,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .portal-kid .kid-nums{display:flex;gap:16px;margin:8px 0;font-size:.92rem;flex-wrap:wrap}
 .portal-kid .kid-nums b{color:var(--blue)}
 .portal-kid .kid-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-/* v1.4.24: table-style label/value rows for portal cards — label left, value right, aligned */
+/* v1.4.25: table-style label/value rows for portal cards — label left, value right, aligned */
 .kv-table{width:100%;border-collapse:collapse}
 .kv-table td{padding:8px 10px;border-bottom:1px solid #eef2f8}
 .kv-table td:first-child{color:var(--muted)}
@@ -391,7 +402,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .admin-side-foot{margin-top:0;padding-top:8px}
 .admin-side-foot .btn{width:auto}
 }
-/* ---------- v1.4.24: mobile admin card system ---------- */
+/* ---------- v1.4.25: mobile admin card system ---------- */
 #adminBackBtn{display:none}
 #adminCardMenu{display:none}
 .mob-cards{display:none}
@@ -441,7 +452,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .tt-grp{font-size:.8rem;color:#33475e}
 .tt-compact table{min-width:0}
 .tt-compact th,.tt-compact td{padding:8px 10px;font-size:.88rem}
-/* v1.4.24: weekly timetable grid (dashboard theme) + shared branded print header */
+/* v1.4.25: weekly timetable grid (dashboard theme) + shared branded print header */
 .tt-grid{width:100%;border-collapse:collapse;table-layout:fixed}
 .tt-grid th,.tt-grid td{border:1px solid #dbe4f0;padding:8px;vertical-align:top;text-align:left;overflow-wrap:break-word}
 .tt-grid thead th{background:linear-gradient(90deg,#0b3d91,#1256b8);color:#fff;text-align:center;font-size:.85rem;padding:10px 6px}
@@ -717,6 +728,8 @@ table{min-width:520px}
 <button type="button" data-ttab="pw">Change Password</button>
 </div>
 <div class="atab on" id="ttab-att">
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Mark Attendance</h4>
 <div class="form-grid">
 <div><label for="tAttDate">Date</label><input id="tAttDate" type="date"></div>
 <div><label for="tAttSearch">Search student</label><input id="tAttSearch" type="text" placeholder="Name or roll number"></div>
@@ -724,10 +737,17 @@ table{min-width:520px}
 <div id="tAttGroups" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
 <div style="margin-top:10px"><button class="btn small" id="tAttSaveBtn" type="button">Save Attendance</button></div>
 <div class="msg" id="tAttMsg"></div>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Attendance Records</h4>
 <div id="tAttList" style="margin-top:10px"></div>
 <div id="tAttReport" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-fee">
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Collect Fee</h4>
 <p class="note" style="margin-top:0">You can collect fees only for students in your own classes. Receipts are saved to the shared live database.</p>
 <div class="form-grid">
 <div><label for="tFeeRoll">Roll Number</label><input id="tFeeRoll" type="text" placeholder="e.g. ENG01"></div>
@@ -740,14 +760,20 @@ table{min-width:520px}
 <div style="margin-top:10px"><button class="btn small" id="tFeeSaveBtn" type="button">Save Fee &amp; Print Receipt</button></div>
 <div class="msg" id="tFeeMsg"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-students">
-<h4 style="margin:6px 0">My Students &mdash; Class Time</h4>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">My Students &mdash; Class Time</h4>
 <p class="note" style="margin-top:0">Students in your subjects. Pick their class time and save &mdash; it shows on the student's portal straight away.</p>
 <div id="tStuList" style="margin-top:10px"></div>
 <div class="msg" id="tStuMsg"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-homework">
-<h4 style="margin:6px 0">Homework &amp; Tests</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Give Homework / Test</h4>
 <p class="note" style="margin-top:0">Give homework or schedule a test &mdash; for one student, or for all students of one of your subjects. Students see it on their portal with the outline and date.</p>
 <div class="form-grid">
 <div><label for="hwKind">Type</label><select id="hwKind"><option value="homework">Homework</option><option value="test">Test</option></select></div>
@@ -762,11 +788,16 @@ table{min-width:520px}
 <button class="btn small outline" id="hwCancelBtn" type="button" style="display:none">Cancel Edit</button>
 </div>
 <div class="msg" id="hwMsg"></div>
-<h4 style="margin:22px 0 6px">My Homework &amp; Tests</h4>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">My Homework &amp; Tests</h4>
 <div id="hwList" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-results">
-<h4 style="margin:6px 0">Results — My Students</h4>
+<div class="set-card acc-purple">
+<h4 style="margin-top:0">Results — My Students</h4>
 <p class="note" style="margin-top:0">Pick an exam and a group, then print the whole result on one page. Percentages and positions are calculated automatically.</p>
 <div class="form-grid">
 <div><label for="tResExam">Exam</label><select id="tResExam"></select></div>
@@ -774,8 +805,11 @@ table{min-width:520px}
 </div>
 <div id="tResBody" style="margin-top:10px"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-marks">
-<h4 style="margin:6px 0">Marks Entry — My Subjects</h4>
+<div class="set-card acc-green">
+<h4 style="margin-top:0">Marks Entry — My Subjects</h4>
 <p class="note" style="margin-top:0">Enter marks for exams in your own subjects. Students see marks only after the admin publishes them.</p>
 <div class="form-grid">
 <div><label for="tMkExam">Exam</label><select id="tMkExam"></select></div>
@@ -783,7 +817,11 @@ table{min-width:520px}
 <div id="tMkBody" style="margin-top:10px"></div>
 <div class="msg" id="tMkMsg"></div>
 </div>
+</div>
+
 <div class="atab" id="ttab-pw">
+<div class="set-card acc-rose">
+<h4 style="margin-top:0">Change Password</h4>
 <div class="form-grid">
 <div><label for="tcPwOld">Current Password</label><input id="tcPwOld" type="password"></div>
 <div><label for="tcPwNew">New Password</label><input id="tcPwNew" type="password"></div>
@@ -791,6 +829,7 @@ table{min-width:520px}
 </div>
 <button class="btn small" id="tcChangePwBtn" type="button" style="margin-top:10px">Change Password</button>
 <div class="msg" id="tcPwMsg"></div>
+</div>
 </div>
 </div>
 </div>
@@ -864,6 +903,7 @@ table{min-width:520px}
 
 <div class="atab" id="atab-timetable">
 <div class="atab-title">Timetable</div>
+<div class="set-card acc-blue">
 <h3 class="tt-sec-h">Weekly Timetable</h3>
 <div class="tt-shift-tabs">
 <button class="tt-shift-tab" id="ttShiftMorning" type="button">Morning Shift</button>
@@ -901,6 +941,8 @@ table{min-width:520px}
 <button class="btn small outline icon-btn" id="ttCopyBtn" type="button" title="Copy from Day"><span class="material-symbols-outlined">content_copy</span></button>
 </div>
 <div id="ttList" style="margin-top:10px"></div>
+</div>
+<div class="set-card acc-gold">
 <h3 class="tt-sec-h">Time Slots</h3>
 <p class="note" style="margin-top:0">Named class times. Tick groups below to give them this time — every student in the group gets the group&apos;s time. A group can only be on one slot; ticking it here moves it from any other slot.</p>
 <div class="form-grid">
@@ -915,6 +957,7 @@ table{min-width:520px}
 <div style="margin-top:10px"><button class="btn small icon-btn" id="tsAddBtn" type="button" title="Add Time Slot"><span class="material-symbols-outlined">add</span></button> <button class="btn small outline icon-btn" id="tsCancelEdit" type="button" title="Cancel Edit" style="display:none"><span class="material-symbols-outlined">close</span></button></div>
 <div class="msg" id="tsMsg"></div>
 <div id="tsList" style="margin-top:10px"></div>
+</div>
 </div>
 <div class="tt-modal" id="ttModal" style="display:none"><div class="tt-modal-box">
 <h4 style="margin:0 0 4px">Add a Class</h4>
@@ -952,6 +995,8 @@ table{min-width:520px}
 
 <div class="atab" id="atab-announcements">
 <div class="atab-title">Announcements</div>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Post an Announcement</h4>
 <div class="form-grid">
 <div><label for="anDate">Date</label><input id="anDate" type="text" placeholder="e.g. 16 Nov 2026"></div>
 <div class="full"><label for="anText">Announcement</label><textarea id="anText" rows="2" placeholder="Announcement text"></textarea></div>
@@ -962,9 +1007,12 @@ table{min-width:520px}
 </div>
 <div id="anList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-results">
 <div class="atab-title">Results</div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Add a Result</h4>
 <div class="form-grid">
 <div><label for="rsRoll">Roll Number</label><input id="rsRoll" type="text" placeholder="e.g. DIT01"></div>
 <div><label for="rsName">Student Name</label><input id="rsName" type="text" placeholder="Student name"></div>
@@ -977,10 +1025,12 @@ table{min-width:520px}
 </div>
 <div id="rsList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-exams">
 <div class="atab-title">Exams</div>
-<h4 style="margin:6px 0">Exams</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Create an Exam</h4>
 <p class="note" style="margin-top:0">Create an exam (subject, total questions, total marks). Then enter marks &mdash; percentage and positions are calculated automatically.</p>
 <div class="form-grid">
 <div><label for="exmSubject">Subject</label><select id="exmSubject"></select></div>
@@ -995,15 +1045,21 @@ table{min-width:520px}
 <button class="btn small outline" id="exmCancelBtn" type="button" style="display:none">Cancel Edit</button>
 </div>
 <div class="msg" id="exmMsg"></div>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Exams, Marks &amp; Results</h4>
 <div id="exmList" style="margin-top:10px"></div>
 <div id="exmMarks" style="margin-top:10px"></div>
 <div id="exmResults" style="margin-top:10px"></div>
 <div id="exmCards" style="margin-top:10px"></div>
 <div id="exmPublish" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-groups">
 <div class="atab-title">Groups</div>
+<div class="set-card acc-green">
+<h4 style="margin-top:0">Add / Edit Group</h4>
 <div class="form-grid">
 <div><label for="grName">Group Name</label><input id="grName" type="text" placeholder="e.g. Group A"></div>
 <div><label for="grSubject">Subject</label><select id="grSubject"></select></div>
@@ -1016,11 +1072,17 @@ table{min-width:520px}
 <button class="btn small" id="grAddBtn" type="button">Add Group</button>
 <button class="btn small outline" id="grCancelEdit" type="button" style="display:none">Cancel Edit</button>
 </div>
+</div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Groups</h4>
 <div id="grList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-students">
 <div class="atab-title">Students</div>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Manage Students</h4>
 <div style="display:flex;gap:10px;flex-wrap:wrap">
 <button class="btn small" id="stAddBtn" type="button">+ Add New Student</button>
 <button class="btn small outline" id="stCsvTemplateBtn" type="button">Download CSV Template</button>
@@ -1031,7 +1093,8 @@ table{min-width:520px}
 </div>
 <div class="msg" id="stCsvMsg"></div>
 <div id="stNewPrompt" style="display:none;margin-top:10px"></div>
-<div id="stEditForm" style="margin-top:10px;display:none">
+</div>
+<div id="stEditForm" class="set-card acc-gold" style="margin-top:10px;display:none">
 <h4 style="margin:6px 0" id="seFormTitle">Edit Student — Fees &amp; Details</h4>
 <div class="form-grid">
 <div><label for="seName">Name</label><input id="seName" type="text"></div>
@@ -1040,7 +1103,7 @@ table{min-width:520px}
 <div><label for="seClass">Class</label><input id="seClass" type="text"></div>
 <div><label for="seGroup">Group</label><select id="seGroup"></select><input id="seGroupNew" type="text" placeholder="Type the new group name" style="display:none;margin-top:6px"></div>
 <div><label for="seCourse">Course (DIT / English / Biology / Maths / Office)</label><input id="seCourse" type="text"></div>
-<div class="full"><label>Subjects (tick all subjects this student studies &mdash; the first ticked becomes the main Course)</label><div id="seSubChecks"></div></div>
+<div class="full"><label>Subjects (tick all subjects this student studies &mdash; the first ticked becomes the main Course)</label><div id="seSubChecks"></div><div id="seSubSummary" class="note" style="margin-top:6px"></div></div>
 <div><label for="seGender">Gender</label><select id="seGender"><option value="">Not set</option><option value="Boy">Boy</option><option value="Girl">Girl</option></select></div>
 <div><label for="seStatus">Status</label><select id="seStatus"><option value="Active">Active</option><option value="Left">Left</option></select></div>
 <div><label for="seFather">Father's Name</label><input id="seFather" type="text"></div>
@@ -1085,13 +1148,18 @@ table{min-width:520px}
 <div><button class="btn small" id="lvBtn" type="button">Mark as Left</button></div>
 </div>
 </div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Student List</h4>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><input id="stuSearch" type="text" placeholder="Search name, father name, phone or roll…" style="flex:1;min-width:220px"><button class="btn small outline" id="stuSearchClear" type="button">Clear</button></div>
 <p class="note" id="stuCount" style="margin:6px 0 0"></p>
 <div id="stList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-notes">
 <div class="atab-title">Notes</div>
+<div class="set-card acc-rose">
+<h4 style="margin-top:0">Add a Note</h4>
 <div class="form-grid">
 <div><label for="ntTitle">Title</label><input id="ntTitle" type="text" placeholder="e.g. C++ Programming Notes"></div>
 <div><label for="ntPages">Pages</label><input id="ntPages" type="text" placeholder="e.g. 95 pages"></div>
@@ -1105,25 +1173,32 @@ table{min-width:520px}
 <div class="msg" id="ntMsg"></div>
 <div id="ntList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-leaves">
 <div class="atab-title">Leaves</div>
-<h4 style="margin:6px 0">Leave Applications</h4>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Leave Applications</h4>
 <p class="note" style="margin-top:0">Parents apply for leave from the Parent Dashboard. Approve or reject each application here.</p>
 <div id="leavesList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-topics">
 <div class="atab-title">Daily Topics</div>
-<h4 style="margin:6px 0">Daily Topics</h4>
+<div class="set-card acc-purple">
+<h4 style="margin-top:0">Daily Topics</h4>
 <p class="note" style="margin-top:0">Students write the topic they studied in class each day. Pick a date to see who submitted.</p>
 <div style="margin:6px 0 10px"><label for="dtDate">Date:</label> <input id="dtDate" type="date" style="width:auto"></div>
 <p id="dtSummary" style="margin:6px 0"></p>
 <div id="topicsList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-videos">
 <div class="atab-title">Videos</div>
+<div class="set-card acc-orange">
+<h4 style="margin-top:0">Lesson Videos</h4>
 <div class="form-grid">
 <div><label for="vdId">YouTube Video ID</label><input id="vdId" type="text" placeholder="e.g. Rm9Y4YhnsKg (or paste a full YouTube link)"></div>
 <div><label for="vdTitle">Title</label><input id="vdTitle" type="text" placeholder="Video title"></div>
@@ -1136,11 +1211,13 @@ table{min-width:520px}
 </div>
 <div id="vdList" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-fees">
 <div class="atab-title">Finance</div>
 <p class="note" style="margin-top:0" id="feeMonthLabel">Current month balances are shown below.</p>
-<h4 style="margin:6px 0">Collect Fee</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Collect Fee</h4>
 <div style="margin:6px 0 10px"><label for="feeSearchQ">Find student</label><input id="feeSearchQ" type="text" placeholder="Search by name or roll number..." style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin-top:6px"><div id="feeSearchList" style="margin-top:6px"></div></div>
 <div class="form-grid">
 <div><label for="feeRoll">Roll Number</label><input id="feeRoll" type="text" placeholder="e.g. DIT01"></div>
@@ -1153,10 +1230,13 @@ table{min-width:520px}
 <div id="feeName" style="margin-top:10px"></div>
 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
 <button class="btn small" id="feeSaveBtn" type="button">Save Fee &amp; Print Receipt</button>
+<button class="btn small outline" id="feeCancelBtn" type="button">Cancel</button>
 <button class="btn small outline" id="feePrintBtn" type="button">Print Last Receipt</button>
 </div>
 <div class="msg" id="feeMsg"></div>
-<h4 style="margin:22px 0 6px">Dues List — Who Owes Fees</h4>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Dues List — Who Owes Fees</h4>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 <label for="duesCourse">Course:</label>
 <select id="duesCourse" style="width:auto"><option>All</option><option>DIT</option><option>English</option><option>Biology</option><option>Maths</option><option>Office</option><option>Special</option></select>
@@ -1164,21 +1244,30 @@ table{min-width:520px}
 <button class="btn small outline" id="newMonthBtn" type="button">Challans &mdash; Start New Month</button>
 </div>
 <div id="duesList" style="margin-top:10px"></div>
-<h4 style="margin:22px 0 6px">Payments &mdash; This Month</h4>
+</div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Payments &mdash; This Month</h4>
 <div id="payList" style="margin-top:10px"></div>
-<h4 style="margin:22px 0 6px;color:var(--blue)">Arrears Sheet</h4>
+</div>
+<div class="set-card acc-rose">
+<h4 style="margin-top:0;color:var(--blue)">Arrears Sheet</h4>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><input id="arrFilterQ" type="text" placeholder="Filter by student name or roll…" style="flex:1;min-width:220px"></div>
 <div class="msg" id="finArrMsg"></div>
 <div id="rpArrears"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-receipts">
 <div class="atab-title">Receipts</div>
-<h4 style="margin:6px 0">Single Receipt</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Single Receipt</h4>
 <div class="form-grid">
 <div><label for="rcRoll">Roll Number</label><input id="rcRoll" type="text" placeholder="e.g. DIT01"></div>
 </div>
 <div style="margin-top:10px"><button class="btn small" id="rcLoadBtn" type="button">Load Receipt</button></div>
-<h4 style="margin:22px 0 6px">Multi-Subject Receipt (one student, up to 6 subjects)</h4>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Multi-Subject Receipt (one student, up to 6 subjects)</h4>
 <div class="form-grid">
 <div><label for="mrRoll1">Subject 1 Roll No</label><input id="mrRoll1" type="text" placeholder="e.g. DIT18"></div>
 <div><label for="mrRoll2">Subject 2 Roll No</label><input id="mrRoll2" type="text" placeholder="e.g. ENG17"></div>
@@ -1195,10 +1284,11 @@ table{min-width:520px}
 <div class="msg" id="rcMsg"></div>
 <div id="receiptView" style="margin-top:10px"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-teacherpay">
 <div class="atab-title">Teacher Pay</div>
-<div class="card" style="margin-top:6px"><h4 style="margin:0 0 10px;color:var(--blue)">Pay a Teacher</h4>
+<div class="set-card acc-blue" style="margin-top:6px"><h4 style="margin:0 0 10px;color:var(--blue)">Pay a Teacher</h4>
 <div class="form-grid">
 <div><label for="tpTeacher">Teacher</label><select id="tpTeacher"></select></div>
 <div><label for="tpDate">Date</label><input id="tpDate" type="date"></div>
@@ -1208,15 +1298,20 @@ table{min-width:520px}
 <div style="margin-top:10px"><button class="btn small" id="tpSaveBtn" type="button">Save Teacher Payment</button></div>
 <div class="msg" id="tpMsg"></div>
 </div>
-<h4 style="margin:22px 0 6px">Payment History — This Month</h4>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Payment History — This Month</h4>
 <div style="margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="tpViewTeacher">Teacher:</label><select id="tpViewTeacher" style="width:auto"><option value="">All teachers</option></select><span class="note" style="margin:0">Each payment is saved as its own entry — pay a little at a time.</span></div>
 <div id="tpHistory"></div>
-<h4 style="margin:22px 0 6px">Teacher Shares</h4>
+</div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Teacher Shares</h4>
 <div style="margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="tpPaySel">Teacher:</label><select id="tpPaySel" style="width:auto"></select></div>
 <div id="tpCards"></div>
 <p class="note">Teacher share % is set in the <b>Teachers</b> tab, per subject, when a teacher is added or edited.</p>
 <p class="note">Subjects with no teacher assigned go to the common pool, split 50/50 between the owners.</p>
-<h4 style="margin:22px 0 6px">Owner Drawings (Cash Taken)</h4>
+</div>
+<div class="set-card acc-rose">
+<h4 style="margin-top:0">Owner Drawings (Cash Taken)</h4>
 <div class="form-grid">
 <div><label for="odOwner">Owner</label><select id="odOwner"></select></div>
 <div><label for="odDate">Date</label><input id="odDate" type="date"></div>
@@ -1225,10 +1320,12 @@ table{min-width:520px}
 <div style="margin-top:10px"><button class="btn small" id="odSaveBtn" type="button">Save Drawing</button></div>
 <div class="msg" id="odMsg"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-expenses">
 <div class="atab-title">Expenses</div>
-<h4 style="margin:6px 0">Add Expense</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Add Expense</h4>
 <div class="form-grid">
 <div><label for="exDate">Date</label><input id="exDate" type="date"></div>
 <div><label for="exItem">Expense Item</label><input id="exItem" type="text" placeholder="e.g. Tea"></div>
@@ -1239,7 +1336,11 @@ table{min-width:520px}
 </div>
 <div style="margin-top:10px"><button class="btn small" id="exSaveBtn" type="button">Save Expense</button></div>
 <div class="msg" id="exMsg"></div>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Expenses</h4>
 <div id="exList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-reports">
@@ -1264,6 +1365,16 @@ table{min-width:520px}
 <p>Every payment received, newest first.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn small" type="button" onclick="printReport('collection')">Download PDF</button><button class="btn small outline" type="button" onclick="exportReportXlsx('collection')">Download Excel</button><button class="btn small outline" id="rpCollCsvBtn" type="button">Collection CSV</button></div>
 <div id="rpCollection"></div></div>
+<div class="portal-section report-card acc-blue"><h4 style="margin-top:0">Fee Collection</h4>
+<p>Full payment history, newest first — filter by date, month or year.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+<label for="fcFrom">From</label><input id="fcFrom" type="date" style="width:auto">
+<label for="fcTo">To</label><input id="fcTo" type="date" style="width:auto">
+<label for="fcMonth">Month</label><select id="fcMonth" style="width:auto"></select>
+<label for="fcYear">Year</label><select id="fcYear" style="width:auto"></select>
+<button class="btn small outline" type="button" onclick="clearFeeCollectionFilters()">Clear Filters</button>
+</div>
+<div id="rpFeeCollection"></div></div>
 <div class="portal-section report-card acc-green"><h4 style="margin-top:0">Teacher Pay Report</h4>
 <p>Teacher payments recorded this month.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><button class="btn small" type="button" onclick="printReport('teacherpay')">Download PDF</button><button class="btn small outline" type="button" onclick="exportReportXlsx('teacherpay')">Download Excel</button><button class="btn small outline" id="rpTpCsvBtn" type="button">Teacher Pay CSV</button></div>
@@ -1285,7 +1396,8 @@ table{min-width:520px}
 
 <div class="atab" id="atab-attendance">
 <div class="atab-title">Attendance</div>
-<h4 style="margin:6px 0">Mark Attendance</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Mark Attendance</h4>
 <div class="form-grid">
 <div><label for="attDate">Date</label><input id="attDate" type="date"></div>
 <div><label for="attSearch">Search student</label><input id="attSearch" type="text" placeholder="Name or roll number"></div>
@@ -1293,16 +1405,23 @@ table{min-width:520px}
 <div id="attGroups" style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"></div>
 <div style="margin-top:10px"><button class="btn small" id="attSaveBtn" type="button">Save Attendance</button></div>
 <div class="msg" id="attMsg"></div>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Attendance Records</h4>
 <div id="attList" style="margin-top:10px"></div>
 <div id="attReport" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-teachers">
 <div class="atab-title">Teachers</div>
-<h4 style="margin:6px 0">Teachers</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Teachers</h4>
 <p class="note" style="margin-top:0">One place for everything about a teacher: their details, their login, their subjects and their share %. A teacher logs in with their phone number. The default password is the phone number — they should change it after the first login.</p>
 <div id="tcList" style="margin-top:10px"></div>
-<h4 style="margin:22px 0 6px">Add / Edit Teacher</h4>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Add / Edit Teacher</h4>
 <div class="form-grid">
 <div><label for="tcNewName">Teacher Name</label><input id="tcNewName" type="text" placeholder="e.g. Sir Mohsin"></div>
 <div><label for="tcNewPhone">Phone Number</label><input id="tcNewPhone" type="tel" placeholder="e.g. 03000000000"></div>
@@ -1319,10 +1438,11 @@ table{min-width:520px}
 <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" id="tcAddBtn" type="button">Create Teacher Login</button><button class="btn small outline" id="tcCancelEdit" type="button" style="display:none">Cancel Edit</button></div>
 <div class="msg" id="tcAdminMsg"></div>
 </div>
+</div>
 
 <div class="atab" id="atab-users">
 <div class="atab-title">Users &amp; IDs</div>
-<div class="portal-section"><h4 style="margin-top:0">Users &amp; IDs</h4>
+<div class="portal-section set-card acc-blue"><h4 style="margin-top:0">Users &amp; IDs</h4>
 <p class="note" style="margin-top:0">Every login in the academy. Students log in with their phone number or roll number. Parents log in with the father&apos;s phone number. Teachers log in with their phone number. A login is only created once the admin has entered the needed phone number &mdash; until then the person is listed as &quot;No login yet&quot;.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center"><input id="usSearch" type="text" placeholder="Search name, login ID or role&hellip;" style="flex:1;min-width:220px"><button class="btn small outline" id="usSearchClear" type="button">Clear</button></div>
 <div class="tabs" id="usTabs" style="margin-top:12px">
@@ -1339,7 +1459,7 @@ table{min-width:520px}
 <div id="usTab-admins" style="display:none"><h4 style="margin:22px 0 6px">Admins</h4><p class="note" style="margin-top:0">Admin passwords cannot be changed from here. Each admin changes their own password in Settings &rarr; Change My Password, or from the Firebase Console.</p><div id="usAdmins" style="margin-top:10px"></div></div>
 <div class="msg" id="usMsg"></div></div>
 
-<div class="portal-section acc-card acc-teal"><h4 style="margin-top:0">Partners &amp; Staff IDs</h4>
+<div class="portal-section set-card acc-teal"><h4 style="margin-top:0">Partners &amp; Staff IDs</h4>
 <p class="note" style="margin-top:0">The people who own and run the academy. Finance (morning/evening splits, teacher shares, owner shares) reads names and roles from here — never from fixed text. If someone leaves, deactivate them here and add their replacement; no code change is needed. The last active partner cannot be deactivated or deleted.</p>
 <div id="ptList" style="margin-top:10px"></div>
 <h4 style="margin:22px 0 6px">Add / Edit Partner or Staff</h4>
@@ -1367,7 +1487,8 @@ table{min-width:520px}
 
 <div class="atab" id="atab-challans">
 <div class="atab-title">Challans</div>
-<h4 style="margin:6px 0">Challans &mdash; Monthly Fee Bills</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Challans &mdash; Monthly Fee Bills</h4>
 <p class="note" style="margin-top:0">New month fees apply ONLY after you create challans here. Arrears from earlier months are listed month by month on each challan.</p>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
 <label for="chMonth">Month:</label>
@@ -1377,13 +1498,17 @@ table{min-width:520px}
 <button class="btn small" id="chCreateBtn" type="button">Create Challans (All Students)</button>
 </div>
 <div class="msg" id="chMsg"></div>
-<h4 style="margin:22px 0 6px">Challan for One Student</h4>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Challan for One Student</h4>
 <div class="form-grid">
 <div><label for="chOneRoll">Student (Roll Number)</label><input id="chOneRoll" type="text" placeholder="e.g. DIT01"></div>
 <div><label for="chOneMonth">Month</label><input id="chOneMonth" type="month" style="width:auto"></div>
 </div>
 <div style="margin-top:10px"><button class="btn small" id="chOneBtn" type="button">Generate Challan</button></div>
-<h4 style="margin:22px 0 6px">Custom Challan</h4>
+</div>
+<div class="set-card acc-teal">
+<h4 style="margin-top:0">Custom Challan</h4>
 <p class="note" style="margin-top:0">Make a challan by hand &mdash; your own fee lines (admission fee, books, old dues, anything). The admission fee is charged only once per student, in the first challan.</p>
 <div style="margin-bottom:8px"><label for="chCuSearchQ">Search Student (name, roll or phone)</label><input id="chCuSearchQ" type="text" placeholder="e.g. Ali, DIT01, 0300..." style="width:100%"><div id="chCuSearchList" style="margin-top:6px"></div></div>
 <div class="form-grid">
@@ -1400,7 +1525,9 @@ table{min-width:520px}
 </div>
 <div class="msg" id="chCuMsg"></div>
 <div id="chCuPayPrompt" style="display:none;margin-top:10px"></div>
-<h4 style="margin:22px 0 6px">Family Challans &mdash; Siblings, One Bill</h4>
+</div>
+<div class="set-card acc-purple">
+<h4 style="margin-top:0">Family Challans &mdash; Siblings, One Bill</h4>
 <p class="note" style="margin-top:0">Brothers and sisters are grouped by the father&apos;s phone number. One challan is made in the eldest child&apos;s name (eldest by date of birth; the admission date is used only when the date of birth is missing) with one line per sibling, and one receipt covers the whole family. Payments settle the oldest dues first.</p>
 <div id="famList" style="margin-top:10px"></div>
 <div class="form-grid">
@@ -1408,7 +1535,8 @@ table{min-width:520px}
 </div>
 <div style="margin-top:10px"><button class="btn small" id="famLinkBtn" type="button">Link as Family</button></div>
 <div class="msg" id="famMsg"></div>
-<div id="chEditForm" style="display:none;margin-top:10px">
+</div>
+<div id="chEditForm" class="set-card acc-rose" style="display:none;margin-top:10px">
 <h4 style="margin:6px 0" id="chEdTitle">Edit Challan</h4>
 <div class="form-grid">
 <div><label for="chEdFee">Monthly Fee (Rs)</label><input id="chEdFee" type="number" min="0"></div>
@@ -1423,8 +1551,9 @@ table{min-width:520px}
 </div>
 <div class="msg" id="chEdMsg"></div>
 </div>
-<h4 style="margin:22px 0 6px">All Challans &mdash; Manager</h4>
-<div class="portal-section"><p class="note" style="margin-top:0">Every challan, all months. Settled challans can be reversed if a fee was entered by mistake &mdash; never edited in place. Void works as delete.</p>
+<div class="portal-section set-card acc-orange">
+<h4 style="margin-top:0">All Challans &mdash; Manager</h4>
+<p class="note" style="margin-top:0">Every challan, all months. Settled challans can be reversed if a fee was entered by mistake &mdash; never edited in place. Void works as delete.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
 <button class="btn small" type="button" data-chmgr="all" onclick="setChMgrFilter('all')">All</button>
 <button class="btn small outline" type="button" data-chmgr="unsettled" onclick="setChMgrFilter('unsettled')">Unsettled</button>
@@ -1434,13 +1563,16 @@ table{min-width:520px}
 </div>
 <div id="chMgrList" style="margin-top:10px"></div>
 <div class="msg" id="chMgrMsg"></div></div>
-<h4 style="margin:22px 0 6px">Challans List</h4>
+<div class="set-card acc-purple">
+<h4 style="margin-top:0">Challans List</h4>
 <div id="chList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-homework">
 <div class="atab-title">Homework</div>
-<h4 style="margin:6px 0">Homework &amp; Tests — All Teachers</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Homework &amp; Tests — All Teachers</h4>
 <p class="note" style="margin-top:0">Assign homework or a test yourself, or manage what teachers assigned. Mark an item Done when the work is finished.</p>
 <div class="form-grid">
 <div><label for="ahwKind">Type</label><select id="ahwKind"><option value="homework">Homework</option><option value="test">Test</option></select></div>
@@ -1455,14 +1587,20 @@ table{min-width:520px}
 <button class="btn small outline" id="ahwCancelBtn" type="button" style="display:none">Cancel Edit</button>
 </div>
 <div class="msg" id="ahwMsg"></div>
+</div>
+<div class="set-card acc-gold">
+<h4 style="margin-top:0">Homework &amp; Tests</h4>
 <div id="hwAdminList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-activity">
 <div class="atab-title">Activity Log</div>
-<h4 style="margin:6px 0">Activity Log &mdash; Who Did What</h4>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Activity Log &mdash; Who Did What</h4>
 <p class="note" style="margin-top:0">Every fee, reversal, challan, homework, role and subject change is recorded here with the person's name and time.</p>
 <div id="auditList" style="margin-top:10px"></div>
+</div>
 </div>
 
 <div class="atab" id="atab-settings">
@@ -1687,20 +1825,20 @@ function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace
 function loadData(){
   try{
     var s = localStorage.getItem(LS_KEY);
-    if(s){ var d = JSON.parse(s); if(d && d.slots && d.groups && d.results){ /* v1.4.24: never delete the owner's data on load — no sample/FSCC- filtering here. Only the strict one-time cleanSeededTimeSlotsOnce may remove anything, and only untouched seeds. */ d.students = d.students || []; d.slots = d.slots || []; d.groups = d.groups || []; d.results = d.results || []; d.slots.forEach(function(x){ x.students = x.students || []; }); d.groups.forEach(function(g){ g.members = g.members || []; }); if(!d.contact) d.contact = {phone:'0307-0158381', email:'sirsajjadofficials@gmail.com', address:'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'}; if(!d.quotes) d.quotes = [{text:'Small steps every day lead to big success.'},{text:'Hard work beats talent when talent does not work hard.'},{text:'The expert in anything was once a beginner.'},{text:'Study today, shine tomorrow.'},{text:'Success comes to those who never stop learning.'}]; if(!d.courses) d.courses = [{name:'DIT', points:[]},{name:'CIT', points:[]},{name:'English', points:[]},{name:'Programming (C++ / HTML/CSS/JS)', points:[]},{name:'Office Automation', points:[]},{name:'Graphics', points:[]},{name:'Maths', points:[]},{name:'Biology', points:[]},{name:'Chemistry', points:[]},{name:'Physics', points:[]}]; if(!d.sliderImages) d.sliderImages = []; if(!d.faculty) d.faculty = []; if(!d.partners) d.partners = []; if(!d.cloudinary) d.cloudinary = {cloudName:'', uploadPreset:''}; return d; } }
+    if(s){ var d = JSON.parse(s); if(d && d.slots && d.groups && d.results){ /* v1.4.25: never delete the owner's data on load — no sample/FSCC- filtering here. Only the strict one-time cleanSeededTimeSlotsOnce may remove anything, and only untouched seeds. */ d.students = d.students || []; d.slots = d.slots || []; d.groups = d.groups || []; d.results = d.results || []; d.slots.forEach(function(x){ x.students = x.students || []; }); d.groups.forEach(function(g){ g.members = g.members || []; }); if(!d.contact) d.contact = {phone:'0307-0158381', email:'sirsajjadofficials@gmail.com', address:'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'}; if(!d.quotes) d.quotes = [{text:'Small steps every day lead to big success.'},{text:'Hard work beats talent when talent does not work hard.'},{text:'The expert in anything was once a beginner.'},{text:'Study today, shine tomorrow.'},{text:'Success comes to those who never stop learning.'}]; if(!d.courses) d.courses = [{name:'DIT', points:[]},{name:'CIT', points:[]},{name:'English', points:[]},{name:'Programming (C++ / HTML/CSS/JS)', points:[]},{name:'Office Automation', points:[]},{name:'Graphics', points:[]},{name:'Maths', points:[]},{name:'Biology', points:[]},{name:'Chemistry', points:[]},{name:'Physics', points:[]}]; if(!d.sliderImages) d.sliderImages = []; if(!d.faculty) d.faculty = []; if(!d.partners) d.partners = []; if(!d.cloudinary) d.cloudinary = {cloudName:'', uploadPreset:''}; return d; } }
   }catch(e){}
   return clone(DEFAULT_DATA);
 }
 var data = loadData();
 if(!data.timeSlots) data.timeSlots = [];
-/* v1.4.24: the legacy purge is GONE. It matched the owner's own slots against 12 old
+/* v1.4.25: the legacy purge is GONE. It matched the owner's own slots against 12 old
    seed shapes (any 4:00–5:00 PM Programming class looked like a "seed") and deleted
    sample-flagged groups/students/results on load — that is how updates ate the owner's
    data. No auto-deletion on load, ever again. The only cleanup that may ever remove
    anything is the strict one-time cleanSeededTimeSlotsOnce (untouched ts1/ts2 seeds
    only, behind the seededSlotsCleaned flag). purgeLegacyDefaults below now only runs
    that cleanup and records the legacyDefaultsPurged flag; it filters nothing. */
-/* v1.4.24: morning shift belongs to the morning-lead partner only. */
+/* v1.4.25: morning shift belongs to the morning-lead partner only. */
 function ttMorningBlocked(teacher, start){
   if(ttMin(start) >= 12 * 60) return false;
   var lead = morningLeadPartner();
@@ -1708,13 +1846,13 @@ function ttMorningBlocked(teacher, start){
   return partnerKey(teacher) !== partnerKey(lead.name);
 }
 function isSampleRoll(r){ return /^FSCC-/i.test(String(r || '')); }
-/* v1.4.24: sample signature — sample:true OR an FSCC- roll. ONLY these records
+/* v1.4.25: sample signature — sample:true OR an FSCC- roll. ONLY these records
    are ever removed by cleanSamplesOnce; real rolls (DIT/ENG/BIO/DM) and real
    groups/slots never match. */
 function isSampleRecord(x){ if(!x) return false; if(x.sample) return true; return isSampleRoll(x.roll); }
-/* v1.4.24: STRICT one-time sample cleanup. Older versions saved FSCC- sample
+/* v1.4.25: STRICT one-time sample cleanup. Older versions saved FSCC- sample
    students/results (and sample-flagged groups/slots) into stored data, and
-   v1.4.24's merge resurrected them from the site doc on every snapshot. This
+   v1.4.25's merge resurrected them from the site doc on every snapshot. This
    removes ONLY sample-signature records from students/results/slots/groups/
    timeSlots, locally AND (via saveData -> fbPushSite) from the site doc. Runs
    once behind the samplesCleaned flag — but if the flag is set while samples
@@ -1736,7 +1874,7 @@ function cleanSamplesOnce(){
   saveData();
   return n1 !== n0;
 }
-/* v1.4.24: one-time cleanup of STALE subject teachers. Older versions seeded
+/* v1.4.25: one-time cleanup of STALE subject teachers. Older versions seeded
    subjects with teacher names (Sir Sumair, Sir Mohsin, Sir Waqar, Sir Sajjad Ali,
    Sir Ahmed Raza, 'Sajjad & Ahmed') without any teacher record behind them, and
    those names leaked into reports and share maths. A subject keeps its teacher
@@ -1757,7 +1895,7 @@ function cleanStaleSubjectTeachersOnce(){
   if(changed){ try{ localStorage.setItem(SUBJ_LS_KEY, JSON.stringify(fbData.subjects)); }catch(e){} saveSubjects(); if(fb.ready && fb.db && fb.role === 'admin' && fb.siteReady){ try{ fbPushSite(); }catch(e){} } }
 }
 
-/* v1.4.24: the two seeded time slots from DEFAULT_DATA (ts1/ts2) that the owner
+/* v1.4.25: the two seeded time slots from DEFAULT_DATA (ts1/ts2) that the owner
    never created. Older versions deleted ANY slot whose id+label matched the seed —
    but editing a seeded slot keeps its id, so the owner's own edited slot was
    deleted as a "seed". Now a slot counts as an untouched seed ONLY when it is
@@ -1813,12 +1951,12 @@ function getPw(){
 function setMsg(id, text, kind){
   var el = $(id); if(!el) return;
   el.textContent = text; el.className = 'msg' + (kind ? ' ' + kind : '');
-  /* v1.4.24: every status message also pops up as a top-right toast that
+  /* v1.4.25: every status message also pops up as a top-right toast that
      disappears after 5 seconds. The inline text stays (older checks read
      it) and is cleared when the admin switches tabs (clearAdminMsgs). */
   if(text) showToast(text, kind);
 }
-/* v1.4.24: top-right toast popups, auto-dismiss after 5 seconds. */
+/* v1.4.25: top-right toast popups, auto-dismiss after 5 seconds. */
 function showToast(text, kind){
   try{
     var wrap = $('toastWrap'); if(!wrap) return;
@@ -1833,10 +1971,95 @@ function showToast(text, kind){
     }
   }catch(e){}
 }
-/* v1.4.24: clear every inline status message (called on admin tab switch). */
+/* v1.4.25: clear every inline status message (called on admin tab switch). */
 function clearAdminMsgs(){
   try{
     document.querySelectorAll('.msg').forEach(function(el){ el.textContent = ''; el.className = 'msg'; });
+  }catch(e){}
+}
+/* v1.4.25: leaving an admin tab clears every UNSAVED transient state — search
+   boxes, selections and half-filled forms — so a tab always opens fresh.
+   Root cause of the fee-form regression: the earlier tab-refresh fix only
+   cleared .msg text and re-rendered lists, but the fee form lives in plain
+   DOM inputs (feeRoll,
+   feeDate, feeAmount, feeName...) plus the feeSearchQ var, which
+   renderAdminAll() never touches. Saved data is never cleared here. */
+function resetAdminTransient(){
+  try{
+    var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
+    var clearHtml = function(id){ var el = $(id); if(el) el.innerHTML = ''; };
+    var hideEl = function(id){ var el = $(id); if(el) el.style.display = 'none'; };
+    /* searches */
+    feeSearchQ = ''; clearVal('feeSearchQ'); clearHtml('feeSearchList');
+    stuSearchQ = ''; clearVal('stuSearch');
+    chMgrSearchQ = ''; clearVal('chMgrSearch');
+    usSearchQ = ''; clearVal('usSearch');
+    attSearchQ.att = ''; clearVal('attSearch');
+    clearVal('grMemberSearch'); clearVal('tsGroupSearch');
+    /* fee form */
+    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); feeAllocSel = {fee:{}, tFee:{}};
+    /* custom challan */
+    clearVal('chCuSearchQ'); clearHtml('chCuSearchList'); clearVal('chCuRoll'); clearVal('chCuMonth'); clearVal('chCuFee'); clearVal('chCuNote');
+    arrFilterQ = ''; clearVal('arrFilterQ');
+    chCustomLines = []; renderCustomLines(); updateCustomTotal(); hideEl('chCuPayPrompt');
+    /* receipts */
+    clearVal('rcRoll'); ['mrRoll1','mrRoll2','mrRoll3','mrRoll4','mrRoll5','mrRoll6'].forEach(clearVal); clearHtml('receiptView');
+    /* teacher pay + owner drawings */
+    clearVal('tpDate'); clearVal('tpAmount'); clearVal('tpNote'); clearVal('odDate'); clearVal('odAmount');
+    var _tp = $('tpTeacher'); if(_tp) _tp.value = ''; var _od = $('odOwner'); if(_od) _od.value = '';
+    /* expenses */
+    clearVal('exDate'); clearVal('exItem'); clearVal('exAmount'); clearVal('exBy');
+    var _ec = $('exCategory'); if(_ec) _ec.selectedIndex = 0; var _eg = $('exGiven'); if(_eg) _eg.value = 'yes';
+    /* students: hide the edit form, drop edit state */
+    hideEl('stEditForm'); hideEl('stNewPrompt'); editingStu = -1; editingStuRoll = '';
+    clearVal('stCsvFile'); clearVal('sePhotoFile');
+    /* groups form */
+    clearVal('grName'); clearVal('grTime'); clearVal('grTeacher');
+    var _gs = $('grSubject'); if(_gs) _gs.value = ''; var _gsl = $('grSlot'); if(_gsl) _gsl.value = '';
+    /* timetable add + time-slot forms */
+    clearVal('ttStart'); clearVal('ttEnd'); clearVal('ttSubject'); clearVal('ttTeacher');
+    clearVal('tsLabel'); clearVal('tsStart'); clearVal('tsEnd');
+    /* announcements / results / notes / videos */
+    clearVal('anDate'); clearVal('anText'); clearVal('rsRoll'); clearVal('rsName'); clearVal('rsClass'); clearVal('rsMarks');
+    clearVal('ntTitle'); clearVal('ntPages'); clearVal('ntDesc'); clearVal('ntFile');
+    clearVal('vdId'); clearVal('vdTitle');
+    /* exams */
+    clearVal('exmTitle'); clearVal('exmQuestions'); clearVal('exmTotalMarks'); clearVal('exmDate');
+    var _tn = $('exmTopN'); if(_tn) _tn.value = '3';
+    /* homework (admin) */
+    clearVal('ahwTitle'); clearVal('ahwDetail'); clearVal('ahwDate'); editingHwAdmin = null;
+    /* teachers hub + partners forms */
+    clearVal('tcNewName'); clearVal('tcNewPhone'); clearVal('tcNewDesignation'); clearVal('tcNewPhoto'); clearVal('tcNewPhotoFile');
+    clearHtml('tcNewPhotoPreview'); clearHtml('tcSubChecks'); clearHtml('tcShareInputs');
+    var _tg = $('tcNewGender'); if(_tg) _tg.value = ''; var _tst = $('tcNewStatus'); if(_tst) _tst.value = 'active';
+    clearVal('ptName'); clearVal('ptRole'); clearVal('ptPhone'); clearVal('ptPhone2'); clearVal('ptPhoto'); clearVal('ptPhotoFile'); clearVal('ptBio');
+    clearHtml('ptPhotoPreview');
+    /* challans */
+    clearVal('chOneRoll'); clearVal('chOneMonth'); clearVal('famRolls'); editingChallanId = null; hideEl('chEditForm');
+    editingExam = null; editingRole = ''; roleMatrixFor = '';
+    clearVal('roleNewName');
+    /* edit modes: every editor back to "add" mode, cancel buttons hidden, labels restored */
+    editing.tt = -1; editing.an = -1; editing.rs = -1; editing.gr = -1; editing.nt = -1; editing.vd = -1; editing.qd = -1; editing.cs = -1; editing.im = -1; editing.fc = -1; editing.subj = -1; editing.pt = -1; editing.teacher = -1;
+    document.querySelectorAll('[id$="CancelEdit"]').forEach(function(b){ b.style.display = 'none'; });
+    var _lbl = {anAddBtn:'Add Announcement', rsAddBtn:'Add Result', grAddBtn:'Add Group', ntAddBtn:'Add Note', vdAddBtn:'Add Video', subjAddBtn:'Add Subject', tcAddBtn:'Create Teacher Login', exmSaveBtn:'Create Exam', ahwSaveBtn:'Save Homework / Test', qdAddBtn:'Add Quote', csAddBtn:'Add Course', imAddBtn:'Add Image', fcAddBtn:'Add Teacher', ptAddBtn:'Add Partner / Staff'};
+    Object.keys(_lbl).forEach(function(id){ var b = $(id); if(b) b.textContent = _lbl[id]; });
+    var _tt = $('ttAddBtn'); if(_tt){ _tt.innerHTML = '<span class="material-symbols-outlined">add</span>'; _tt.title = 'Add Class'; }
+    var _ts = $('tsAddBtn'); if(_ts){ _ts.innerHTML = '<span class="material-symbols-outlined">add</span>'; _ts.title = 'Add Time Slot'; }
+  }catch(e){}
+}
+/* v1.4.25: same fresh-tab rule for the teacher panel (its own tab switcher). */
+function resetTeacherTransient(){
+  try{
+    var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
+    var clearHtml = function(id){ var el = $(id); if(el) el.innerHTML = ''; };
+    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); feeAllocSel = {fee:{}, tFee:{}};
+    attSearchQ.tAtt = ''; clearVal('tAttSearch');
+    clearVal('hwTitle'); clearVal('hwDetail'); clearVal('hwDate'); editingHw = null;
+    var _hw = $('hwSaveBtn'); if(_hw) _hw.textContent = 'Save Homework / Test';
+    var _hc = $('hwCancelBtn'); if(_hc) _hc.style.display = 'none';
+    var _mk = $('tMkExam'); if(_mk) _mk.value = ''; clearHtml('tMkBody');
+    var _re = $('tResExam'); if(_re) _re.value = ''; var _rg = $('tResGroup'); if(_rg) _rg.value = ''; clearHtml('tResBody');
+    clearVal('tcPwOld'); clearVal('tcPwNew'); clearVal('tcPwNew2');
   }catch(e){}
 }
 function saveData(){
@@ -1844,13 +2067,13 @@ function saveData(){
   fbPushSite();
   renderAll();
 }
-/* v1.4.24: flush local state on tab close — localStorage is synchronous, so a
+/* v1.4.25: flush local state on tab close — localStorage is synchronous, so a
    reload right after an edit can never lose it (the Firestore push is async). */
 window.addEventListener('beforeunload', function(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){} });
 
 /* ---------- Public rendering ---------- */
 var DAY_ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-/* ---------- v1.4.24: public videos — admin-picked, at most 5 ---------- */
+/* ---------- v1.4.25: public videos — admin-picked, at most 5 ---------- */
 function mainVideos(){
   var all = data.videos || [];
   if(currentStudent || currentParent || currentTeacher) return all;
@@ -1871,7 +2094,7 @@ function renderVideos(){
   if(sec) sec.style.display = (!list.length && !(currentStudent || currentParent || currentTeacher)) ? 'none' : '';
 }
 
-/* ---------- v1.4.24: motivational quotes (rotating, admin-editable) ---------- */
+/* ---------- v1.4.25: motivational quotes (rotating, admin-editable) ---------- */
 var quoteIdx = 0, sliderIdx = 0, sliderPaused = false;
 function reducedMotion(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function renderQuotes(){
@@ -1895,7 +2118,7 @@ function quoteShow(i){
 }
 function quoteStep(d){ quoteShow(quoteIdx + d); }
 
-/* ---------- v1.4.24: Our Courses (admin-editable outlines) ---------- */
+/* ---------- v1.4.25: Our Courses (admin-editable outlines) ---------- */
 function renderCourses(){
   var html = '';
   (data.courses || []).forEach(function(c){
@@ -1915,7 +2138,7 @@ function renderCourses(){
 }
 
 
-/* ---------- v1.4.24: Our Faculty (admin-editable) ---------- */
+/* ---------- v1.4.25: Our Faculty (admin-editable) ---------- */
 function renderFaculty(){
   var list = data.faculty || [];
   var sec = $('faculty');
@@ -1937,14 +2160,14 @@ function renderFaculty(){
   if(g) g.innerHTML = html;
 }
 
-/* ---------- v1.4.24: photo slider (admin-managed images) ---------- */
+/* ---------- v1.4.25: photo slider (admin-managed images) ---------- */
 function driveImgUrl(u){
   u = (u || '').trim();
   var m = u.match(/\/file\/d\/([A-Za-z0-9_-]+)/) || u.match(/[?&]id=([A-Za-z0-9_-]+)/);
   if(m) return 'https://drive.google.com/uc?export=view&id=' + m[1];
   return u;
 }
-/* v1.4.24: round person avatar — photo when set, else a deterministic
+/* v1.4.25: round person avatar — photo when set, else a deterministic
    gender-based initials circle (no external dependency). */
 function personAvatarHTML(p, size){
   var sz = size || 36;
@@ -1963,7 +2186,7 @@ function teacherRecordByName(name){
   (fbData.teachers || []).forEach(function(t){ if(!f && t && partnerKey(t.name) === partnerKey(name)) f = t; });
   return f;
 }
-/* v1.4.24: Cloudinary photo uploads (unsigned preset, admin-configured). */
+/* v1.4.25: Cloudinary photo uploads (unsigned preset, admin-configured). */
 function cloudinarySettings(){
   var c = (typeof data !== 'undefined' && data && data.cloudinary) ? data.cloudinary : {};
   return {cloudName:String(c.cloudName || '').trim(), uploadPreset:String(c.uploadPreset || '').trim()};
@@ -2050,7 +2273,7 @@ function renderSlider(){
 function sliderGo(i){ sliderIdx = i; renderSlider(); }
 function sliderStep(d){ var list = data.sliderImages || []; if(!list.length) return; sliderGo((sliderIdx + d + list.length) % list.length); }
 
-/* ---------- v1.4.24: contact section (admin-editable values) ---------- */
+/* ---------- v1.4.25: contact section (admin-editable values) ---------- */
 function contactInfo(){
   var c = data.contact || {};
   return {phone: c.phone || '0307-0158381', email: c.email || 'sirsajjadofficials@gmail.com', address: c.address || 'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'};
@@ -2074,7 +2297,7 @@ function renderContact(){
   if(ac) ac.innerHTML = 'Address: ' + esc(c.address) + ' &nbsp;·&nbsp; Phone: <a href="tel:+' + esc(wa) + '">' + esc(c.phone) + '</a> &nbsp;·&nbsp; Email: <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>';
 }
 
-/* ---------- v1.4.24: student portal study material (notes inline) ---------- */
+/* ---------- v1.4.25: student portal study material (notes inline) ---------- */
 function studentMaterialHTML(){
   var html = '<div class="portal-section"><h4>Study Material</h4>';
   var notes = data.notes || [];
@@ -2087,7 +2310,7 @@ function studentMaterialHTML(){
   return html;
 }
 
-/* ---------- v1.4.24: main-page motion — timers + scroll reveal ---------- */
+/* ---------- v1.4.25: main-page motion — timers + scroll reveal ---------- */
 function initMainPage(){
   var sb = $('sliderBox');
   if(sb && sb.addEventListener){ sb.addEventListener('mouseenter', function(){ sliderPaused = true; }); sb.addEventListener('mouseleave', function(){ sliderPaused = false; }); }
@@ -2110,7 +2333,7 @@ function resultStats(r){
 }
 
 /* ---------- Admin: login & panel ---------- */
-/* v1.4.24: dashboard-open state — hide the public page + lock background scroll */
+/* v1.4.25: dashboard-open state — hide the public page + lock background scroll */
 var PORTAL_IDS = ['adminPanel', 'teacherPanel', 'studentPanel', 'parentPanel'];
 function setPortalOpen(on){ document.body.classList.toggle('portal-open', !!on); if(document.documentElement) document.documentElement.classList.toggle('portal-open', !!on); }
 function syncPortalOpen(){ var open = PORTAL_IDS.some(function(id){ var el = $(id); return el && el.classList.contains('open'); }); setPortalOpen(open); }
@@ -2143,7 +2366,7 @@ async function tryUnifiedLogin(){
   var live = fb.ready && !fb.offline && fb.db;
   if(live){
     if(n && n.length >= 10){
-      /* v1.4.24: never gate on the local student list. The public page has no phones
+      /* v1.4.25: never gate on the local student list. The public page has no phones
          (academy_contacts is admin/teacher-only and studentFromDoc carries phone:''),
          so a local findStudentByPhone can never match on a fresh load. Try the
          hash-based logins directly against Firestore instead. */
@@ -2244,7 +2467,7 @@ var ADMIN_GROUPS = ['academics', 'finance', 'manage'];
 function loadAdminGroups(){ try{ return JSON.parse(localStorage.getItem('fscc_admin_groups') || '{}'); }catch(e){ return {}; } }
 function saveAdminGroups(st){ try{ localStorage.setItem('fscc_admin_groups', JSON.stringify(st)); }catch(e){} }
 function applyAdminGroups(){ var st = loadAdminGroups(); var opened = null; ADMIN_GROUPS.forEach(function(g){ var sec = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(!sec) return; var open = (g === 'academics') ? (st[g] !== false) : (st[g] === true); if(open && opened){ open = false; st[g] = false; } if(open) opened = g; sec.classList.toggle('collapsed', !open); }); if(opened) saveAdminGroups(st); }
-function toggleAdminGroup(btn){ var sec = btn.closest ? btn.closest('.admin-sec') : null; if(!sec) return; var wasCollapsed = sec.classList.contains('collapsed'); var st = loadAdminGroups(); if(wasCollapsed){ /* v1.4.24 accordion: opening one dropdown closes all the others */ ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); } sec.classList.toggle('collapsed'); st[sec.getAttribute('data-sec')] = !sec.classList.contains('collapsed'); saveAdminGroups(st); }
+function toggleAdminGroup(btn){ var sec = btn.closest ? btn.closest('.admin-sec') : null; if(!sec) return; var wasCollapsed = sec.classList.contains('collapsed'); var st = loadAdminGroups(); if(wasCollapsed){ /* v1.4.25 accordion: opening one dropdown closes all the others */ ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); } sec.classList.toggle('collapsed'); st[sec.getAttribute('data-sec')] = !sec.classList.contains('collapsed'); saveAdminGroups(st); }
 applyAdminGroups();
 $('adminTabs').addEventListener('click', function(e){
   var g = e.target.closest ? e.target.closest('.admin-group') : null;
@@ -2256,6 +2479,7 @@ $('adminTabs').addEventListener('click', function(e){
   var panels = document.querySelectorAll('.atab');
   for(var j = 0; j < panels.length; j++) panels[j].classList.toggle('on', panels[j].id === 'atab-' + b.getAttribute('data-atab'));
   clearAdminMsgs();
+  resetAdminTransient();
   renderAdminAll();
 });
 window.addEventListener('resize', function(){ if(window.innerWidth > 900){ var m = document.querySelector('.admin-main'); if(m) m.classList.remove('menu-open'); } });
@@ -2265,8 +2489,8 @@ document.querySelectorAll('.modal').forEach(function(m){
 });
 
 /* ---------- Admin: timetable ---------- */
-/* v1.4.24: timetables are per shift — Morning belongs to Sir Ahmed Raza only,
-   Evening is the main timetable. Entries saved before v1.4.24 have no shift
+/* v1.4.25: timetables are per shift — Morning belongs to Sir Ahmed Raza only,
+   Evening is the main timetable. Entries saved before v1.4.25 have no shift
    and count as Evening. */
 var ttShift = 'Evening';
 function slotShift(x){ return (x && x.shift) || 'Evening'; }
@@ -2334,7 +2558,7 @@ function tsCheckedGroups(){
   document.querySelectorAll('#tsGroupList input[data-tsgroup]:checked').forEach(function(cb){ out.push(cb.getAttribute('data-tsgroup')); });
   return out;
 }
-/* v1.4.24: assigning a group to a slot sets that group's slotId. A group can only
+/* v1.4.25: assigning a group to a slot sets that group's slotId. A group can only
    be on one slot, so ticking it here moves it off any other slot automatically. */
 function assignGroupsToSlot(slotId, names){
   (data.groups || []).forEach(function(g){
@@ -2458,7 +2682,7 @@ function delTt(i){
   if(!confirm('Delete this timetable slot?')) return;
   data.slots.splice(i, 1); saveData();
 }
-/* v1.4.24: Copy from Day — duplicate one day's classes (current shift) onto
+/* v1.4.25: Copy from Day — duplicate one day's classes (current shift) onto
    another day. Appends, never replaces; exact duplicates are skipped, so
    copying twice adds nothing the second time. */
 function copyTtDay(){
@@ -2492,12 +2716,12 @@ $('ttAddBtn').addEventListener('click', function(){
   var slot = slotFromForm();
   var err = slotFormError(slot);
   if(err){ alert(err); return; }
-  if(editing.tt >= 0){ data.slots[editing.tt] = slot; } /* v1.4.24: editing clears the sample flag. */
+  if(editing.tt >= 0){ data.slots[editing.tt] = slot; } /* v1.4.25: editing clears the sample flag. */
   else data.slots.push(slot);
   cancelTt(); saveData();
 });
 $('ttCancelEdit').addEventListener('click', cancelTt);
-/* v1.4.24: RISE-style grid "+ Add" — tap a cell, the Add Class modal opens
+/* v1.4.25: RISE-style grid "+ Add" — tap a cell, the Add Class modal opens
    pre-filled with that cell's day + row times; saving uses the same validation
    (subject, times, end after start, morning guard) and the entry appears in
    the grid at once and persists via saveData. */
@@ -2542,7 +2766,7 @@ function ttModalSave(){
   var tsq = $('tsGroupSearch'); if(tsq) tsq.addEventListener('input', renderTsGroupList);
   var tsc = $('tsCancelEdit'); if(tsc) tsc.addEventListener('click', cancelTsEdit);
   renderTsGroupList();
-/* v1.4.24: the Add Class form takes a GROUP (dropdown), never students — a
+/* v1.4.25: the Add Class form takes a GROUP (dropdown), never students — a
    class's students are simply the selected group's members. A native <select>
    is keyboard-searchable: typing the first letters jumps to the group. */
 function renderTtGroupOptions(selected){
@@ -2565,7 +2789,7 @@ function ttMin(t){
 }
 function academyPrintInfo(){
   var owners = [];
-  /* v1.4.24: owners come from the partner records (admin-maintainable), not
+  /* v1.4.25: owners come from the partner records (admin-maintainable), not
      fixed names. Phones still come only from the stored teacher records —
      a missing phone is omitted, never invented. */
   partnersList().forEach(function(p){
@@ -2580,7 +2804,7 @@ function academyPrintInfo(){
 function ownersLineText(){
   return academyPrintInfo().owners.map(function(o){ return o.name + (o.phone ? ' — ' + o.phone : ''); }).join(' · ');
 }
-/* v1.4.24: one shared branded header for every print layout — logo + academy
+/* v1.4.25: one shared branded header for every print layout — logo + academy
    name + address + academy phone/email + BOTH owners. Owner phones come only
    from the stored teacher records; a missing phone is simply omitted, never
    invented. */
@@ -2591,7 +2815,7 @@ function printHeaderHTML(subtitle){
   return '<div class="print-head">' + (logo ? '<img src="' + esc(logo) + '" alt="FSCC logo">' : '') + '<div><h2>' + esc(info.name) + '</h2><p>' + esc(info.address) + ' · ' + esc(info.phone) + ' · ' + esc(info.email) + '</p><p>' + ownersLine + '</p></div></div>'
     + (subtitle ? '<h3 style="margin:12px 0 4px;color:var(--blue)">' + esc(subtitle) + '</h3>' : '');
 }
-/* v1.4.24: the timetable print header is minimal — logo + academy name +
+/* v1.4.25: the timetable print header is minimal — logo + academy name +
    "Time Table for (X) Shift" only. No address, email, phone or owners here;
    every other print keeps the full branded header (printHeaderHTML). */
 function timetablePrintHeaderHTML(label){
@@ -2634,12 +2858,12 @@ function printTimetable(section, shift){
   area.innerHTML = timetablePrintHTML(section || null, shift || null);
   window.print();
 }
-/* v1.4.24: Download PDF uses the same print-ready timetable view — the
+/* v1.4.25: Download PDF uses the same print-ready timetable view — the
    browser's Save as PDF produces the PDF file. */
 function downloadTimetablePDF(section, shift){
   printTimetable(section, shift);
 }
-/* v1.4.24: ONE Download button + menu replaces the row of print/download
+/* v1.4.25: ONE Download button + menu replaces the row of print/download
    icons (they looked like a glitch). Options: PDF (this shift), PDF (master
    — both shifts), Excel (.xlsx), Print. The menu closes when an option is
    picked or when clicking anywhere outside it. */
@@ -2759,7 +2983,7 @@ $('rsAddBtn').addEventListener('click', function(){
   if(!name){ alert('Please enter the student name.'); return; }
   if(!marks.length){ alert('Please enter at least one subject mark, e.g. English: 78/100'); return; }
   var rec = {roll:roll, name:name, className:$('rsClass').value.trim(), marks:marks};
-  if(editing.rs >= 0){ data.results[editing.rs] = rec; } /* v1.4.24: editing clears the sample flag — an edited item is the owner's, never auto-deleted. */
+  if(editing.rs >= 0){ data.results[editing.rs] = rec; } /* v1.4.25: editing clears the sample flag — an edited item is the owner's, never auto-deleted. */
   else data.results.push(rec);
   cancelRs(); saveData();
 });
@@ -2812,7 +3036,9 @@ function renderGrMembers(){
 function renderAdminGroups(){
   var html = '';
   data.groups.forEach(function(g, i){
-    var members = (g.members || []).join(', ');
+    /* v1.4.25 (Feature E): Left members are hidden from the display only —
+       the stored membership is untouched, so re-admitting shows them again. */
+    var members = (g.members || []).filter(function(m){ var _st = null; data.students.forEach(function(s){ if(s.name === m) _st = s; }); return !(_st && (_st.status || 'Active') === 'Left'); }).join(', ');
     html += '<div class="admin-row"><div><b>' + esc(g.name) + ' — ' + esc(g.subject) + '</b>'
       + (g.sample ? ' <span class="badge sample">SAMPLE</span>' : '')
       + '<small>' + (g.teacher ? esc(g.teacher) + ' · ' : '') + esc(groupTimeText(g)) + '<br>Members: ' + (members ? esc(members) : 'None yet') + '</small></div>'
@@ -2873,9 +3099,9 @@ function saveGroup(){
   var g = {id: editing.gr >= 0 ? (data.groups[editing.gr].id || ('g' + Date.now())) : ('g' + Date.now()),
     name:name, subject:subj, teacher:$('grTeacher').value.trim(),
     time:$('grTime').value.trim(), slotId:$('grSlot').value || '', members:grEditMembers.slice()};
-  if(editing.gr >= 0){ data.groups[editing.gr] = g; } /* v1.4.24: editing clears the sample flag. */
+  if(editing.gr >= 0){ data.groups[editing.gr] = g; } /* v1.4.25: editing clears the sample flag. */
   else data.groups.push(g);
-  /* v1.4.24: a member's time becomes the group's time — set the student's group
+  /* v1.4.25: a member's time becomes the group's time — set the student's group
      and clear their own time_slot ('' = use group time), then save the student.
      A student removed from the group loses the group but keeps their own time. */
   (g.members || []).forEach(function(m){
@@ -2981,7 +3207,7 @@ $('vdPlaylistBtn').addEventListener('click', function(){
   setMsg('settingsMsg', 'Playlist ID saved.', 'ok');
 });
 
-/* ---------- v1.4.24: admin managers for the main page ---------- */
+/* ---------- v1.4.25: admin managers for the main page ---------- */
 function renderContactSettings(){
   var c = contactInfo();
   var p = $('ctPhone'); if(p) p.value = c.phone;
@@ -3204,7 +3430,7 @@ function importStudentsCSV(text){
     if(phone && seenPhones[phone] && String(seenPhones[phone]).toUpperCase() !== String(r.roll).toUpperCase()){ warnings.push('Line ' + r.line + ': phone ' + phone + ' is already used by roll ' + seenPhones[phone] + ' — check if they are siblings.'); }
     var found = null;
     data.students.forEach(function(s){ if(String(s.roll || '').toUpperCase() === String(r.roll).toUpperCase()) found = s; });
-    /* v1.4.24: match by roll ONLY. Never match by phone — siblings share one phone (DIT16/DIT17),
+    /* v1.4.25: match by roll ONLY. Never match by phone — siblings share one phone (DIT16/DIT17),
        and a phone match would overwrite one sibling with the other's row. A new roll is always a new student. */
     if(r.dob && !parseAdmDate(r.dob)){ warnings.push('Line ' + r.line + ': date of birth "' + r.dob + '" is not a valid date — left blank.'); }
     var rec = {name:r.name, phone:phone, roll:String(r.roll).toUpperCase(), className:r.className, group:r.group,
@@ -3223,7 +3449,7 @@ function importStudentsCSV(text){
       saveStudentToFb(rec);
     }
     if(phone) seenPhones[phone] = rec.roll;
-    /* v1.4.24: old dues become an automatic previous-month 'Previous dues' challan. */
+    /* v1.4.25: old dues become an automatic previous-month 'Previous dues' challan. */
     if(num(r.old_dues) > 0) ensureOldDuesChallan(found || rec, num(r.old_dues), warnings);
   });
   return {added:added, updated:updated, skipped:skippedRows.length, error:'', skippedRows:skippedRows, warnings:warnings};
@@ -3275,7 +3501,7 @@ async function loadNovData(){
 }
 
 /* ---------- Admin: students ---------- */
-var stStatusFilterQ = 'All';
+var stStatusFilterQ = 'Active';
 var stuSearchQ = '';
 function stuMatchesSearch(s, q){
   q = (q || '').trim().toLowerCase(); if(!q) return true;
@@ -3293,18 +3519,19 @@ function renderAdminStudents(){
   if(!data.students.length){
     html += '<p class="note">No students yet. Import a Students CSV to add students.</p>';
   } else {
-    /* v1.4.24: Students table — no Class column; father name + phone nest under Name; Group in small font. */
-    html += '<div class="table-scroll admin-table"><table><thead><tr><th>Name</th><th>DOB</th><th>Gender</th><th>Phone</th><th>Roll Number</th><th>Group</th><th>Shift</th><th>Monthly Fee</th><th>Balance Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+    /* v1.4.25: Students table — no Class column; father name + phone nest under Name; Group in small font. */
+    html += '<div class="table-scroll admin-table"><table><thead><tr><th>Name</th><th>DOB</th><th>Gender</th><th>Phone</th><th>Roll Number</th><th>Group</th><th>Subjects</th><th>Shift</th><th>Monthly Fee</th><th>Balance Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     var cards = '';
     var shownCount = 0;
     data.students.forEach(function(s, i){
       if(f !== 'All' && (s.status || 'Active') !== f) return;
       if(!stuMatchesSearch(s, stuSearchQ)) return;
       shownCount++;
-      html += '<tr><td>' + personAvatarHTML(s, 30) + ' <b>' + esc(s.name) + '</b>' + (s.sample ? ' <span class="badge sample">SAMPLE</span>' : '') + (s.father_name ? '<br><small>' + esc(s.father_name) + '</small>' : '') + (s.father_phone ? '<br><small>' + esc(s.father_phone) + '</small>' : '') + '</td><td>' + esc(s.dob || '—') + '</td><td>' + esc(s.gender || '—') + '</td><td>' + esc(s.phone) + '</td><td>' + esc(s.roll) + '</td><td><small>' + esc(s.group) + '</small></td><td>' + esc(s.shift || 'Evening') + '</td><td>' + rs(effectiveFee(s)) + '</td><td>' + duePartsHTML(s) + '</td><td>' + esc(s.status || 'Active') + '</td><td style="white-space:nowrap"><button class="btn small outline icon-btn" type="button" title="Edit" onclick="editStu(' + i + ')"><span class="material-symbols-outlined">edit</span></button> <button class="btn small outline icon-btn" type="button" title="Transfer" onclick="openLifecycle(' + i + ')"><span class="material-symbols-outlined">swap_horiz</span></button> <button class="btn small outline icon-btn" type="button" title="Reset Password" onclick="resetStuPw(' + i + ')"><span class="material-symbols-outlined">key</span></button> <button class="btn small outline icon-btn" type="button" title="Delete" onclick="delStu(' + i + ')"><span class="material-symbols-outlined">delete</span></button></td></tr>';
+      html += '<tr><td>' + personAvatarHTML(s, 30) + ' <b>' + esc(s.name) + '</b>' + (s.sample ? ' <span class="badge sample">SAMPLE</span>' : '') + (s.father_name ? '<br><small>' + esc(s.father_name) + '</small>' : '') + (s.father_phone ? '<br><small>' + esc(s.father_phone) + '</small>' : '') + '</td><td>' + esc(s.dob || '—') + '</td><td>' + esc(s.gender || '—') + '</td><td>' + esc(s.phone) + '</td><td>' + esc(s.roll) + '</td><td><small>' + esc(s.group) + '</small></td><td><small>' + esc((s.subjects && s.subjects.length ? s.subjects.join(', ') : (s.course || '—'))) + '</small></td><td>' + esc(s.shift || 'Evening') + '</td><td>' + rs(effectiveFee(s)) + '</td><td>' + duePartsHTML(s) + '</td><td>' + esc(s.status || 'Active') + '</td><td style="white-space:nowrap"><button class="btn small outline icon-btn" type="button" title="Edit" onclick="editStu(' + i + ')"><span class="material-symbols-outlined">edit</span></button> <button class="btn small outline icon-btn" type="button" title="Transfer" onclick="openLifecycle(' + i + ')"><span class="material-symbols-outlined">swap_horiz</span></button> <button class="btn small outline icon-btn" type="button" title="Reset Password" onclick="resetStuPw(' + i + ')"><span class="material-symbols-outlined">key</span></button> <button class="btn small outline icon-btn" type="button" title="Delete" onclick="delStu(' + i + ')"><span class="material-symbols-outlined">delete</span></button></td></tr>';
       cards += '<div class="mcard"><div class="mcard-head">' + personAvatarHTML(s, 30) + ' <b>' + esc(s.name) + '</b>' + (s.sample ? ' <span class="badge sample">SAMPLE</span>' : '') + '<span class="mcard-pill">' + esc(s.status || 'Active') + '</span></div>'
         + '<div class="mcard-row"><span>Roll</span><b>' + esc(s.roll) + '</b></div>'
         + '<div class="mcard-row"><span>Course</span><b>' + esc(s.course) + '</b></div>'
+        + '<div class="mcard-row"><span>Subjects</span><b>' + esc((s.subjects && s.subjects.length ? s.subjects.join(', ') : (s.course || '—'))) + '</b></div>'
         + '<div class="mcard-row"><span>Group</span><b>' + esc(s.group) + '</b></div>'
         + (s.dob ? '<div class="mcard-row"><span>DOB</span><b>' + esc(s.dob) + '</b></div>' : '')
         + (s.father_name ? '<div class="mcard-row"><span>Father</span><b>' + esc(s.father_name) + '</b></div>' : '')
@@ -3322,7 +3549,7 @@ function renderAdminStudents(){
   if(stuCnt) stuCnt.textContent = (stuSearchQ || '').trim() ? ('Showing ' + shownCount + ' of ' + data.students.length + ' students') : '';
   $('stList').innerHTML = html;
 }
-/* v1.4.24: print / PDF of the students list (respects the status filter + search). */
+/* v1.4.25: print / PDF of the students list (respects the status filter + search). */
 function printStudentsList(){
   var f = stStatusFilterQ;
   var rows = data.students.filter(function(s){ if(f !== 'All' && (s.status || 'Active') !== f) return false; return stuMatchesSearch(s, stuSearchQ); });
@@ -3462,7 +3689,7 @@ function renderStudentDash(){
   var due = studentDue(st);
   var paid = receivedThisMonth(st.roll, FB_MONTH);
   var attD = attDaysFor(st.roll, FB_MONTH);
-  /* v1.4.24: full software dashboard — header, real stat cards, action buttons, sections */
+  /* v1.4.25: full software dashboard — header, real stat cards, action buttons, sections */
   var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(st.name) + '</h3><p>Roll ' + esc(st.roll) + ' &nbsp;·&nbsp; ' + esc(st.className) + ' &nbsp;·&nbsp; Group ' + esc(st.group || '—') + ' &nbsp;·&nbsp; ' + esc(st.shift || 'Evening') + ' Shift &nbsp;·&nbsp; ' + esc(studentTimeText(st) || 'Time not set yet') + '</p></div></div>'
     + '<div class="portal-stats">'
     + '<div class="portal-stat' + (due > 0 ? ' red' : ' green') + '"><div class="v">Rs ' + due.toLocaleString('en-US') + '</div><div class="l">Balance Due</div></div>'
@@ -3527,7 +3754,7 @@ async function saveDailyTopic(){
   }catch(e){ setMsg('dtMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
 
-/* ---------- v1.4.24: portal self-service — My Details ---------- */
+/* ---------- v1.4.25: portal self-service — My Details ---------- */
 /* Students, parents and teachers can update their OWN basic details from their
    portal. Nothing here touches money or identity: no subjects/courses, no
    monthly fee, no roll number, no phone number (login ID), no old dues.
@@ -3730,7 +3957,7 @@ function renderAdminAll(){
   renderAdminImages();
   renderAdminFaculty();
 }
-/* v1.4.24: the "About" owner cards are rendered from the partner records. */
+/* v1.4.25: the "About" owner cards are rendered from the partner records. */
 function renderOwners(){
   var grid = $('ownersGrid'); if(!grid) return;
   var list = partnersList().filter(function(p){ return p.active !== false && p.kind === 'partner'; });
@@ -3805,6 +4032,7 @@ function teacherStudents(t){
   if(!t) return [];
   var subs = t.subjects || [];
   return data.students.filter(function(s){
+    if((s.status || 'Active') === 'Left') return false;
     if((s.subjects || []).some(function(x){ return subs.indexOf(x) >= 0; })) return true;
     return subs.indexOf(s.course || s.className || '') >= 0;
   });
@@ -3931,7 +4159,7 @@ function studentFromDoc(doc){
     monthly_fee:num(d.monthly_fee), admission_fee:num(d.admission_fee), old_dues:num(d.old_dues), scholarship_fee:num(d.scholarship_fee), shift:d.shift || 'Evening', gender:d.gender || '', status:d.status || 'Active', phoneHash:d.phoneHash || '', passwordHash:d.passwordHash || '',
     subjects:Array.isArray(d.subjects) ? d.subjects.slice() : [], slotIds:Array.isArray(d.slotIds) ? d.slotIds.slice() : [], photo:d.photo || '', feePeriod:d.feePeriod || '', loginDisabled:!!d.loginDisabled, parentLoginDisabled:!!d.parentLoginDisabled};
 }
-/* v1.4.24: MERGE, never overwrite. The site doc can be stale (a push not yet
+/* v1.4.25: MERGE, never overwrite. The site doc can be stale (a push not yet
    landed, an old tab's push, a failed save) — overwriting local slots/groups
    with it deleted the owner's newest items on every update. Union by key:
    local-only items survive, the doc wins on conflict, doc-only items are added.
@@ -3955,14 +4183,14 @@ function timeSlotMergeKey(x){ return x.id; }
 function resultMergeKey(x){ return String(x.roll || '').toUpperCase(); }
 function applySiteDoc(d){
   if(!d) return;
-  /* v1.4.24: drop sample-signature records from the incoming doc BEFORE merging —
+  /* v1.4.25: drop sample-signature records from the incoming doc BEFORE merging —
      a stale site doc saved by an older version must never resurrect samples. */
   if(d.slots) d.slots = d.slots.filter(function(x){ return !isSampleRecord(x); });
   if(d.groups) d.groups = d.groups.filter(function(x){ return !isSampleRecord(x); });
   if(d.timeSlots) d.timeSlots = d.timeSlots.filter(function(x){ return !isSampleRecord(x); });
   if(d.results) d.results = d.results.filter(function(x){ return !isSampleRecord(x); });
   if(d.slots) data.slots = mergeByKey(data.slots, d.slots, slotMergeKey);
-  if(d.groups){ var _lg = data.groups; data.groups = mergeByKey(data.groups, d.groups, groupMergeKey); data.groups.forEach(function(g){ var lg = null; _lg.forEach(function(x){ if(groupMergeKey(x) === groupMergeKey(g)) lg = x; }); if(lg && lg.members){ var _m = lg.members.slice(); (g.members || []).forEach(function(m){ if(_m.indexOf(m) < 0) _m.push(m); }); g.members = _m; } }); } /* v1.4.24: on conflict the doc wins every field except members, which are unioned — a stale doc must never drop students out of a group. */
+  if(d.groups){ var _lg = data.groups; data.groups = mergeByKey(data.groups, d.groups, groupMergeKey); data.groups.forEach(function(g){ var lg = null; _lg.forEach(function(x){ if(groupMergeKey(x) === groupMergeKey(g)) lg = x; }); if(lg && lg.members){ var _m = lg.members.slice(); (g.members || []).forEach(function(m){ if(_m.indexOf(m) < 0) _m.push(m); }); g.members = _m; } }); } /* v1.4.25: on conflict the doc wins every field except members, which are unioned — a stale doc must never drop students out of a group. */
   if(d.timeSlots) data.timeSlots = mergeByKey(data.timeSlots, d.timeSlots, timeSlotMergeKey);
   if(d.announcements) data.announcements = d.announcements;
   if(d.results) data.results = mergeByKey(data.results, d.results, resultMergeKey);
@@ -4021,7 +4249,7 @@ function fbLoadStudents(){
     renderAll();
   }, function(){});
 }
-/* v1.4.24: contacts merge — academy_contacts holds the real phones. The merge used to
+/* v1.4.25: contacts merge — academy_contacts holds the real phones. The merge used to
    run only from the students snapshot when the role was already known; auth can resolve
    after the snapshot (or contacts can arrive before students), so cache the contacts
    and apply them on every students snapshot too. */
@@ -4180,7 +4408,7 @@ async function changeStudentPwAsync(phone, cur, nw, nw2){
   st.passwordHash = newHash;
   return {ok:true, msg:'Password changed. It works on all devices now.'};
 }
-/* v1.4.24: reset by phoneHash directly — never depends on the local student list,
+/* v1.4.25: reset by phoneHash directly — never depends on the local student list,
    so it works right after a reload even before the contacts merge has run. */
 async function resetStudentPwFb(phone){
   var n = normPhone(phone);
@@ -4257,7 +4485,7 @@ function renderParentDash(){
   if(!parentViewRoll || !kids.some(function(k){ return k.roll === parentViewRoll; })) parentViewRoll = kids[0].roll;
   var st = null; kids.forEach(function(k){ if(k.roll === parentViewRoll) st = k; });
   var dad = (kids[0] && kids[0].father_name) ? kids[0].father_name : ('Parent of ' + st.name);
-  /* v1.4.24: full software dashboard — header, one card per child, detail for the selected child */
+  /* v1.4.25: full software dashboard — header, one card per child, detail for the selected child */
   var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(dad) + '</h3><p>' + kids.length + ' child' + (kids.length === 1 ? '' : 'ren') + ' enrolled at Future Star Academy &nbsp;·&nbsp; viewing ' + esc(st.name) + ' (' + esc(st.roll) + ')</p></div></div>';
   html += '<div class="portal-kids">';
   kids.forEach(function(k){
@@ -4464,7 +4692,7 @@ function challanBalance(c){
   if(!c || c.status === 'void' || c.status === 'closed') return 0;
   return Math.max(0, num(c.total) - num(c.paid) - num(c.discount));
 }
-/* ---------- v1.4.24: carried-forward balances — every rupee counted exactly once ---------- */
+/* ---------- v1.4.25: carried-forward balances — every rupee counted exactly once ---------- */
 /* When a new challan is created, unpaid balances of earlier challans are rolled into it as
    arrears lines ('Balance of <month>' / 'Family challan balance of <month>'). That money is
    then owed INSIDE the new challan, so the old challan must not count it again. carriedOutMap()
@@ -4532,7 +4760,7 @@ function studentDue(st){
   var map = carriedOutMap();
   var chs = studentChallans(st.roll);
   var fam = familyChallansFor(st.roll);
-  /* v1.4.24: no challan, no fee — the owner makes every challan himself. */
+  /* v1.4.25: no challan, no fee — the owner makes every challan himself. */
   if(!chs.length && !fam.length) return 0;
   var t = 0;
   chs.forEach(function(c){ if(!c.family) t += effectiveChallanBalance(c, map); }); /* family challans count by member share below, not in full — the head would double-count; carried-forward balances count once, inside the newer challan */
@@ -4566,7 +4794,7 @@ function teacherShareFor(p){
   var course = p.course || '';
   var subj = subjectByName(course);
   if(!subj || !subj.teacher) return null;
-  /* v1.4.24: a share accrues ONLY to a real added teacher. Stored subjects
+  /* v1.4.25: a share accrues ONLY to a real added teacher. Stored subjects
      from older versions still carry seeded names (Sir Mohsin, Sir Waqar,
      'Sajjad & Ahmed') — those must never earn a share. Owner courses never
      reach here (shiftSplitFor handles them first). */
@@ -4575,11 +4803,11 @@ function teacherShareFor(p){
   var pct = num(rule.teacherPct), base = shareBase(p, rule.basis);
   return {teacher:subj.teacher, subject:course, share:base * pct / 100, academy:base * (100 - pct) / 100, rules:{basis:rule.basis, pct:pct}};
 }
-/* ---------- v1.4.24: shifts + morning partner share ---------- */
+/* ---------- v1.4.25: shifts + morning partner share ---------- */
 function studentShift(st){ return (st && st.shift === 'Morning') ? 'Morning' : 'Evening'; }
-/* v1.4.24: isSajjadTeacher/isAhmedTeacher removed — dead hardcoded-name
+/* v1.4.25: isSajjadTeacher/isAhmedTeacher removed — dead hardcoded-name
    helpers. isOwnerTeacher (partner records) is the only owner check now. */
-/* ---------- v1.4.24: Partners & Staff IDs ----------
+/* ---------- v1.4.25: Partners & Staff IDs ----------
    The admin-maintainable source of every person Finance talks about.
    Two partners are prefilled from the owner's own records:
    Sir Sajjad Ali (Founder & Owner) and Sir Ahmed Raza (Principal,
@@ -4649,7 +4877,7 @@ function shiftSplitFor(month){
   var commonIncome = 0, teacherSubjectIncome = 0, academyShareTotal = 0;
   var morningTotal = 0, eveningTotal = 0, programmingTotal = 0;
   var mPct = num(fbData.morningPartnerPct); if(mPct < 0) mPct = 0; if(mPct > 100) mPct = 100;
-  /* v1.4.24: partners come from the partner records (admin-maintainable). */
+  /* v1.4.25: partners come from the partner records (admin-maintainable). */
   var partners = activePartners();
   if(!partners.length) partners = defaultPartners();
   var lead = morningLeadPartner();
@@ -4719,7 +4947,7 @@ function shiftSplitFor(month){
   var teacherNames = [];
   Object.keys(teacherDue).forEach(function(t){ if(teacherNames.indexOf(t) < 0) teacherNames.push(t); });
   Object.keys(teacherPaid).forEach(function(t){ if(teacherNames.indexOf(t) < 0) teacherNames.push(t); });
-  /* v1.4.24: NO subject-teacher names here — 'Still to give' lists only
+  /* v1.4.25: NO subject-teacher names here — 'Still to give' lists only
      people with a real due or payment (teacherDue/teacherPaid keys) plus
      owner shares. */
   teacherNames.forEach(function(t){
@@ -4770,26 +4998,133 @@ function studentByRoll(roll){
   data.students.forEach(function(s){ if(String(s.roll).trim().toUpperCase() === r) found = s; });
   return found;
 }
+/* v1.4.25 (Feature B): manual month-wise allocation — the admin ticks which
+   months this payment adjusts against. feeAllocSel[p] = {challanId: true}.
+   Transient — cleared on tab switch / Cancel / new student pick. */
+var feeAllocSel = {fee:{}, tFee:{}};
+function feeAllocMonths(st){
+  if(!st) return [];
+  var map = carriedOutMap();
+  return studentChallans(st.roll).map(function(c){
+    return {challanId:c.id, month:c.month, family:!!c.family, balance:effectiveChallanBalance(c, map)};
+  }).filter(function(m){ return m.balance > 0; }).sort(function(a, b){ return (a.month < b.month ? -1 : (a.month > b.month ? 1 : 0)); });
+}
+function feeAllocCompute(p, st){
+  var g = function(id){ return $(p + id); };
+  var cash = num(g('Amount') ? g('Amount').value : 0);
+  var discount = num(g('Discount') ? g('Discount').value : 0);
+  var months = feeAllocMonths(st);
+  var sel = feeAllocSel[p] || {};
+  var ticked = months.filter(function(m){ return sel[m.challanId]; });
+  var left = cash, adjusted = 0, rows = [];
+  ticked.forEach(function(m){
+    var take = Math.max(0, Math.min(left, m.balance));
+    rows.push({challanId:m.challanId, month:m.month, family:m.family, balance:m.balance, amount:take, discount:0});
+    adjusted += take; left -= take;
+  });
+  if(rows.length && discount > 0) rows[0].discount = discount;
+  var totalPending = months.reduce(function(a, m){ return a + m.balance; }, 0);
+  var stillDue = Math.max(0, totalPending - adjusted - discount);
+  return {cash:cash, discount:discount, adjusted:adjusted, remaining:left, stillDue:stillDue, totalPending:totalPending, rows:rows, months:months};
+}
+function feeAllocListHTML(p, st){
+  var months = feeAllocMonths(st);
+  if(!months.length) return '<p class="note" style="margin:8px 0 0">No pending months — this student is paid up.</p>';
+  var sel = feeAllocSel[p] || {};
+  return '<h5 style="margin:10px 0 4px">Adjust this payment against months <span style="color:var(--muted);font-weight:400">(oldest first — tick to choose; unticked months stay due)</span></h5>'
+    + months.map(function(m){
+        return '<label style="display:block;font-weight:400;margin:4px 0"><input type="checkbox" data-alloc="' + esc(m.challanId) + '"' + (sel[m.challanId] ? ' checked' : '') + ' onchange="feeAllocToggle(\'' + p + '\',\'' + esc(m.challanId) + '\',this.checked)"> ' + esc(m.month) + (m.family ? ' (Family)' : '') + ' — pending <b>' + rs(m.balance) + '</b> · <span id="' + p + 'Alloc-' + esc(m.challanId) + '">allocated ' + rs(0) + '</span></label>';
+      }).join('');
+}
+function feeAllocToggle(p, id, checked){
+  if(!feeAllocSel[p]) feeAllocSel[p] = {};
+  if(checked) feeAllocSel[p][id] = true; else delete feeAllocSel[p][id];
+  feeAllocUpdate(p);
+}
+function feeAllocUpdate(p){
+  var rollEl = $(p + 'Roll'); if(!rollEl || !rollEl.value) return;
+  var st = studentByRoll(rollEl.value.trim().toUpperCase()); if(!st) return;
+  var c = feeAllocCompute(p, st);
+  var pv = $(p + 'AllocPreview'); if(!pv) return;
+  var allFull = c.rows.length > 0 && c.rows.every(function(r){ return r.amount >= r.balance; });
+  pv.innerHTML = '<span>Adjusted: <b>' + rs(c.adjusted) + '</b></span>'
+    + '<span>Cash remaining: <b>' + rs(c.remaining) + '</b>' + (c.remaining > 0 && allFull ? ' <span style="color:var(--muted)">(advance)</span>' : '') + '</span>'
+    + '<span>Still due: <b>' + rs(c.stillDue) + '</b></span>';
+  c.months.forEach(function(m){
+    var sp = $(p + 'Alloc-' + m.challanId); if(!sp) return;
+    var r = null; c.rows.forEach(function(x){ if(x.challanId === m.challanId) r = x; });
+    var take = r ? r.amount : 0, disc = r ? (r.discount || 0) : 0;
+    sp.textContent = 'allocated ' + rs(take) + ' · still due ' + rs(Math.max(0, m.balance - take - disc));
+  });
+}
+/* v1.4.25 (Feature B): apply ticked allocation rows to the live challans
+   (in-memory only — savePayment persists the same rows to Firestore).
+   Same {challanId, amount, discount} shape as allocatePaymentToChallans so
+   reverseChallan works. Returns the challans that were updated. */
+function applyFeeAllocRows(rows){
+  var out = [];
+  (rows || []).forEach(function(r){
+    var c = fbData.challans.find(function(x){ return x.id === r.challanId; });
+    if(!c) return;
+    c.paid = num(c.paid) + num(r.amount);
+    c.discount = num(c.discount) + num(r.discount || 0);
+    c.status = (effectiveChallanBalance(c) <= 0) ? 'paid' : 'partial';
+    out.push(c);
+  });
+  return out;
+}
 function fillFeeForm(p, roll){
   var st = studentByRoll(roll);
   var g = function(id){ return $(p + id); };
   if(!st){ if(g('Name')) g('Name').textContent = 'No student found with this roll number.'; return null; }
+  feeAllocSel[p] = {};
   var rec = receivedThisMonth(st.roll, FB_MONTH);
   var bal = studentDue(st);
   var lastPay = null;
   fbData.payments.forEach(function(p){ if(p.student_roll_no === st.roll && !p.reversed && (!lastPay || p.date > lastPay.date)) lastPay = p; });
-  if(g('Name')) g('Name').innerHTML = personAvatarHTML(st, 44) + ' <b>' + esc(st.name) + '</b> · ' + esc(st.course || st.className || '') + ' · ' + esc(st.group || '')
-    + '<div class="table-scroll"><table class="kv-table"><tbody>'
-    + '<tr><td>Monthly fee</td><td>' + rs(effectiveFee(st)) + '</td></tr>'
-    + '<tr><td>Old dues</td><td>' + rs(st.old_dues) + '</td></tr>'
-    + '<tr><td>Received this month</td><td>' + rs(rec) + '</td></tr>'
-    + '<tr class="total"><td>Balance due</td><td>' + rs(bal) + '</td></tr>'
-    + '<tr><td>Last payment</td><td>' + (lastPay ? esc(lastPay.date) + ' — ' + rs(num(lastPay.amount_received) + num(lastPay.admission_fee)) + ' (Receipt ' + esc(lastPay.receipt_no || '') + ')' : 'None yet') + '</td></tr>'
-    + '</tbody></table></div>';
+  if(g('Name')) g('Name').innerHTML = personAvatarHTML(st, 44) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b> · ' + esc(st.course || st.className || '') + ' · ' + esc(st.group || '')
+    + '<div class="table-scroll"><table class="fee-summary"><thead><tr><th>Monthly fee</th><th>Old dues</th><th>Received this month</th><th>Balance due</th><th>Last payment</th></tr></thead>'
+    + '<tbody><tr><td>' + rs(effectiveFee(st)) + '</td><td>' + rs(st.old_dues) + '</td><td>' + rs(rec) + '</td><td class="total">' + rs(bal) + '</td><td>' + (lastPay ? esc(lastPay.date) + ' — ' + rs(num(lastPay.amount_received) + num(lastPay.admission_fee)) + ' (Receipt ' + esc(lastPay.receipt_no || '') + ')' : 'None yet') + '</td></tr></tbody></table></div>'
+    + '<div id="' + p + 'Preview" class="fee-preview"></div>'
+    + '<div id="' + p + 'AllocWrap">' + feeAllocListHTML(p, st) + '</div>'
+    + '<div id="' + p + 'AllocPreview" class="fee-preview"></div>';
   if(g('Amount')) g('Amount').value = bal > 0 ? bal : '';
+  updateFeePreview(p);
   return st;
 }
-/* v1.4.24 admission-fee: the challan's own lines (monthly fee + each extra line) for the payment receipt. */
+/* v1.4.25: live payment preview — display only. Typing an amount updates the
+   "balance left" instantly; nothing is saved until Save is clicked. Same
+   maths as savePayment: balance left = balance due - amount - admission fee - discount. */
+function updateFeePreview(p){
+  var g = function(id){ return $(p + id); };
+  var pv = g('Preview'); if(!pv) return;
+  var rollEl = g('Roll'); if(!rollEl || !rollEl.value){ pv.innerHTML = ''; return; }
+  var st = studentByRoll(rollEl.value.trim().toUpperCase());
+  if(!st){ pv.innerHTML = ''; return; }
+  var bal = studentDue(st);
+  var amount = num(g('Amount') ? g('Amount').value : 0);
+  var admFee = num(g('AdmFee') ? g('AdmFee').value : 0);
+  var discount = num(g('Discount') ? g('Discount').value : 0);
+  var paying = amount + admFee;
+  var left = bal - paying - discount;
+  pv.innerHTML = '<span>Total dues: <b>' + rs(bal) + '</b></span>'
+    + '<span>Paying now: <b>' + rs(paying) + '</b>' + (discount > 0 ? ' <span style="color:var(--muted)">(incl. ' + rs(discount) + ' discount)</span>' : '') + '</span>'
+    + '<span>Balance left after this payment: <b>' + rs(left < 0 ? 0 : left) + '</b>' + (left < 0 ? ' <span style="color:#b00020">(overpaid ' + rs(-left) + ')</span>' : '') + '</span>';
+  feeAllocUpdate(p);
+}
+/* v1.4.25: Cancel — wrong student picked. Clears the selection, the search box
+   and any typed amount, back to a fresh empty search. Saves nothing. */
+function cancelFeeForm(){
+  feeAllocSel = {fee:{}, tFee:{}};
+  feeSearchQ = '';
+  var q = $('feeSearchQ'); if(q){ q.value = ''; q.focus(); }
+  var sl = $('feeSearchList'); if(sl) sl.innerHTML = '';
+  ['feeRoll','feeDate','feeAmount','feeAdmFee','feeDiscount','feeBy'].forEach(function(id){ var el = $(id); if(el) el.value = ''; });
+  var fn = $('feeName'); if(fn) fn.innerHTML = '';
+  var fp = $('fee' + 'Preview'); if(fp) fp.innerHTML = '';
+  var fm = $('feeMsg'); if(fm){ fm.textContent = ''; fm.className = 'msg'; }
+}
+/* v1.4.25 admission-fee: the challan's own lines (monthly fee + each extra line) for the payment receipt. */
 function challanLinesForReceipt(c){
   var lines = [];
   if(c.family){
@@ -4806,7 +5141,7 @@ function challanLinesForReceipt(c){
   }
   return lines.filter(function(l){ return num(l.amount) > 0; });
 }
-/* ---------- v1.4.24: oldest-first payment allocation ---------- */
+/* ---------- v1.4.25: oldest-first payment allocation ---------- */
 /* When a fee is saved without a challan selected (the Fees tab on its own), apply the money to
    the student's own open challans, oldest first, so the amount due drops by exactly the amount
    paid. Returns [{challanId, amount, discount}] and updates each challan's paid/discount/status
@@ -4871,7 +5206,26 @@ async function savePayment(p){
       var _pc = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
       if(_pc && _pc.family) rec.familySplit = allocateFamilyPaid(_pc, amount);
     }
-    if(pendingChallanId){
+    var _ticks = feeAllocSel[p] || {};
+    if(Object.keys(_ticks).length){
+      /* v1.4.25 (Feature B): admin ticked months — allocate exactly the ticked
+         shares (the last ticked month may be partly covered); this replaces
+         blind auto-allocation for this payment. */
+      var _ac = feeAllocCompute(p, st);
+      var _rows = _ac.rows.filter(function(r){ return r.amount > 0 || (r.discount || 0) > 0; });
+      if(_rows.length){
+        rec.challanId = _rows[0].challanId;
+        rec.challanAlloc = _rows;
+        var _upd = applyFeeAllocRows(_rows);
+        for(var _ai = 0; _ai < _upd.length; _ai++){
+          var _ac2 = _upd[_ai];
+          try{ await fb.db.collection('academy_challans').doc(_ac2.id).update({paid:num(_ac2.paid), discount:num(_ac2.discount), status:_ac2.status}); }catch(e){}
+        }
+        try{ await fb.db.collection('academy_payments').doc(rec.id).update({challanId:rec.challanId, challanAlloc:rec.challanAlloc}); }catch(e){}
+      }
+      pendingChallanId = null;
+      feeAllocSel[p] = {};
+    } else if(pendingChallanId){
       var _ch = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
       if(_ch){
         _ch.paid = num(_ch.paid) + amount;
@@ -4880,8 +5234,9 @@ async function savePayment(p){
         try{ await fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status}); }catch(e){}
       }
       pendingChallanId = null;
+      feeAllocSel[p] = {};
     } else {
-      /* v1.4.24: no challan selected — apply the payment to the student's own open challans, oldest first, so the due drops by exactly the amount paid. */
+      /* v1.4.25: no challan selected — apply the payment to the student's own open challans, oldest first, so the due drops by exactly the amount paid. */
       var _alloc = allocatePaymentToChallans(st, amount, discount);
       if(_alloc.length){
         rec.challanId = _alloc[0].challanId;
@@ -4892,6 +5247,7 @@ async function savePayment(p){
         }
         try{ await fb.db.collection('academy_payments').doc(rec.id).update({challanId:rec.challanId, challanAlloc:rec.challanAlloc}); }catch(e){}
       }
+      feeAllocSel[p] = {};
     }
     auditLog('fee', 'Fee collected: ' + st.name + ' (' + st.roll + ') paid ' + rs(amount + admFee) + ', receipt ' + receiptNo + '.', 'payment', receiptNo);
     setMsg(p + 'Msg', 'Fee saved. Receipt ' + receiptNo + ' — ' + st.name + ' paid ' + rs(amount + admFee) + '. Balance now ' + rs(balanceAfter) + '.', 'ok');
@@ -4899,6 +5255,10 @@ async function savePayment(p){
     if(g('Amount')) g('Amount').value = '';
     if(g('Discount')) g('Discount').value = '';
     renderAdminFinance();
+    /* v1.4.25 (Feature B): refresh the summary + month list with the new
+       balances, so the ticked months no longer show stale pending amounts. */
+    fillFeeForm(p, roll);
+    if(g('Amount')) g('Amount').value = '';
   }catch(e){
     setMsg(p + 'Msg', 'Could not save: ' + fbErrText(e) + ' Your form data is still here — please try again.', 'err');
   }
@@ -4914,7 +5274,7 @@ function renderPaymentsList(){
     h = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Receipt</th><th>Roll</th><th>Amount</th><th>Status</th><th></th></tr></thead><tbody>';
     list.forEach(function(p){
       var st = studentByRoll(p.student_roll_no);
-      h += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no || '—') + '</td><td>' + esc(p.student_roll_no) + ' ' + esc(st ? st.name : '') + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + (p.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td>'
+      h += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no || '—') + '</td><td>' + esc(p.student_roll_no) + ' ' + esc(st ? st.name : '') + fatherSuffix(st) + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + (p.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td>'
         + '<button class="btn small outline" type="button" onclick="showPaymentReceipt(\'' + p.id + '\')">Receipt</button> '
         + (p.reversed ? '' : '<button class="btn small outline" type="button" onclick="reversePayment(\'' + p.id + '\')">Reverse</button>')
         + '</td></tr>';
@@ -4976,7 +5336,8 @@ function renderDues(course){
   var rows = [], total = 0;
   data.students.forEach(function(st){
     if(course && course !== 'All' && (st.course || st.className) !== course) return;
-    if((st.status || 'Active') === 'Left') return;
+    /* v1.4.25 (Feature E): Left students stay in dues — the admin must still
+       see what they owe. */
     var bal = studentDue(st);
     if(bal > 0){ rows.push(st); total += bal; }
   });
@@ -4984,7 +5345,7 @@ function renderDues(course){
   var html = '<div class="table-scroll"><table><thead><tr><th>Roll</th><th>Name</th><th>Course</th><th>Monthly Fee</th><th>Arrears (by month)</th><th>Received</th><th>Balance Due</th><th>Remind</th></tr></thead><tbody>';
   rows.forEach(function(st){
     var arrTxt = studentChallans(st.roll).filter(function(c){ return effectiveChallanBalance(c) > 0; }).map(function(c){ return c.month + ': ' + rs(effectiveChallanBalance(c)); }).join(' · ') || rs(st.old_dues);
-    html += '<tr><td>' + esc(st.roll) + '</td><td>' + personAvatarHTML(st, 30) + ' <b>' + esc(st.name) + '</b></td><td>' + esc(st.course || st.className || '') + '</td><td>' + rs(effectiveFee(st)) + '</td><td>' + esc(arrTxt) + '</td><td>' + rs(receivedThisMonth(st.roll, FB_MONTH)) + '</td><td><b>' + rs(studentDue(st)) + '</b></td><td>' + waReminderBtn(st, studentDue(st)) + '</td></tr>';
+    html += '<tr><td>' + esc(st.roll) + '</td><td>' + personAvatarHTML(st, 30) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b></td><td>' + esc(st.course || st.className || '') + '</td><td>' + rs(effectiveFee(st)) + '</td><td>' + esc(arrTxt) + '</td><td>' + rs(receivedThisMonth(st.roll, FB_MONTH)) + '</td><td><b>' + rs(studentDue(st)) + '</b></td><td>' + waReminderBtn(st, studentDue(st)) + '</td></tr>';
   });
   html += '</tbody></table></div><p style="margin-top:10px"><b>Total dues: ' + rs(total) + '</b> (' + rows.length + ' students owe fees this month)</p>';
   return {html:html, total:total, count:rows.length};
@@ -5002,6 +5363,7 @@ function receiptHTML(rec, st){
     + '<table class="marks"><tbody>'
     + '<tr><td>Roll No</td><td><b>' + esc(rec.student_roll_no) + '</b></td></tr>'
     + '<tr><td>Name</td><td><b>' + esc(st ? st.name : '') + '</b></td></tr>'
+    + (st && st.father_name ? '<tr><td>Father\'s Name</td><td><b>' + esc(st.father_name) + '</b></td></tr>' : '')
     + '<tr><td>Course</td><td>' + esc(rec.course || (st ? (st.course || st.className || '') : '')) + '</td></tr>'
     + (rec.lines && rec.lines.length ? rec.lines.map(function(l){ return '<tr><td>' + esc(l.label || 'Fee') + '</td><td>' + rs(l.amount) + '</td></tr>'; }).join('') : '<tr><td>Monthly Fees</td><td>' + rs(rec.monthly_fee) + '</td></tr>')
     + (num(rec.admission_fee) > 0 ? '<tr><td>Admission Fee</td><td>' + rs(rec.admission_fee) + '</td></tr>' : '')
@@ -5033,6 +5395,7 @@ function receiptThermalHTML(rec, st){
     + row('Date', esc(rec.date))
     + row('Roll No', esc(rec.student_roll_no))
     + row('Name', esc(st ? st.name : ''))
+    + (st && st.father_name ? row("Father's Name", esc(st.father_name)) : '')
     + row('Course', esc(rec.course || (st ? (st.course || st.className || '') : '')))
     + row('Fees', rs(rec.monthly_fee))
     + row('Admission', rs(rec.admission_fee))
@@ -5098,7 +5461,7 @@ function loadMultiReceipt(){
 }
 /* ---------- Teacher pay ---------- */
 function teacherNamesAll(){
-  // v1.4.24: ONLY real added teacher records — never seeded subject-teacher names.
+  // v1.4.25: ONLY real added teacher records — never seeded subject-teacher names.
   return (fbData.teachers || []).map(function(t){ return t.name; }).filter(function(v){ return !!v; });
 }
 function renderLeaves(){
@@ -5143,7 +5506,10 @@ function renderTopics(){
   if(dEl && !dEl.value) dEl.value = topicsViewDate;
   var date = dEl ? dEl.value : topicsViewDate;
   topicsViewDate = date;
-  var list = (fbData.topics || []).filter(function(t){ return t.date === date; });
+  var list = (fbData.topics || []).filter(function(t){ return t.date === date; }).filter(function(t){
+    var _st = null; data.students.forEach(function(s){ if(s.roll === t.roll) _st = s; });
+    return !(_st && (_st.status || 'Active') === 'Left');
+  });
   var sumEl = $('dtSummary');
   if(sumEl) sumEl.innerHTML = '<b>' + list.length + '</b> student' + (list.length === 1 ? '' : 's') + ' submitted a topic on <b>' + esc(date) + '</b>.';
   if(!list.length){ el.innerHTML = '<p class="note">No topics submitted on this date yet.</p>'; return; }
@@ -5151,11 +5517,11 @@ function renderTopics(){
   var cards = '';
   list.forEach(function(t){
     var st = null; data.students.forEach(function(s){ if(s.roll === t.roll) st = s; });
-    cards += '<div class="mcard"><div class="mcard-head"><b>' + esc(t.studentName || (st ? st.name : '')) + '</b></div>'
+    cards += '<div class="mcard"><div class="mcard-head"><b>' + esc(t.studentName || (st ? st.name : '')) + fatherSuffix(st) + '</b></div>'
       + '<div class="mcard-row"><span>Roll</span><b>' + esc(t.roll || '') + '</b></div>'
       + '<div class="mcard-row"><span>Class / Group</span><b>' + esc(st ? (st.className + (st.group ? ' · ' + st.group : '')) : '') + '</b></div>'
       + '<div class="mcard-row"><span>Topic</span><b>' + esc(t.topic || '') + '</b></div></div>';
-    html += '<tr><td><b>' + esc(t.studentName || (st ? st.name : '')) + '</b></td><td>' + esc(t.roll || '') + '</td><td>' + esc(st ? (st.className + (st.group ? ' \u00b7 ' + st.group : '')) : '') + '</td><td>' + esc(t.topic || '') + '</td></tr>';
+    html += '<tr><td><b>' + esc(t.studentName || (st ? st.name : '')) + fatherSuffix(st) + '</b></td><td>' + esc(t.roll || '') + '</td><td>' + esc(st ? (st.className + (st.group ? ' \u00b7 ' + st.group : '')) : '') + '</td><td>' + esc(t.topic || '') + '</td></tr>';
   });
   html += '</tbody></table></div>';
   html += '<div class="mob-cards">' + cards + '</div>';
@@ -5164,7 +5530,7 @@ function renderTopics(){
 var tpPaySelected = '';
 function renderTeacherPay(){
   var s = financeSummary(FB_MONTH);
-  /* v1.4.24: ONE teacher at a time — pick from the dropdown, only that teacher's
+  /* v1.4.25: ONE teacher at a time — pick from the dropdown, only that teacher's
      pay table renders. Share math unchanged. */
   var _names = teacherNamesAll();
   if(!tpPaySelected || _names.indexOf(tpPaySelected) < 0) tpPaySelected = _names[0] || '';
@@ -5312,7 +5678,7 @@ function goAtab(name){
   var b = document.querySelector('#adminTabs button[data-atab="' + name + '"]');
   if(b){ var sec = b.closest ? b.closest('.admin-sec') : null; if(sec && sec.classList.contains('collapsed')){ var st = loadAdminGroups(); ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); sec.classList.remove('collapsed'); st[sec.getAttribute('data-sec')] = true; saveAdminGroups(st); } b.click(); }
 }
-/* ---------- v1.4.24: mobile admin card menu ---------- */
+/* ---------- v1.4.25: mobile admin card menu ---------- */
 var ADMIN_SECTIONS = [
   ['dashboard', 'dashboard', 'Dashboard', 'Today at a glance'],
   ['timetable', 'schedule', 'Timetable', 'Class times and groups'],
@@ -5385,7 +5751,7 @@ function dashBars(title, icon, rows, total, colors, money){
   });
   return html + '</div>';
 }
-/* v1.4.24: "Students at a glance" cards for the Admin Dashboard — Active students only,
+/* v1.4.25: "Students at a glance" cards for the Admin Dashboard — Active students only,
    Morning/Evening split (blank shift = Evening, same as v1.4.4), one card per
    subject/course with at least one Active student. Membership via studentHasSubject,
    so the numbers match the rest of the site. Built inside renderDashboard, so the
@@ -5409,7 +5775,7 @@ function studentsAtAGlanceHTML(){
   });
   return '<div class="portal-section"><h4>Students at a Glance</h4><div class="portal-stats">' + cards + '</div></div>';
 }
-/* v1.4.24: Students-at-a-Glance cards are clickable — show the students counted. */
+/* v1.4.25: Students-at-a-Glance cards are clickable — show the students counted. */
 function showGlanceModal(filter){
   var m = $('glanceModal'); if(!m) return;
   var kind = '', key = '';
@@ -5426,7 +5792,7 @@ function showGlanceModal(filter){
   var el = $('glanceList');
   if(el){
     el.innerHTML = list.length ? list.map(function(s){
-      return '<div class="glance-row">' + personAvatarHTML(s, 36) + '<div><b>' + esc(s.name) + '</b><br><span class="note">' + esc(s.roll) + ' · ' + esc(s.course || s.className || '') + ' · ' + esc(s.group || '') + '</span></div></div>';
+      return '<div class="glance-row">' + personAvatarHTML(s, 36) + '<div><b>' + esc(s.name) + fatherSuffix(s) + '</b><br><span class="note">' + esc(s.roll) + ' · ' + esc(s.course || s.className || '') + ' · ' + esc(s.group || '') + '</span></div></div>';
     }).join('') : '<p class="note">No students in this group.</p>';
   }
   m.style.display = '';
@@ -5439,10 +5805,12 @@ function renderDashboard(){
   var today = todayStr();
   var boys = 0, girls = 0, unset = 0;
   data.students.forEach(function(s){
+    /* v1.4.25 (Feature E): Left students do not count in the dashboard totals. */
+    if((s.status || 'Active') === 'Left') return;
     var g = studentGender(s);
     if(g === 'Boy') boys++; else if(g === 'Girl') girls++; else unset++;
   });
-  var total = data.students.length;
+  var total = data.students.filter(function(s){ return (s.status || 'Active') !== 'Left'; }).length;
   var todayName = new Date().toLocaleDateString('en-US', {weekday:'long'});
   var todaySlots = data.slots.filter(function(x){ return x.day === todayName; });
   var scheduled = {};
@@ -5451,14 +5819,18 @@ function renderDashboard(){
   var todayAtt = fbData.attendance.filter(function(a){ return a.date === today; });
   var todayByRoll = {};
   todayAtt.forEach(function(a){ (todayByRoll[a.student_roll_no] = todayByRoll[a.student_roll_no] || []).push(a); });
-  var todayMarked = Object.keys(todayByRoll).length;
-  var absentees = Object.keys(todayByRoll).filter(function(r){ return attDayStatus(todayByRoll[r].map(function(a){ return a.status; })) === 'Absent'; }).map(function(r){ return {student_roll_no:r, slot:(todayByRoll[r][0] || {}).slot || ''}; });
+  var todayMarked = Object.keys(todayByRoll).filter(function(r){ var _st = studentByRoll(r); return !(_st && (_st.status || 'Active') === 'Left'); }).length;
+  var absentees = Object.keys(todayByRoll).filter(function(r){
+    var _st = studentByRoll(r);
+    if(_st && (_st.status || 'Active') === 'Left') return false;
+    return attDayStatus(todayByRoll[r].map(function(a){ return a.status; })) === 'Absent';
+  }).map(function(r){ return {student_roll_no:r, slot:(todayByRoll[r][0] || {}).slot || ''}; });
   var absRows = absentees.map(function(a){
     var st = studentByRoll(a.student_roll_no);
     return '<tr><td>' + personAvatarHTML(st || {name:a.student_roll_no, gender:''}, 26) + ' ' + esc(st ? st.name : a.student_roll_no) + '</td><td>' + esc(st ? (st.course || st.className || '') : '') + '</td><td>' + esc(a.slot || '') + '</td></tr>';
   }).join('');
   var pres = 0, abs = 0, lea = 0;
-  Object.keys(todayByRoll).forEach(function(r){ var _st = attDayStatus(todayByRoll[r].map(function(a){ return a.status; })); if(_st === 'Present') pres++; else if(_st === 'Absent') abs++; else lea++; });
+  Object.keys(todayByRoll).forEach(function(r){ var _st2 = studentByRoll(r); if(_st2 && (_st2.status || 'Active') === 'Left') return; var _st = attDayStatus(todayByRoll[r].map(function(a){ return a.status; })); if(_st === 'Present') pres++; else if(_st === 'Absent') abs++; else lea++; });
   var notMarked = Math.max(0, scheduledCount - todayMarked);
   var attRows = [['Present', pres], ['Absent', abs], ['Leave', lea], ['Not marked yet', notMarked]];
   var todayClassRows = todaySlots.map(function(x){
@@ -5502,7 +5874,7 @@ function renderDashboard(){
   q('qaFinance', function(){ goAtab('fees'); });
 }
 
-/* ---------- v1.4.24: Balance Due split, challans manager, reports, xlsx, users sub-tabs ---------- */
+/* ---------- v1.4.25: Balance Due split, challans manager, reports, xlsx, users sub-tabs ---------- */
 var usSearchQ = '';
 var usTab = 'students';
 function applyUsTabs(){
@@ -5584,7 +5956,7 @@ function renderChallanManager(){
     if(chMgrFilter === 'voided' && k !== 'voided') return false;
     if(q){
       var st = studentByRoll(c.roll);
-      var hay = ((st && st.name) || '') + ' ' + (c.roll || '');
+      var hay = ((st && st.name) || '') + ' ' + ((st && st.father_name) || '') + ' ' + (c.roll || '');
       if(hay.toLowerCase().indexOf(q) < 0) return false;
     }
     return true;
@@ -5602,7 +5974,7 @@ function renderChallanManager(){
     if(!c.voided && k === 'settled') acts += '<button class="btn small outline" type="button" onclick="reverseChallan(\'' + c.id + '\')">Reverse</button> ';
     acts += '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> <button class="btn small outline" type="button" onclick="downloadChallanPDF(\'' + c.id + '\')">PDF</button> ';
     if(!c.voided) acts += '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void / Delete</button>';
-    h += '<tr><td><b>' + name + '</b><br><small>' + esc(c.roll || '') + '</small></td><td>' + esc(c.month) + '</td><td>' + rs(c.total) + '</td><td>' + rs(c.paid) + '</td><td><b>' + rs(bal) + '</b></td><td>' + label + '</td><td style="white-space:nowrap">' + acts + '</td></tr>';
+    h += '<tr><td><b>' + name + fatherSuffix(st) + '</b><br><small>' + esc(c.roll || '') + '</small></td><td>' + esc(c.month) + '</td><td>' + rs(c.total) + '</td><td>' + rs(c.paid) + '</td><td><b>' + rs(bal) + '</b></td><td>' + label + '</td><td style="white-space:nowrap">' + acts + '</td></tr>';
   });
   h += '</tbody></table></div>';
   el.innerHTML = h;
@@ -5799,7 +6171,7 @@ function reportRowsToCSV(headers, rows){
   rows.forEach(function(r){ lines.push(r.map(csvEscape).join(',')); });
   return lines.join('\n');
 }
-/* v1.4.24: 'Who gets what' rows come ONLY from real records — partner records
+/* v1.4.25: 'Who gets what' rows come ONLY from real records — partner records
    (ownerTotals) + real added teachers (teacherNamesAll). No seeded names, no
    subject-derived teacher names, no hardcoded people. 'Expenses' is a category,
    not a person, so it always stays. When nobody exists at all, the table shows
@@ -5818,6 +6190,67 @@ function examPrintFoot(){
   var ln = ownersLineText();
   return ln + ' — Future Star Computer &amp; Tuition Center, near Maria Shopping Mall, Syed Muhallah, Shahdadpur';
 }
+/* v1.4.25 (Feature A): re-render just the arrears blocks (Fees tab + Reports
+   tab) — used by renderReports and by the arrears filter input. */
+function renderArrearsBlocks(){
+  var aEl = $('rpArrears');
+  if(aEl){
+    var arr = arrearsSheetHTML();
+    aEl.innerHTML = arr.html + '<p style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn small outline" type="button" onclick="downloadArrearsSheet()">Download Arrears Sheet</button><label class="btn small outline" for="arrCsvFile" style="cursor:pointer">Upload Arrears Sheet</label><input id="arrCsvFile" type="file" accept=".csv,text/csv" style="display:none" onchange="uploadArrearsSheet(event)"></p>';
+    var a2El = $('rpArrearsRpt'); if(a2El) a2El.innerHTML = arr.html;
+  }
+}
+/* v1.4.25 (Feature D): Fee Collection report — the FULL payment history back
+   to the earliest record, never limited to the current month or fee period.
+   Month/year options are built from the years/months actually present in the
+   payments data, so old records stay reachable. Filters are view filters
+   (like duesCourse) — the tab-switch reset does not clear them. */
+function renderFeeCollectionReport(){
+  var el = $('rpFeeCollection'); if(!el) return;
+  var months = [], years = [];
+  fbData.payments.forEach(function(p){
+    var m = (p.month || (p.date || '').slice(0, 7) || '').slice(0, 7);
+    if(m && months.indexOf(m) < 0) months.push(m);
+    var y = (p.date || '').slice(0, 4);
+    if(y && years.indexOf(y) < 0) years.push(y);
+  });
+  months.sort().reverse(); years.sort().reverse();
+  var mSel = $('fcMonth'), ySel = $('fcYear');
+  var curM = mSel ? mSel.value : '', curY = ySel ? ySel.value : '';
+  if(mSel) mSel.innerHTML = '<option value="">All months</option>' + months.map(function(m){ return '<option value="' + esc(m) + '"' + (m === curM ? ' selected' : '') + '>' + esc(m) + '</option>'; }).join('');
+  if(ySel) ySel.innerHTML = '<option value="">All years</option>' + years.map(function(y){ return '<option value="' + esc(y) + '"' + (y === curY ? ' selected' : '') + '>' + esc(y) + '</option>'; }).join('');
+  if(mSel) mSel.value = curM; if(ySel) ySel.value = curY;
+  var from = $('fcFrom') ? $('fcFrom').value : '';
+  var to = $('fcTo') ? $('fcTo').value : '';
+  var list = fbData.payments.slice().sort(function(a, b){ return (a.date < b.date ? 1 : -1); }).filter(function(p){
+    if(from && (p.date || '') < from) return false;
+    if(to && (p.date || '') > to) return false;
+    if(curM && (p.month || (p.date || '').slice(0, 7)) !== curM) return false;
+    if(curY && (p.date || '').slice(0, 4) !== curY) return false;
+    return true;
+  });
+  var total = 0, n = 0;
+  list.forEach(function(p){ if(!p.reversed){ total += num(p.amount_received) + num(p.admission_fee); n++; } });
+  var html = '';
+  if(!list.length) html = '<p class="note">No payments match these filters.</p>';
+  else {
+    html = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Student</th><th>Roll</th><th>Month</th><th>Received</th><th>Admission Fee</th><th>Discount</th><th>Receipt</th><th>Received By</th></tr></thead><tbody>';
+    list.forEach(function(p){
+      var st = studentByRoll(p.student_roll_no);
+      html += '<tr><td>' + esc(p.date) + '</td><td><b>' + esc(st ? st.name : p.student_roll_no) + '</b>' + fatherSuffix(st) + '</td><td>' + esc(p.student_roll_no) + '</td><td>' + esc(p.month || (p.date || '').slice(0, 7)) + '</td><td>' + rs(p.amount_received) + '</td><td>' + rs(p.admission_fee) + '</td><td>' + rs(p.discount) + '</td><td>' + esc(p.receipt_no || '—') + '</td><td>' + esc(p.received_by || '') + (p.reversed ? ' <b style="color:red">Reversed</b>' : '') + '</td></tr>';
+    });
+    html += '</tbody></table></div>';
+  }
+  html += '<p style="margin-top:10px"><b>Total collected: ' + rs(total) + '</b> (' + n + ' payment' + (n === 1 ? '' : 's') + (list.length !== fbData.payments.length ? ' shown of ' + fbData.payments.length : '') + ')</p>';
+  el.innerHTML = html;
+}
+function clearFeeCollectionFilters(){
+  var f = $('fcFrom'); if(f) f.value = '';
+  var t = $('fcTo'); if(t) t.value = '';
+  var m = $('fcMonth'); if(m) m.value = '';
+  var y = $('fcYear'); if(y) y.value = '';
+  renderFeeCollectionReport();
+}
 function renderReports(){
   cleanStaleSubjectTeachersOnce();
   var s = financeSummary(FB_MONTH);
@@ -5828,7 +6261,7 @@ function renderReports(){
     var expRows = Object.keys(s.expenseByCat).map(function(c){ return '<tr><td>' + esc(c) + '</td><td>' + rs(s.expenseByCat[c]) + '</td></tr>'; }).join('');
     if(!expRows) expRows = '<tr><td colspan="2" class="note">No expenses yet</td></tr>';
     var tot = s.income;
-    /* v1.4.24: owners come ONLY from the partner records (ownerTotals) — no hardcoded fallback people. */
+    /* v1.4.25: owners come ONLY from the partner records (ownerTotals) — no hardcoded fallback people. */
     var _owners = s.ownerTotals || [];
     var _segColors = ['#0b3d91', '#c9a227', '#0aa5a0', '#1d8a4e', '#c2275f'];
     var segs = _owners.map(function(o, i){ return {label:o.name, amount:o.total, color:_segColors[i % _segColors.length]}; });
@@ -5871,22 +6304,19 @@ function renderReports(){
   }
   var dues = renderDues('All');
   var dEl = $('rpDues'); if(dEl) dEl.innerHTML = dues.html;
-  var aEl = $('rpArrears');
-  if(aEl){
-    var arr = arrearsSheetHTML();
-    aEl.innerHTML = arr.html + '<p style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap"><button class="btn small outline" type="button" onclick="downloadArrearsSheet()">Download Arrears Sheet</button><label class="btn small outline" for="arrCsvFile" style="cursor:pointer">Upload Arrears Sheet</label><input id="arrCsvFile" type="file" accept=".csv,text/csv" style="display:none" onchange="uploadArrearsSheet(event)"></p>';
-    var a2El = $('rpArrearsRpt'); if(a2El) a2El.innerHTML = arr.html;
-  }
+  renderArrearsBlocks();
   var coll = fbData.payments.slice().sort(function(a, b){ return (a.date < b.date ? 1 : -1); });
   var cEl = $('rpCollection');
   if(cEl){
-    var html = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Receipt</th><th>Roll</th><th>Course</th><th>Received</th><th>Balance After</th><th>Received By</th></tr></thead><tbody>';
+    var html = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Receipt</th><th>Roll</th><th>Student</th><th>Course</th><th>Received</th><th>Balance After</th><th>Received By</th></tr></thead><tbody>';
     coll.forEach(function(p){
-      html += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no) + '</td><td>' + esc(p.student_roll_no) + '</td><td>' + esc(p.course || '') + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + rs(p.balance_after) + '</td><td>' + esc(p.received_by) + '</td></tr>';
+      var _st = studentByRoll(p.student_roll_no);
+      html += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no) + '</td><td>' + esc(p.student_roll_no) + '</td><td><b>' + esc(_st ? _st.name : '') + '</b>' + fatherSuffix(_st) + '</td><td>' + esc(p.course || '') + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + rs(p.balance_after) + '</td><td>' + esc(p.received_by) + '</td></tr>';
     });
     html += '</tbody></table></div>';
     cEl.innerHTML = html || '<p class="note">No collections this month yet.</p>';
   }
+  renderFeeCollectionReport();
   var tEl = $('rpTeacherPay');
   if(tEl){
     var html = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Teacher</th><th>Subject</th><th>Paid</th><th>Note</th></tr></thead><tbody>';
@@ -5899,7 +6329,7 @@ function renderReports(){
   var sibEl = $('rpSiblings'); if(sibEl) sibEl.innerHTML = siblingReportHTML().html;
   var exEl = $('rpExpenses'); if(exEl){ var xr = reportRows('expenses'); exEl.innerHTML = reportTableHTML(xr); }
 }
-/* ---------- v1.4.24: morning partner share ---------- */
+/* ---------- v1.4.25: morning partner share ---------- */
 async function saveMorningPct(){
   var el = $('morningPct'); if(!el) return;
   var v = Number(el.value);
@@ -5917,7 +6347,7 @@ async function saveMorningPct(){
     setMsg('rpMsg', 'Morning share saved: the non-lead partner(s) get ' + v + '% of morning income.', 'ok');
   }catch(e){ setMsg('rpMsg', 'Saved in this browser, but the live save failed: ' + fbErrText(e), 'err'); }
 }
-/* ---------- v1.4.24: bulk arrears sheet (download / upload) ---------- */
+/* ---------- v1.4.25: bulk arrears sheet (download / upload) ---------- */
 function downloadArrearsSheet(){
   var rows = [];
   data.students.forEach(function(st){
@@ -5962,32 +6392,46 @@ function applyArrearsSheet(text){
     found.old_dues = num(v);
     updated++;
     saveStudentToFb(found);
-    /* v1.4.24: corrected old dues create/update the automatic previous-dues challan. */
+    /* v1.4.25: corrected old dues create/update the automatic previous-dues challan. */
     if(num(v) > 0) ensureOldDuesChallan(found, num(v), warnings);
   });
   return {updated:updated, notFound:notFound, skipped:skipped, warnings:warnings};
 }
+/* v1.4.25 (Feature C): father's name next to the student's name, everywhere a
+   student name shows — "Ahmed — s/o Mehmood Ali" — so students with the same
+   name are easy to tell apart. Uniform "s/o" exactly as the owner wrote it. */
+function fatherSuffix(st){
+  return (st && st.father_name) ? ' <span style="color:var(--muted);font-weight:400">— s/o ' + esc(st.father_name) + '</span>' : '';
+}
+/* v1.4.25 (Feature A): arrears-sheet filter text (name / roll). Transient —
+   cleared by resetAdminTransient on tab switch. */
+var arrFilterQ = '';
 function arrearsSheetHTML(){
   var rows = [], total = 0;
+  var q = (arrFilterQ || '').trim().toLowerCase();
   data.students.forEach(function(st){
-    if((st.status || 'Active') === 'Left') return;
+    /* v1.4.25 (Feature E): Left students stay in arrears — what they owe
+       must stay visible. */
+    /* v1.4.25 (Feature A) filter by name / roll when set. */
+    if(q && (String(st.name || '').toLowerCase().indexOf(q) < 0 && String(st.roll || '').toLowerCase().indexOf(q) < 0)) return;
     var bal = studentDue(st);
     if(bal > 0){ rows.push(st); total += bal; }
   });
   rows.sort(function(a, b){ return studentDue(b) - studentDue(a); });
   var html = '<div class="card"><h3 style="margin-top:0;color:var(--blue)">Arrears Sheet — ' + FB_MONTH + '</h3>';
+  if(q) html += '<p class="note" style="margin-top:0">Showing ' + rows.length + ' student' + (rows.length === 1 ? '' : 's') + ' matching &ldquo;' + esc(arrFilterQ.trim()) + '&rdquo;.</p>';
   if(!rows.length){
     html += '<p class="note">No arrears — everyone is paid up.</p>';
   } else {
     html += '<div class="table-scroll"><table><thead><tr><th>Roll</th><th>Name</th><th>Course</th><th>Monthly Fee</th><th>Arrears (by month)</th><th>Received</th><th>Balance Due</th><th>Remind</th></tr></thead><tbody>';
     rows.forEach(function(st){
       var arrTxt = studentChallans(st.roll).filter(function(c){ return effectiveChallanBalance(c) > 0; }).map(function(c){ return c.month + ': ' + rs(effectiveChallanBalance(c)); }).join(' · ') || rs(st.old_dues);
-      html += '<tr><td>' + esc(st.roll) + '</td><td>' + personAvatarHTML(st, 30) + ' <b>' + esc(st.name) + '</b></td><td>' + esc(st.course || st.className || '') + '</td><td>' + rs(effectiveFee(st)) + '</td><td>' + esc(arrTxt) + '</td><td>' + rs(receivedThisMonth(st.roll, FB_MONTH)) + '</td><td><b>' + rs(studentDue(st)) + '</b></td><td>' + waReminderBtn(st, studentDue(st)) + '</td></tr>';
+      html += '<tr><td>' + esc(st.roll) + '</td><td>' + personAvatarHTML(st, 30) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b></td><td>' + esc(st.course || st.className || '') + '</td><td>' + rs(effectiveFee(st)) + '</td><td>' + esc(arrTxt) + '</td><td>' + rs(receivedThisMonth(st.roll, FB_MONTH)) + '</td><td><b>' + rs(studentDue(st)) + '</b></td><td>' + waReminderBtn(st, studentDue(st)) + '</td></tr>';
     });
     html += '</tbody></table></div><p style="margin-top:10px"><b>Total arrears: ' + rs(total) + '</b> (' + rows.length + ' students)</p>';
   }
   html += '</div>';
-  return {html:html, total:total, count:rows.length};
+  return {html:html, total:total, count:rows.length, rows:rows.map(function(st){ return [st.roll, st.name + (st.father_name ? ' — s/o ' + st.father_name : ''), studentDue(st)]; })};
 }
 function printArrears(){
   var arr = arrearsSheetHTML();
@@ -6073,7 +6517,7 @@ function attGroupsFor(viewer){
       return (currentTeacher.subjects || []).indexOf(g.subject) >= 0 || g.teacher === currentTeacher.name;
     });
   }
-  /* v1.4.24: a group with 0 Active students must not appear as a selectable group. */
+  /* v1.4.25: a group with 0 Active students must not appear as a selectable group. */
   list = list.filter(function(g){ return attGroupStudents(g.name).length > 0; });
   return list;
 }
@@ -6174,7 +6618,7 @@ function attMonthlyReport(month){
   return html;
 }
 /* ---------- v1.2.6: Subjects (admin) ---------- */
-/* v1.4.24: Partners & Staff IDs — the admin-maintainable source of every
+/* v1.4.25: Partners & Staff IDs — the admin-maintainable source of every
    person Finance talks about. */
 function renderPartners(){
   var el = $('ptList'); if(!el) return;
@@ -6354,7 +6798,7 @@ function cancelSubjectEdit(){
   var ab = $('subjAddBtn'); if(ab) ab.textContent = 'Add Subject';
   setMsg('subjMsg', '', '');
 }
-/* v1.4.24: the subject teacher dropdown lists ONLY real added teachers. */
+/* v1.4.25: the subject teacher dropdown lists ONLY real added teachers. */
 function renderSubjTeacherOptions(){
   var el = $('subjNewTeacher'); if(!el) return;
   var cur = el.value;
@@ -6422,7 +6866,7 @@ async function demoteAdmin(uid){
     renderRoles();
   }catch(e){ setMsg('rolesMsg', 'Could not change role: ' + fbErrText(e), 'err'); }
 }
-/* ---------- v1.4.24: roles & permissions ---------- */
+/* ---------- v1.4.25: roles & permissions ---------- */
 var ROLE_SECTIONS = [
   {key:'dashboard', label:'Dashboard'}, {key:'students', label:'Students'}, {key:'fees', label:'Finance'},
   {key:'exams', label:'Exams'}, {key:'attendance', label:'Attendance'}, {key:'reports', label:'Reports'},
@@ -6581,7 +7025,7 @@ function assignRoleToUser(){
 
 /* ---------- Teachers (admin) ---------- */
 function renderTeachers(){
-  /* v1.4.24: the Teachers hub list — every teacher at a glance: photo, name,
+  /* v1.4.25: the Teachers hub list — every teacher at a glance: photo, name,
      designation, phone, login ID + login status, subjects with their share %. */
   var el = $('tcList'); if(!el) return;
   var list = fbData.teachers.slice();
@@ -6609,7 +7053,7 @@ function teacherHasLogin(t){
   return (fbData.profiles || []).some(function(p){ return p && p.role === 'teacher' && normPhone(p.phone || '') === ph; });
 }
 function renderTcShareInputs(list){
-  /* v1.4.24: per-subject share % inputs in the hub — the same shareRules store
+  /* v1.4.25: per-subject share % inputs in the hub — the same shareRules store
      the finance maths reads, so the hub and the money can never drift apart. */
   var el = $('tcShareInputs'); if(!el) return;
   var subs = list || [];
@@ -6650,7 +7094,7 @@ function saveTeacherShares(t, shares){
   if(fb.ready && fb.db && fb.role === 'admin' && fb.siteReady){ try{ fbPushSite(); }catch(e){} }
 }
 async function syncTeacherSubjectLinks(t){
-  /* v1.4.24: one source of truth — the teacher record's subjects AND each
+  /* v1.4.25: one source of truth — the teacher record's subjects AND each
      subject's teacher field are written together, so the Teachers hub and the
      Academics Subjects tab always agree. */
   if(!t) return;
@@ -6703,7 +7147,7 @@ async function createTeacherLoginFor(id){
   if(res.ok){ await fbLoadFinance(); renderTeachers(); }
 }
 async function addTeacher(){
-  /* v1.4.24: one flow — teacher entry + login + subject assignment + share %.
+  /* v1.4.25: one flow — teacher entry + login + subject assignment + share %.
      Editing reuses the same form (editing.teacher holds the teacher id). */
   var name = $('tcNewName').value.trim(), phone = $('tcNewPhone').value.trim();
   var designation = $('tcNewDesignation') ? $('tcNewDesignation').value.trim() : '';
@@ -6770,7 +7214,7 @@ function renderTeacherStudents(){
       var sel = (st.slotIds || []).indexOf(id) >= 0 ? ' selected' : '';
       return '<option value="' + esc(id) + '"' + sel + '>' + esc(lbl) + '</option>';
     }).join('');
-    h += '<div class="admin-row"><div><b>' + esc(st.name) + '</b><small>' + esc(st.roll) + ' · ' + esc(st.course || st.className || '') + ' · Now: ' + esc(studentTimeText(st) || 'not set') + '</small></div>'
+    h += '<div class="admin-row"><div><b>' + esc(st.name) + fatherSuffix(st) + '</b><small>' + esc(st.roll) + ' · ' + esc(st.course || st.className || '') + ' · Now: ' + esc(studentTimeText(st) || 'not set') + '</small></div>'
       + '<div><select data-tslot="' + esc(st.roll) + '" style="width:auto">' + ((st.slotIds && st.slotIds.length) ? '' : '<option value="">— pick a time —</option>') + opts + '</select> '
       + '<button class="btn small" type="button" onclick="saveStudentTime(\'' + esc(st.roll).replace(/'/g, '') + '\')">Save Time</button></div></div>';
   });
@@ -6804,7 +7248,7 @@ function renderTeacherPanel(){
   var myStudents = teacherStudents(t);
   var s = financeSummary(FB_MONTH);
   var due = s.teacherDue[t.name] || 0, paid = s.teacherPaid[t.name] || 0;
-  /* v1.4.24: full software dashboard — header, real stat cards, today's classes */
+  /* v1.4.25: full software dashboard — header, real stat cards, today's classes */
   var el = $('teacherPanelBody');
   if(el){
     var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(t.name) + '</h3><p>' + esc(subs.join(', ')) + ' &nbsp;·&nbsp; ' + esc(todayName) + '</p></div></div>'
@@ -6863,7 +7307,7 @@ function teacherStudentFeesHTML(teacher){
   h += '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Paid this month</th><th>My share</th><th>Still pending</th><th>Status</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var st = r.status === 'Paid' ? '<b style="color:green">Paid ✓</b>' : (r.status === 'Partial' ? '<b style="color:#b8860b">Partial</b>' : '<b style="color:#c0392b">Unpaid</b>');
-    h += '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.roll) + '</td><td>' + rs(r.received) + '</td><td>' + rs(r.share) + '</td><td>' + rs(r.due) + '</td><td>' + st + '</td></tr>';
+    h += '<tr><td>' + esc(r.name) + fatherSuffix(studentByRoll(r.roll)) + '</td><td>' + esc(r.roll) + '</td><td>' + rs(r.received) + '</td><td>' + rs(r.share) + '</td><td>' + rs(r.due) + '</td><td>' + st + '</td></tr>';
   });
   h += '</tbody></table></div><div class="table-scroll"><table class="kv-table"><tbody><tr><td>Total paid</td><td>' + rs(totRec) + '</td></tr><tr><td>My total share</td><td>' + rs(totShare) + '</td></tr><tr class="total"><td>Total pending</td><td>' + rs(totDue) + '</td></tr></tbody></table></div><p class="kv-hint">Paid and My share are for your subjects only. Still pending is the student\'s total balance.</p>';
   }
@@ -6878,7 +7322,7 @@ function hwTargetOptions(){
   var list = currentTeacher ? teacherStudents(currentTeacher).filter(function(s){ return studentHasSubject(s, subj); }) : [];
   var cur = t.value;
   t.innerHTML = '<option value="subject">All students of ' + esc(subj) + '</option>'
-    + list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + ' (' + esc(s.roll) + ')</option>'; }).join('');
+    + list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + (s.father_name ? ' — s/o ' + esc(s.father_name) : '') + ' (' + esc(s.roll) + ')</option>'; }).join('');
   if(cur) t.value = cur;
 }
 function renderTeacherHomework(){
@@ -7003,7 +7447,7 @@ function ahwTargetOptions(){
   var list = data.students.filter(function(s){ return studentHasSubject(s, subj); });
   var cur2 = t.value;
   t.innerHTML = '<option value="subject">All students of ' + esc(subj) + '</option>'
-    + list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + ' (' + esc(s.roll) + ')</option>'; }).join('');
+    + list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + (s.father_name ? ' — s/o ' + esc(s.father_name) : '') + ' (' + esc(s.roll) + ')</option>'; }).join('');
   if(cur2) t.value = cur2;
 }
 async function saveHomeworkAdmin(){
@@ -7063,7 +7507,7 @@ var editingExam = null, openExamId = null;
 function examStudents(exam){
   return data.students.filter(function(s){ return (s.status || 'Active') !== 'Left' && studentHasSubject(s, exam.subject); });
 }
-/* ---------- v1.4.24: marks publishing — students/parents see only published marks ---------- */
+/* ---------- v1.4.25: marks publishing — students/parents see only published marks ---------- */
 function normRoll(r){ return String(r || '').trim().toUpperCase(); }
 function publishedRollsOf(ex){ return (ex.publishedRolls || []).map(function(r){ return normRoll(r); }); }
 function isMarkPublished(ex, roll){ return publishedRollsOf(ex).indexOf(normRoll(roll)) >= 0; }
@@ -7267,7 +7711,7 @@ function mkTableHTML(ex, pfx){
     + '<div class="table-scroll"><table><thead><tr><th>Roll</th><th>Student</th><th>Obtained (out of ' + ex.totalMarks + ')</th></tr></thead><tbody>';
   studs.forEach(function(s){
     var mk = fbData.marks.find(function(m){ return m.examId === ex.id && normRoll(m.roll) === normRoll(s.roll); });
-    h += '<tr data-mk-row data-mk-name="' + esc((s.name || '').toLowerCase()) + '" data-mk-roll="' + esc(s.roll) + '"><td>' + esc(s.roll) + '</td><td>' + esc(s.name) + '</td><td><input type="number" min="0" max="' + ex.totalMarks + '" data-mk-roll="' + esc(s.roll) + '" value="' + (mk ? mk.obtained : '') + '" style="width:110px"></td></tr>';
+    h += '<tr data-mk-row data-mk-name="' + esc((s.name || '').toLowerCase()) + '" data-mk-roll="' + esc(s.roll) + '"><td>' + esc(s.roll) + '</td><td>' + esc(s.name) + fatherSuffix(s) + '</td><td><input type="number" min="0" max="' + ex.totalMarks + '" data-mk-roll="' + esc(s.roll) + '" value="' + (mk ? mk.obtained : '') + '" style="width:110px"></td></tr>';
   });
   h += '</tbody></table></div><div style="margin-top:10px"><button class="btn small" type="button" onclick="saveMarks(\'' + ex.id + '\',\'' + pfx + '\')">Save Marks</button></div>';
   return h;
@@ -7342,7 +7786,7 @@ function examResultsHTML(ex){
   h += '</tbody></table></div><div class="no-print" style="margin-top:10px"><button class="btn small outline" type="button" onclick="printExamResults(\'' + ex.id + '\')">Print Results</button></div>';
   return h;
 }
-/* ---------- v1.4.24: result cards ---------- */
+/* ---------- v1.4.25: result cards ---------- */
 function gradeFor(pct){
   pct = num(pct);
   if(pct >= 90) return 'A+';
@@ -7464,7 +7908,7 @@ function renderTeacherResults(){
   h += '</tbody></table></div><div class="no-print" style="margin-top:10px"><button class="btn small outline" type="button" onclick="printTeacherResults()">Print Results</button></div>';
   el.innerHTML = h;
 }
-/* ---------- v1.4.24: teacher marks entry (their subjects only, no publish controls) ---------- */
+/* ---------- v1.4.25: teacher marks entry (their subjects only, no publish controls) ---------- */
 function teacherExamList(t){
   var subs = (t.subjects && t.subjects.length ? t.subjects : [t.subject || t.course || '']);
   return (fbData.exams || []).filter(function(x){ return subs.indexOf(x.subject) >= 0; });
@@ -7510,7 +7954,7 @@ function challanArrearsFor(st, month){
   if(!hasAny && !familyChallansFor(st.roll).length && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
   return lines;
 }
-/* v1.4.24: the previous month of a YYYY-MM month string (2026-11 -> 2026-10). */
+/* v1.4.25: the previous month of a YYYY-MM month string (2026-11 -> 2026-10). */
 function prevMonthOf(month){
   var m = String(month || '').match(/^(\d{4})-(\d{2})$/);
   if(!m) return '';
@@ -7518,7 +7962,7 @@ function prevMonthOf(month){
   if(mo === 0){ y--; mo = 12; }
   return y + '-' + ('0' + mo).slice(-2);
 }
-/* v1.4.24: old dues from a CSV import / arrears upload become an automatic custom
+/* v1.4.25: old dues from a CSV import / arrears upload become an automatic custom
    challan for the PREVIOUS month with a single 'Previous dues' line. Create-or-update:
    an unpaid auto challan for the same student+month is updated in place, never
    duplicated; if payments were already recorded on it, it is left untouched and the
@@ -7638,7 +8082,7 @@ function readCustomLines(){
   });
   return out.filter(function(l){ return l && num(l.amount) > 0; });
 }
-/* v1.4.24 admission-fee: keep typed lines (even a labelled Rs 0 line) while adding/removing rows. */
+/* v1.4.25 admission-fee: keep typed lines (even a labelled Rs 0 line) while adding/removing rows. */
 function syncCustomLines(){
   var out = [];
   document.querySelectorAll('[data-culine]').forEach(function(inp){
@@ -7703,7 +8147,7 @@ function challanSlipHTML(c, logoSrc){
   var chNo = 'CH-' + c.month + '-' + String(c.id || '').slice(-6).toUpperCase();
   var rows = '';
   if(c.family){
-    rows += '<tr><td colspan="2"><b>Family challan — issued in the name of ' + esc(c.studentName || '') + ' (' + esc(c.roll) + '). One bill for the whole family; payments settle the oldest dues first.</b></td></tr>';
+    rows += '<tr><td colspan="2"><b>Family challan — issued in the name of ' + esc(c.studentName || '') + fatherSuffix(st) + ' (' + esc(c.roll) + '). One bill for the whole family; payments settle the oldest dues first.</b></td></tr>';
     (c.members || []).forEach(function(m){
       rows += '<tr><td>' + esc(m.name) + ' (' + esc(m.roll) + ') — ' + esc(m.course || '') + ' fee</td><td><b>' + rs(m.monthlyFee) + '</b></td></tr>';
       (m.arrears || []).forEach(function(a){
@@ -7726,7 +8170,7 @@ function challanSlipHTML(c, logoSrc){
     + '<div class="ch-head">' + (logoSrc ? '<img src="' + esc(logoSrc) + '" alt="FSCC logo">' : '') + '<div><h2>Future Star Computer &amp; Tuition Center</h2><p>FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur · 0307-0158381</p></div></div>'
     + '<h3 style="margin:14px 0 4px;color:var(--blue)">Fee Challan — ' + esc(c.month) + '</h3>'
     + '<p><b>Challan No:</b> ' + esc(chNo) + ' &nbsp;·&nbsp; <b>Due date:</b> end of ' + esc(c.month) + '</p>'
-    + '<p><b>Student:</b> ' + esc(c.studentName || (st ? st.name : '')) + ' &nbsp;·&nbsp; <b>Roll:</b> ' + esc(c.roll) + ' &nbsp;·&nbsp; <b>Course:</b> ' + esc(st ? (st.course || st.className || '') : '') + ' &nbsp;·&nbsp; <b>Status:</b> ' + esc(challanDisplayStatus(c)) + '</p>'
+    + '<p><b>Student:</b> ' + esc(c.studentName || (st ? st.name : '')) + fatherSuffix(st) + ' &nbsp;·&nbsp; <b>Roll:</b> ' + esc(c.roll) + ' &nbsp;·&nbsp; <b>Course:</b> ' + esc(st ? (st.course || st.className || '') : '') + ' &nbsp;·&nbsp; <b>Status:</b> ' + esc(challanDisplayStatus(c)) + '</p>'
     + '<table><thead><tr><th>Particulars</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (c.note ? '<p>Note: ' + esc(c.note) + '</p>' : '')
     + '<p style="margin-top:14px">Please pay before the end of the month. Thank you.</p>'
@@ -7774,13 +8218,13 @@ function renderChallans(){
     list.forEach(function(c){
       var bal = effectiveChallanBalance(c, map);
       var arrTxt = (c.arrears || []).map(function(a){ var nm = (a.label && a.label.indexOf('Balance of') !== 0) ? a.label : (a.month || 'Previous'); return nm + ': ' + rs(a.amount); }).join(' · ') || '—';
-      h += '<tr><td><b>' + esc(c.studentName || c.roll) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '</td><td>' + esc(c.roll) + '</td><td>' + rs(c.monthlyFee) + '</td><td>' + esc(arrTxt) + '</td><td><b>' + rs(c.total) + '</b></td><td>' + rs(c.paid) + '</td><td>' + rs(c.discount) + '</td><td><b>' + rs(bal) + '</b></td><td>' + esc(challanDisplayStatus(c, map)) + '</td><td style="white-space:nowrap">'
+      h += '<tr><td><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '</td><td>' + esc(c.roll) + '</td><td>' + rs(c.monthlyFee) + '</td><td>' + esc(arrTxt) + '</td><td><b>' + rs(c.total) + '</b></td><td>' + rs(c.paid) + '</td><td>' + rs(c.discount) + '</td><td><b>' + rs(bal) + '</b></td><td>' + esc(challanDisplayStatus(c, map)) + '</td><td style="white-space:nowrap">'
         + (c.status !== 'void' && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
         + '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> <button class="btn small outline" type="button" onclick="downloadChallanPDF(\'' + c.id + '\')">PDF</button> '
         + (c.status !== 'void' && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
         + (c.status !== 'void' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>' : '')
         + '</td></tr>';
-      cards += '<div class="mcard"><div class="mcard-head"><b>' + esc(c.studentName || c.roll) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '<span class="mcard-pill">' + esc(challanDisplayStatus(c, map)) + '</span></div>'
+      cards += '<div class="mcard"><div class="mcard-head"><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '<span class="mcard-pill">' + esc(challanDisplayStatus(c, map)) + '</span></div>'
         + '<div class="mcard-row"><span>Roll</span><b>' + esc(c.roll) + '</b></div>'
         + '<div class="mcard-row"><span>Month</span><b>' + esc(month) + '</b></div>'
         + '<div class="mcard-row"><span>Fee</span><b>' + rs(c.monthlyFee) + '</b></div>'
@@ -7919,9 +8363,9 @@ function renderFeeSearch(){
   var el = $('feeSearchList'); if(!el) return;
   var q = (feeSearchQ || '').trim().toLowerCase();
   if(!q){ el.innerHTML = ''; return; }
-  var list = data.students.filter(function(s){ return (s.name || '').toLowerCase().indexOf(q) >= 0 || (s.roll || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
+  var list = data.students.filter(function(s){ return (s.name || '').toLowerCase().indexOf(q) >= 0 || (s.father_name || '').toLowerCase().indexOf(q) >= 0 || (s.roll || '').toLowerCase().indexOf(q) >= 0; }).slice(0, 8);
   if(!list.length){ el.innerHTML = '<p class="note" style="margin:0">No student matches "' + esc(feeSearchQ) + '".</p>'; return; }
-  el.innerHTML = '<div class="table-scroll"><table><tbody>' + list.map(function(s){ return '<tr><td><button class="btn small outline" type="button" onclick="pickFeeStudent(\'' + esc(s.roll) + '\')">' + esc(s.name) + ' (' + esc(s.roll) + ')</button></td><td>' + esc(s.course || s.className || '') + '</td><td>' + esc(s.group || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
+  el.innerHTML = '<div class="table-scroll"><table><tbody>' + list.map(function(s){ return '<tr><td><button class="btn small outline" type="button" onclick="pickFeeStudent(\'' + esc(s.roll) + '\')">' + esc(s.name) + fatherSuffix(s) + ' (' + esc(s.roll) + ')' + ((s.status || 'Active') === 'Left' ? ' <span style="color:var(--muted)">(Left)</span>' : '') + '</button></td><td>' + esc(s.course || s.className || '') + '</td><td>' + esc(s.group || '') + '</td></tr>'; }).join('') + '</tbody></table></div>';
 }
 function pickFeeStudent(roll){ $('feeRoll').value = roll; fillFeeForm('fee', roll); feeSearchQ = ''; var q = $('feeSearchQ'); if(q) q.value = ''; var el = $('feeSearchList'); if(el) el.innerHTML = ''; }
 function renderCustomChallanSearch(){
@@ -7931,6 +8375,7 @@ function renderCustomChallanSearch(){
   var res = data.students.filter(function(st){
     if(st.status === 'Left') return false;
     return (st.name && st.name.toLowerCase().indexOf(q) >= 0)
+      || (st.father_name && st.father_name.toLowerCase().indexOf(q) >= 0)
       || (st.roll && st.roll.toLowerCase().indexOf(q) >= 0)
       || (st.phone && st.phone.replace(/[^0-9]/g, '').indexOf(q.replace(/[^0-9]/g, '')) >= 0 && q.replace(/[^0-9]/g, '').length >= 4)
       || (st.father_phone && st.father_phone.replace(/[^0-9]/g, '').indexOf(q.replace(/[^0-9]/g, '')) >= 0 && q.replace(/[^0-9]/g, '').length >= 4);
@@ -7964,6 +8409,8 @@ function bindV12(){
     var btn = e.target.closest ? e.target.closest('button[data-ttab]') : null; if(!btn) return;
     document.querySelectorAll('#teacherTabs button').forEach(function(x){ x.classList.toggle('on', x === btn); });
     document.querySelectorAll('#teacherPanel .atab').forEach(function(p){ p.classList.toggle('on', p.id === 'ttab-' + btn.getAttribute('data-ttab')); });
+    clearAdminMsgs();
+    resetTeacherTransient();
   });
   b = $('tcChangePwBtn');
   if(b) b.addEventListener('click', async function(){
@@ -7990,10 +8437,17 @@ function bindV12(){
   b = $('ahwCancelBtn'); if(b) b.addEventListener('click', cancelHomeworkAdmin);
   b = $('ahwSubject'); if(b) b.addEventListener('change', ahwTargetOptions);
 $('feeSaveBtn').addEventListener('click', function(){ savePayment('fee'); });
+$('feeCancelBtn').addEventListener('click', cancelFeeForm);
+['feeAmount','feeAdmFee','feeDiscount'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('input', function(){ updateFeePreview('fee'); }); });
 (function(){ var q = $('feeSearchQ'); if(q) q.addEventListener('input', function(){ feeSearchQ = this.value; renderFeeSearch(); }); })();
   b = $('feePrintBtn'); if(b) b.addEventListener('click', printReceipt);
   b = $('rcThermalBtn'); if(b) b.addEventListener('click', printThermalReceipt);
   b = $('duesCourse'); if(b) b.addEventListener('change', function(){ var d = renderDues(this.value); $('duesList').innerHTML = d.html; });
+  /* v1.4.25 (Feature A): arrears-sheet filter — re-render just the arrears blocks. */
+  b = $('arrFilterQ'); if(b) b.addEventListener('input', function(){ arrFilterQ = this.value; renderArrearsBlocks(); });
+  /* v1.4.25 (Feature D): Fee Collection report filters. */
+  ['fcFrom','fcTo'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', renderFeeCollectionReport); });
+  ['fcMonth','fcYear'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', renderFeeCollectionReport); });
   b = $('duesCsvBtn'); if(b) b.addEventListener('click', function(){ exportReport('dues'); });
   b = $('newMonthBtn'); if(b) b.addEventListener('click', startNewMonth);
   /* receipts */
@@ -8053,6 +8507,7 @@ $('feeSaveBtn').addEventListener('click', function(){ savePayment('fee'); });
   /* teacher fee collection */
   b = $('tFeeRoll'); if(b) b.addEventListener('change', function(){ fillFeeForm('tFee', this.value); });
   b = $('tFeeSaveBtn'); if(b) b.addEventListener('click', function(){ savePayment('tFee'); });
+  ['tFeeAmount','tFeeAdmFee'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('input', function(){ updateFeePreview('tFee'); }); });
   /* teachers admin */
   b = $('tcAddBtn'); if(b) b.addEventListener('click', addTeacher);
   bindPhotoUpload('sePhotoFile', 'sePhoto', 'sePhotoPreview', 'sePhotoNote');
@@ -8098,7 +8553,7 @@ function cancelStuEdit(){
   editingStu = -1;
   $('stEditForm').style.display = 'none';
 }
-/* v1.4.24: reset the Edit Student form to a fresh blank "Add New Student" state.
+/* v1.4.25: reset the Edit Student form to a fresh blank "Add New Student" state.
    After save, cancel or any Student Lifecycle action the form must never show
    a stale edit — the editing state is cleared and every field is blanked, so
    switching tabs and coming back cannot resurrect the old student's data. */
@@ -8212,14 +8667,24 @@ function saveStuEdit(){
   setMsg('stCsvMsg', 'Student saved: ' + s.name + ' (' + s.roll + ').', 'ok');
   if(isNew) afterNewStudentSaved(s);
 }
+/* v1.4.25 (Feature F): live "currently studying" line under the subject
+   checkboxes in the student edit form — the admin always sees what the
+   student is allocated to before saving. */
+function renderSeSubSummary(){
+  var el = $('seSubSummary'); if(!el) return;
+  var picked = [];
+  document.querySelectorAll('#seSubChecks input:checked').forEach(function(cb){ picked.push(cb.getAttribute('data-sesub')); });
+  el.innerHTML = picked.length ? 'Currently studying: <b>' + esc(picked.join(', ')) + '</b> (main course: <b>' + esc(picked[0]) + '</b>)' : 'No subjects ticked yet — tick at least one subject above.';
+}
 function renderSeSubChecks(checked){
   var el = $('seSubChecks'); if(!el) return;
   checked = checked || [];
   el.innerHTML = subjectNames().map(function(n){
     return '<label style="display:inline-block;font-weight:400;margin:4px 10px 4px 0"><input type="checkbox" data-sesub="' + esc(n) + '"' + (checked.indexOf(n) >= 0 ? ' checked' : '') + '> ' + esc(n) + '</label>';
   }).join('');
+  renderSeSubSummary();
 }
-/* ---------- v1.4.24: group dropdown ---------- */
+/* ---------- v1.4.25: group dropdown ---------- */
 function groupNames(){
   var names = [];
   (data.groups || []).forEach(function(g){ if(g.name && names.indexOf(g.name) < 0) names.push(g.name); });
@@ -8247,14 +8712,14 @@ function renderTrGroupOptions(selected){
   el.innerHTML = groupOptionsHTML(selected, false);
   if(selected) el.value = selected;
 }
-/* v1.4.24: fees are per-student only — the old per-subject fee tab and its
+/* v1.4.25: fees are per-student only — the old per-subject fee tab and its
    scholarship logic are removed. effectiveFee is always the stored monthly_fee;
    a stored scholarship_fee (if any) is ignored, never billed. */
 function effectiveFee(st){
   if(!st) return 0;
   return num(st.monthly_fee);
 }
-/* ---------- v1.4.24: time slots ---------- */
+/* ---------- v1.4.25: time slots ---------- */
 function timeSlotById(id){
   var found = null;
   (data.timeSlots || []).forEach(function(t){ if(t.id === id) found = t; });
@@ -8293,7 +8758,7 @@ function renderGrSlotOptions(selected){
   el.innerHTML = '<option value="">— No slot (use the time text) —</option>' + (data.timeSlots || []).map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('');
   if(cur) el.value = cur;
 }
-/* ---------- v1.4.24: new student flow ---------- */
+/* ---------- v1.4.25: new student flow ---------- */
 var newStudentChallanFlow = null;
 function afterNewStudentSaved(s){
   var has = fbData.challans.some(function(c){ return c.roll === s.roll && c.month === FB_MONTH && c.status !== 'void'; });
@@ -8335,7 +8800,7 @@ function newStudentPayYes(challanId){
 function newStudentPayNo(){
   var el = $('chCuPayPrompt'); if(el){ el.style.display = 'none'; el.innerHTML = ''; }
 }
-/* ---------- v1.4.24: student lifecycle — transfer course, drop subject, leave academy ---------- */
+/* ---------- v1.4.25: student lifecycle — transfer course, drop subject, leave academy ---------- */
 function lifecycleStudent(){ return (editingStu >= 0 && data.students[editingStu]) ? data.students[editingStu] : null; }
 function effectiveSubjects(st){
   var subs = (st.subjects || []).slice();
@@ -8485,12 +8950,12 @@ async function leaveStudent(){
   b = $('trBtn'); if(b) b.addEventListener('click', transferStudent);
   b = $('drBtn'); if(b) b.addEventListener('click', dropStudentSubject);
   b = $('lvBtn'); if(b) b.addEventListener('click', leaveStudent);
-  var ssc = $('seSubChecks'); if(ssc) ssc.addEventListener('change', function(){ if(!$('seRoll').value.trim()) suggestRoll(); });
+  var ssc = $('seSubChecks'); if(ssc) ssc.addEventListener('change', function(){ if(!$('seRoll').value.trim()) suggestRoll(); renderSeSubSummary(); });
   var sc2 = $('seCourse'); if(sc2) sc2.addEventListener('change', function(){ if(!$('seRoll').value.trim()) suggestRoll(); });
   var sg = $('seGroup'); if(sg) sg.addEventListener('change', toggleSeGroupNew);
 })();
 
-/* ---------- v1.4.24: fee periods, families, fee structure, users, backup ---------- */
+/* ---------- v1.4.25: fee periods, families, fee structure, users, backup ---------- */
 function currentFeePeriod(){
   var y = new Date().getFullYear();
   return y + '-' + String((y + 1) % 100).padStart(2, '0');
@@ -8537,7 +9002,7 @@ function waReminderBtn(st, amount){
 /* --- families (item A) --- */
 function familyKeyOf(st){ var f = normPhone(st.father_phone || ''); return f || ''; }
 function parseAdmDateNum(s){ var d = parseAdmDate(s); return d ? d : '9999-99-99'; }
-/* v1.4.24: eldest sibling by DATE OF BIRTH (earliest birth date = eldest). Admission date is
+/* v1.4.25: eldest sibling by DATE OF BIRTH (earliest birth date = eldest). Admission date is
    only the fallback when a member has no usable DOB. elderKey ranks DOB ('0') ahead of
    admission date ('1') ahead of no date ('2'), so within a rank the earliest date wins and
    a member with a DOB always beats one known only by admission date. If neither member has
@@ -8619,7 +9084,7 @@ function familyMemberShare(c, roll, map){
   var paid = settled[r] || 0;
   var total = num(m.monthlyFee) + num(m.arrearsTotal);
   var balance = Math.max(0, total - paid);
-  /* v1.4.24: a member share already rolled into a later family challan is not owed twice. */
+  /* v1.4.25: a member share already rolled into a later family challan is not owed twice. */
   balance = Math.max(0, balance - carriedOutFor(roll, c.month, 'fam', map));
   return {total:total, monthlyFee:num(m.monthlyFee), arrearsTotal:num(m.arrearsTotal), paid:paid, balance:balance};
 }
@@ -8659,7 +9124,7 @@ function removeMemberFromFamilyChallan(c, roll){
 }
 function suggestedSiblings(){
   var out = [], seen = {};
-  /* v1.4.24: never suggest a pair that is already in the same family (linked by hand
+  /* v1.4.25: never suggest a pair that is already in the same family (linked by hand
      or by the same father phone). Drop any member already linked to another member of
      this candidate group; suggest only the genuinely unlinked remainder. */
   var linkedFam = {};
@@ -8885,7 +9350,7 @@ async function saveChallanEdit(){
 function cancelChallanEdit(){ editingChallanId = null; $('chEditForm').style.display = 'none'; }
 
 
-/* ---------- v1.4.24: students per fee period ---------- */
+/* ---------- v1.4.25: students per fee period ---------- */
 /* How many students were enrolled in a period. The current period counts live: Active students
    whose feePeriod is this period, or blank (created before periods existed — they belong to the
    current period). Old periods keep the snapshot taken at migration time (the Active students who
@@ -8956,7 +9421,7 @@ async function migrateFeePeriod(){
     await batch.commit();
     fbData.feePeriod = np;
     fbData.feePeriods = feePeriodList();
-    /* v1.4.24: snapshot the old period's enrolment before the students move — after migration
+    /* v1.4.25: snapshot the old period's enrolment before the students move — after migration
        every student carries the new period, so without this the old row would show 0 students. */
     fbData.feePeriodStudents = fbData.feePeriodStudents || {};
     fbData.feePeriodStudents[old] = plan.students.map(function(s){ return s.roll; });
@@ -8970,7 +9435,7 @@ async function migrateFeePeriod(){
 
 /* --- backup / restore (item H) --- */
 function buildFullBackup(){
-  return {app:'FSCC Academy', version:'v1.4.24', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
+  return {app:'FSCC Academy', version:'v1.4.25', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
     data:data,
     fbData:{payments:fbData.payments || [], teacherPayments:fbData.teacherPayments || [], drawings:fbData.drawings || [], expenses:fbData.expenses || [], attendance:fbData.attendance || [], homework:fbData.homework || [], challans:fbData.challans || [], exams:fbData.exams || [], marks:fbData.marks || [], audit:fbData.audit || [], profiles:fbData.profiles || [], leaves:fbData.leaves || [], topics:fbData.topics || [], teachers:fbData.teachers || [], settings:{feePeriod:fbData.feePeriod || '', feePeriods:fbData.feePeriods || [], feePeriodStudents:fbData.feePeriodStudents || {}, boardFee:num(fbData.boardFee || 0), feePerSubject:num(fbData.feePerSubject || 2000), morningPartnerPct:num(fbData.morningPartnerPct || 0)}}};
 }
@@ -9187,6 +9652,7 @@ function todayTopicsRows(){
   rolls.forEach(function(r){
     if(attDayStatus(byRoll[r]) !== 'Present') return;
     var st = studentByRoll(r);
+    if(st && (st.status || 'Active') === 'Left') return;
     var topic = null;
     (fbData.topics || []).forEach(function(t){
       if(t.date !== today) return;
@@ -9208,7 +9674,7 @@ function todayTopicsHTML(){
     h += '<p class="note" style="margin-top:0">' + sent + ' of ' + t.rows.length + ' present students sent their topic today.</p>';
     h += '<div class="table-scroll"><table><thead><tr><th>Name</th><th>Roll</th><th>Topic</th></tr></thead><tbody>';
     t.rows.forEach(function(r){
-      h += '<tr><td><b>' + esc(r.name) + '</b></td><td>' + esc(r.roll) + '</td><td>' + (r.topic ? esc(r.topic) : '<span class="note">Not sent yet</span>') + '</td></tr>';
+      h += '<tr><td><b>' + esc(r.name) + fatherSuffix(studentByRoll(r.roll)) + '</b></td><td>' + esc(r.roll) + '</td><td>' + (r.topic ? esc(r.topic) : '<span class="note">Not sent yet</span>') + '</td></tr>';
     });
     h += '</tbody></table></div>';
   }
@@ -9216,7 +9682,7 @@ function todayTopicsHTML(){
   return h;
 }
 
-/* --- v1.4.24 wiring --- */
+/* --- v1.4.25 wiring --- */
 (function(){
   var b;
   b = $('fpMigrateBtn'); if(b) b.addEventListener('click', migrateFeePeriod);
