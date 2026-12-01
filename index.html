@@ -85,7 +85,7 @@ tbody tr:nth-child(even){background:#f7fafd}
 .video-card h4{margin:10px 0 4px;font-size:.98rem;line-height:1.4}
 .video-card a{font-size:.9rem}
 .contact-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
-/* v1.4.37: main-page polish — reveal on scroll, hero entrance, card hover lift, quotes, courses, slider */
+/* v1.4.38: main-page polish — reveal on scroll, hero entrance, card hover lift, quotes, courses, slider */
 .reveal{opacity:0;transform:translateY(18px);transition:opacity .6s ease,transform .6s ease}
 .reveal.in{opacity:1;transform:none}
 @keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -97,7 +97,7 @@ tbody tr:nth-child(even){background:#f7fafd}
 .quote-nav{display:flex;gap:10px;justify-content:center;margin-top:16px}
 .course-card ul{margin:10px 0 0;padding-left:20px}
 .course-card li{margin:4px 0}
-/* v1.4.37: Our Faculty cards */
+/* v1.4.38: Our Faculty cards */
 .faculty-card{text-align:center;padding:24px 18px}
 .faculty-photo{width:120px;height:120px;border-radius:50%;object-fit:cover;border:3px solid var(--gold);margin:0 auto 12px;display:block;background:#e8edf5}
 .faculty-initial{display:flex;align-items:center;justify-content:center;font-size:2.4rem;font-weight:800;color:var(--blue)}
@@ -212,7 +212,7 @@ body *{visibility:hidden}
 .stat.pink{background:linear-gradient(135deg,#a4137a,#e0529b)}
 .stat.amber{background:linear-gradient(135deg,#b45309,#f59e0b)}
 .stat.red{background:linear-gradient(135deg,#b91c1c,#ef4444)}
-/* ---------- v1.4.37: portal dashboards (student / parent / teacher) ---------- */
+/* ---------- v1.4.38: portal dashboards (student / parent / teacher) ---------- */
 #studentPanel .modal-box.portal-box,#parentPanel .modal-box.portal-box,#teacherPanel .modal-box.portal-box{max-width:1180px;padding:0;min-height:calc(100vh - 48px);overflow:hidden}
 .portal-head{background:linear-gradient(120deg,#0b3d91,#1565d8 55%,#0aa5a0);color:#fff;padding:20px 24px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .portal-head .portal-logo{width:56px;height:56px;border-radius:50%;background:#fff;padding:3px;flex-shrink:0}
@@ -221,15 +221,15 @@ body *{visibility:hidden}
 .portal-head .btn{margin-left:auto}
 .portal-head .btn.outline{background:#fff;border-color:#fff;color:var(--blue) !important}
 .portal-head{position:relative}
-/* v1.4.37: dashboard-open state — public page disappears, background scroll locks */
+/* v1.4.38: dashboard-open state — public page disappears, background scroll locks */
 html.portal-open,body.portal-open{overflow:hidden !important;height:100%}
 body.portal-open>*:not(.modal):not(#printArea){display:none !important}
 body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{background:#eef2f8}
-/* v1.4.37: red-circle-X close control, top right of each dashboard header */
+/* v1.4.38: red-circle-X close control, top right of each dashboard header */
 .dash-close{width:34px;height:34px;min-width:34px;border-radius:50%;background:#b91c1c;color:#fff;border:2px solid rgba(255,255,255,.9);font-size:17px;font-weight:800;line-height:1;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);flex-shrink:0}
 .dash-close:hover{background:#991b1b}
 .portal-head .dash-close{align-self:flex-start;margin-top:2px}
-/* v1.4.37: one unified admin theme — same language as the dashboard */
+/* v1.4.38: one unified admin theme — same language as the dashboard */
 #adminPanel .admin-main h4{color:var(--blue);font-size:1.05rem;margin:22px 0 8px}
 #adminPanel .admin-main h4:first-child{margin-top:6px}
 #adminPanel .admin-main .card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;box-shadow:0 2px 8px rgba(11,61,145,.05)}
@@ -248,13 +248,13 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .tt-menu button:hover{background:#eef3fb}
 .report-card p{color:var(--muted);margin:4px 0 12px}
 .report-card h4{margin-bottom:2px}
-/* v1.4.37: toasts (top-right, auto-dismiss after 5 seconds) */
+/* v1.4.38: toasts (top-right, auto-dismiss after 5 seconds) */
 #toastWrap{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:min(360px,90vw)}
 .toast{background:#0b3d91;color:#fff;border-radius:10px;padding:11px 14px;font-size:.92rem;box-shadow:0 6px 20px rgba(11,61,145,.28);animation:toastIn .25s ease-out}
 .toast.ok{background:#1d8a4e}
 .toast.err{background:#b3261e}
 @keyframes toastIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
-/* v1.4.37: colourful Settings + Reports cards — soft accent per card, blue/gold theme */
+/* v1.4.38: colourful Settings + Reports cards — soft accent per card, blue/gold theme */
 .set-card{background:#fff;border:1px solid var(--line);border-top:5px solid var(--set-acc,#0b3d91);border-radius:14px;padding:18px 20px;margin-bottom:16px;box-shadow:0 2px 10px rgba(11,61,145,.07)}
 #adminPanel .admin-main .set-card>h4:first-child{margin-top:0;color:var(--set-acc-dark,#0b3d91)}
 .acc-blue{--set-acc:#0b3d91;--set-acc-dark:#0b3d91}
@@ -267,10 +267,10 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .portal-section.report-card{border-top:5px solid var(--set-acc,#dbe4f0)}
 .portal-section.acc-card{border-top:5px solid var(--set-acc,#0b3d91)}
 .portal-section.report-card>h4:first-child{color:var(--set-acc-dark,#0b3d91)}
-/* v1.4.37: portal blocks (student / parent / teacher dashboards) get the same
+/* v1.4.38: portal blocks (student / parent / teacher dashboards) get the same
    coloured top border as the admin cards, so every block has a clear boundary */
 #studentPanel .portal-section, #parentPanel .portal-section, #teacherPanel .portal-section{border-top:5px solid #0b3d91}
-/* v1.4.37: horizontal fee summary table + live payment preview */
+/* v1.4.38: horizontal fee summary table + live payment preview */
 .fee-summary{width:100%;border-collapse:collapse;margin-top:6px}
 .fee-summary th,.fee-summary td{padding:8px 10px;border:1px solid var(--line);text-align:center;white-space:nowrap}
 .fee-summary th{background:var(--bg);color:var(--blue);font-size:13px}
@@ -278,12 +278,12 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .fee-summary td.total{color:var(--blue)}
 .fee-preview{margin-top:8px;padding:10px 12px;border:2px solid var(--gold);border-radius:10px;background:#fff8e1;display:flex;gap:8px 22px;flex-wrap:wrap}
 .fee-preview b{color:var(--blue)}
-/* v1.4.37: Students-at-a-Glance modal */
+/* v1.4.38: Students-at-a-Glance modal */
 .glance-modal{position:fixed;inset:0;background:rgba(11,61,145,.45);z-index:9998;display:flex;align-items:flex-start;justify-content:center;padding:40px 16px}
 .glance-box{background:#fff;border-radius:14px;max-width:640px;width:100%;max-height:80vh;overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(11,61,145,.3)}
 .glance-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)}
 .glance-row:last-child{border-bottom:0}
-/* v1.4.37: beautiful challan (A4) print layout */
+/* v1.4.38: beautiful challan (A4) print layout */
 @page challanA4{size:A4;margin:12mm}
 #printArea.challan{page:challanA4;padding:0}
 .challan-print{font-size:14px;color:#111}
@@ -301,7 +301,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .sig-box{text-align:center;min-width:150px}
 .sig-box .sig-line{display:block;border-bottom:1px solid #111;height:26px;margin-bottom:4px}
 .sig-box span{font-size:.85rem;color:#333}
-/* v1.4.37: print ALL challans — two per A4 page, never split across pages. */
+/* v1.4.38: print ALL challans — two per A4 page, never split across pages. */
 #printArea.challans-all .challan-print{height:132mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid;margin:0 0 4mm}
 #printArea.challans-all .challan-print:nth-child(2n){page-break-after:always;break-after:page}
 #printArea.challans-all .challan-print .ch-head{padding:10px 14px}
@@ -309,7 +309,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 #printArea.challans-all .challan-print table{margin:8px 0}
 #printArea.challans-all .challan-print td,#printArea.challans-all .challan-print th{padding:5px 10px}
 #printArea.challans-all .challan-print .ch-sign{margin-top:14px}
-/* v1.4.37: beautiful report print layout (A4) */
+/* v1.4.38: beautiful report print layout (A4) */
 .report-print{font-size:13px;color:#111}
 .report-print .rp-head{background:linear-gradient(120deg,#0b3d91,#1565d8 55%,#0aa5a0);color:#fff;border-radius:12px;padding:14px 18px;margin-bottom:14px}
 .report-print .rp-head h2{margin:0;color:#fff;font-size:1.2rem}
@@ -339,7 +339,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .portal-kid .kid-nums{display:flex;gap:16px;margin:8px 0;font-size:.92rem;flex-wrap:wrap}
 .portal-kid .kid-nums b{color:var(--blue)}
 .portal-kid .kid-btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
-/* v1.4.37: table-style label/value rows for portal cards — label left, value right, aligned */
+/* v1.4.38: table-style label/value rows for portal cards — label left, value right, aligned */
 .kv-table{width:100%;border-collapse:collapse}
 .kv-table td{padding:8px 10px;border-bottom:1px solid #eef2f8}
 .kv-table td:first-child{color:var(--muted)}
@@ -415,7 +415,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .admin-side-foot{margin-top:0;padding-top:8px}
 .admin-side-foot .btn{width:auto}
 }
-/* ---------- v1.4.37: mobile admin card system ---------- */
+/* ---------- v1.4.38: mobile admin card system ---------- */
 #adminBackBtn{display:none}
 #adminCardMenu{display:none}
 .mob-cards{display:none}
@@ -465,7 +465,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .tt-grp{font-size:.8rem;color:#33475e}
 .tt-compact table{min-width:0}
 .tt-compact th,.tt-compact td{padding:8px 10px;font-size:.88rem}
-/* v1.4.37: weekly timetable grid (dashboard theme) + shared branded print header */
+/* v1.4.38: weekly timetable grid (dashboard theme) + shared branded print header */
 .tt-grid{width:100%;border-collapse:collapse;table-layout:fixed}
 .tt-grid th,.tt-grid td{border:1px solid #dbe4f0;padding:8px;vertical-align:top;text-align:left;overflow-wrap:break-word}
 .tt-grid thead th{background:linear-gradient(90deg,#0b3d91,#1256b8);color:#fff;text-align:center;font-size:.85rem;padding:10px 6px}
@@ -1787,6 +1787,7 @@ table{min-width:520px}
 <p class="note" style="margin-top:0">Evening students use FSCC-01, FSCC-02&hellip; Morning students use FSCC-M-01, FSCC-M-02&hellip; A new student gets the next number automatically — a roll is never reused, even if a student leaves or is deleted.</p>
 <p class="note" id="rollCountersNote" style="margin-top:0"></p>
 <div style="margin-top:10px"><button class="btn small" id="btnCorrectRolls" type="button">Correct Rolls (Name A&ndash;Z)</button></div>
+<p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note">Renumbering gives every ACTIVE student a fresh roll in Name A&ndash;Z order, per shift — Evening FSCC-01, FSCC-02&hellip;, Morning FSCC-M-01, FSCC-M-02&hellip; Left students keep their old roll forever, and it is never given to anyone else. All payments, challans, attendance, marks and family links move with the student.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
@@ -1906,7 +1907,7 @@ function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace
 function loadData(){
   try{
     var s = localStorage.getItem(LS_KEY);
-    if(s){ var d = JSON.parse(s); if(d && d.slots && d.groups && d.results){ /* v1.4.37: never delete the owner's data on load — no sample/FSCC- filtering here. Only the strict one-time cleanDead4pmRowOnce may remove anything, and only the 4:00 PM seed row. */ d.students = d.students || []; d.slots = d.slots || []; d.groups = d.groups || []; d.results = d.results || []; d.slots.forEach(function(x){ x.students = x.students || []; }); d.groups.forEach(function(g){ g.members = g.members || []; }); if(!d.contact) d.contact = {phone:'0307-0158381', email:'sirsajjadofficials@gmail.com', address:'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'}; if(!d.quotes) d.quotes = [{text:'Small steps every day lead to big success.'},{text:'Hard work beats talent when talent does not work hard.'},{text:'The expert in anything was once a beginner.'},{text:'Study today, shine tomorrow.'},{text:'Success comes to those who never stop learning.'}]; if(!d.courses) d.courses = [{name:'DIT', points:[]},{name:'CIT', points:[]},{name:'English', points:[]},{name:'Programming (C++ / HTML/CSS/JS)', points:[]},{name:'Office Automation', points:[]},{name:'Graphics', points:[]},{name:'Maths', points:[]},{name:'Biology', points:[]},{name:'Chemistry', points:[]},{name:'Physics', points:[]}]; if(!d.sliderImages) d.sliderImages = []; if(!d.faculty) d.faculty = []; if(!d.partners) d.partners = []; if(!d.cloudinary) d.cloudinary = {cloudName:'', uploadPreset:''}; if(!d.rollCounters) d.rollCounters = {evening:0, morning:0}; if(!d.retiredRolls) d.retiredRolls = []; return d; } }
+    if(s){ var d = JSON.parse(s); if(d && d.slots && d.groups && d.results){ /* v1.4.38: never delete the owner's data on load — no sample/FSCC- filtering here. Only the strict one-time cleanDead4pmRowOnce may remove anything, and only the 4:00 PM seed row. */ d.students = d.students || []; d.slots = d.slots || []; d.groups = d.groups || []; d.results = d.results || []; d.slots.forEach(function(x){ x.students = x.students || []; }); d.groups.forEach(function(g){ g.members = g.members || []; }); if(!d.contact) d.contact = {phone:'0307-0158381', email:'sirsajjadofficials@gmail.com', address:'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'}; if(!d.quotes) d.quotes = [{text:'Small steps every day lead to big success.'},{text:'Hard work beats talent when talent does not work hard.'},{text:'The expert in anything was once a beginner.'},{text:'Study today, shine tomorrow.'},{text:'Success comes to those who never stop learning.'}]; if(!d.courses) d.courses = [{name:'DIT', points:[]},{name:'CIT', points:[]},{name:'English', points:[]},{name:'Programming (C++ / HTML/CSS/JS)', points:[]},{name:'Office Automation', points:[]},{name:'Graphics', points:[]},{name:'Maths', points:[]},{name:'Biology', points:[]},{name:'Chemistry', points:[]},{name:'Physics', points:[]}]; if(!d.sliderImages) d.sliderImages = []; if(!d.faculty) d.faculty = []; if(!d.partners) d.partners = []; if(!d.cloudinary) d.cloudinary = {cloudName:'', uploadPreset:''}; if(!d.rollCounters) d.rollCounters = {evening:0, morning:0}; if(!d.retiredRolls) d.retiredRolls = []; return d; } }
   }catch(e){}
   return clone(DEFAULT_DATA);
 }
@@ -1914,14 +1915,14 @@ var data = loadData();
 if(!data.timeSlots) data.timeSlots = [];
 if(!data.deletedTimeSlotIds) data.deletedTimeSlotIds = [];
 if(!data.deletedSlotEntryKeys) data.deletedSlotEntryKeys = [];
-/* v1.4.37: the legacy purge is GONE. It matched the owner's own slots against 12 old
+/* v1.4.38: the legacy purge is GONE. It matched the owner's own slots against 12 old
    seed shapes (any 4:00–5:00 PM Programming class looked like a "seed") and deleted
    sample-flagged groups/students/results on load — that is how updates ate the owner's
    data. No auto-deletion on load, ever again — except the one-time cleanDead4pmRowOnce,
    which removes ONLY the dead 4:00–5:00 PM row (seed ts1 + its classes) behind the
    dead4pmRowCleaned flag. purgeLegacyDefaults below now only runs that cleanup and
    records the legacyDefaultsPurged flag; it filters nothing. */
-/* v1.4.37: morning shift belongs to the morning-lead partner only. */
+/* v1.4.38: morning shift belongs to the morning-lead partner only. */
 function ttMorningBlocked(teacher, start){
   if(ttMin(start) >= 12 * 60) return false;
   var lead = morningLeadPartner();
@@ -1929,13 +1930,13 @@ function ttMorningBlocked(teacher, start){
   return partnerKey(teacher) !== partnerKey(lead.name);
 }
 function isSampleRoll(r){ return /^FSCC-/i.test(String(r || '')); }
-/* v1.4.37: sample signature — the sample:true flag ONLY (never the roll). ONLY these records
+/* v1.4.38: sample signature — the sample:true flag ONLY (never the roll). ONLY these records
    are ever removed by cleanSamplesOnce; real rolls (DIT/ENG/BIO/DM) and real
    groups/slots never match. */
 function isSampleRecord(x){ if(!x) return false; return !!x.sample; }
-/* v1.4.37: STRICT one-time sample cleanup. Older versions saved sample-flagged
+/* v1.4.38: STRICT one-time sample cleanup. Older versions saved sample-flagged
    students/results (and sample-flagged groups/slots) into stored data, and
-   v1.4.37's merge resurrected them from the site doc on every snapshot. This
+   v1.4.38's merge resurrected them from the site doc on every snapshot. This
    removes ONLY sample-flagged records from students/results/slots/groups/
    timeSlots, locally AND (via saveData -> fbPushSite) from the site doc. Runs
    once behind the samplesCleaned flag — but if the flag is set while samples
@@ -1957,7 +1958,7 @@ function cleanSamplesOnce(){
   saveData();
   return n1 !== n0;
 }
-/* v1.4.37: one-time cleanup of STALE subject teachers. Older versions seeded
+/* v1.4.38: one-time cleanup of STALE subject teachers. Older versions seeded
    subjects with teacher names (Sir Sumair, Sir Mohsin, Sir Waqar, Sir Sajjad Ali,
    Sir Ahmed Raza, 'Sajjad & Ahmed') without any teacher record behind them, and
    those names leaked into reports and share maths. A subject keeps its teacher
@@ -1987,7 +1988,7 @@ function tsMin24(t){
   if(m[3]){ h = h % 12; if(/pm/i.test(m[3])) h += 12; }
   return h * 60 + min;
 }
-/* v1.4.37: deleting a slot MUST delete its classes too, and both deletions are
+/* v1.4.38: deleting a slot MUST delete its classes too, and both deletions are
    recorded as tombstones (data.deletedTimeSlotIds + data.deletedSlotEntryKeys,
    persisted in data + the site doc). applySiteDoc drops tombstoned ids/keys
    from every incoming snapshot, so a deleted slot or class can never be
@@ -2021,7 +2022,7 @@ function deleteSlotRowCore(startMin, endMin, slotId){
   if(changed){ (data.groups || []).forEach(function(g){ if(g.slotId && !(data.timeSlots || []).some(function(t){ return t.id === g.slotId; })) g.slotId = ''; }); }
   return changed;
 }
-/* v1.4.37: one-time removal of the dead 4:00–5:00 PM row (seed ts1). Removes
+/* v1.4.38: one-time removal of the dead 4:00–5:00 PM row (seed ts1). Removes
    the ts1 slot (or any slot at 16:00–17:00) AND every class at 16:00–17:00,
    records both tombstones, and never runs again (dead4pmRowCleaned flag in
    data + the site doc). The owner's own rows (3:45–5:15, 5:15–6:00) have
@@ -2050,13 +2051,13 @@ purgeLegacyDefaults();
 function getPw(){
   try{ return localStorage.getItem(PW_KEY) || 'admin123'; }catch(e){ return 'admin123'; }
 }
-/* v1.4.37: toasts are the ONLY feedback path — setMsg no longer writes any
+/* v1.4.38: toasts are the ONLY feedback path — setMsg no longer writes any
    inline text. The empty .msg containers stay in the markup (they render
    nothing) so no caller breaks; feedback is a top-right popup only. */
 function setMsg(id, text, kind){
   if(text) showToast(text, kind);
 }
-/* v1.4.37: no button may look dead while work is in progress. setBtnLoading
+/* v1.4.38: no button may look dead while work is in progress. setBtnLoading
    disables a button and swaps its label to a loading state until the work
    settles; withBtnLoading wraps an async handler so every exit restores it. */
 function setBtnLoading(btn, on, text){
@@ -2088,7 +2089,7 @@ function saveMyDetailsBtn(btn, role){ setBtnLoading(btn, true, 'Saving…'); Pro
 function saveMorningPctBtn(btn){ setBtnLoading(btn, true, 'Saving…'); Promise.resolve(saveMorningPct()).finally(function(){ setBtnLoading(btn, false); }); }
 function saveExpenseFundingBtn(btn){ setBtnLoading(btn, true, 'Saving…'); Promise.resolve(saveExpenseFunding()).finally(function(){ setBtnLoading(btn, false); }); }
 function createLoginManuallyBtn(btn){ setBtnLoading(btn, true, 'Creating…'); Promise.resolve(createLoginManually()).finally(function(){ setBtnLoading(btn, false); }); }
-/* v1.4.37: top-right toast popups, auto-dismiss after 5 seconds. */
+/* v1.4.38: top-right toast popups, auto-dismiss after 5 seconds. */
 function showToast(text, kind, ms){
   try{
     var wrap = $('toastWrap'); if(!wrap) return;
@@ -2103,13 +2104,13 @@ function showToast(text, kind, ms){
     }
   }catch(e){}
 }
-/* v1.4.37: clear every inline status message (called on admin tab switch). */
+/* v1.4.38: clear every inline status message (called on admin tab switch). */
 function clearAdminMsgs(){
   try{
     document.querySelectorAll('.msg').forEach(function(el){ el.textContent = ''; el.className = 'msg'; });
   }catch(e){}
 }
-/* v1.4.37: leaving an admin tab clears every UNSAVED transient state — search
+/* v1.4.38: leaving an admin tab clears every UNSAVED transient state — search
    boxes, selections and half-filled forms — so a tab always opens fresh.
    Root cause of the fee-form regression: the earlier tab-refresh fix only
    cleared .msg text and re-rendered lists, but the fee form lives in plain
@@ -2179,7 +2180,7 @@ function resetAdminTransient(){
     var _ts = $('tsAddBtn'); if(_ts){ _ts.innerHTML = '<span class="material-symbols-outlined">add</span>'; _ts.title = 'Add Time Slot'; }
   }catch(e){}
 }
-/* v1.4.37: same fresh-tab rule for the teacher panel (its own tab switcher). */
+/* v1.4.38: same fresh-tab rule for the teacher panel (its own tab switcher). */
 function resetTeacherTransient(){
   try{
     var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
@@ -2199,13 +2200,13 @@ function saveData(){
   fbPushSite();
   renderAll();
 }
-/* v1.4.37: flush local state on tab close — localStorage is synchronous, so a
+/* v1.4.38: flush local state on tab close — localStorage is synchronous, so a
    reload right after an edit can never lose it (the Firestore push is async). */
 window.addEventListener('beforeunload', function(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(data)); }catch(e){} });
 
 /* ---------- Public rendering ---------- */
 var DAY_ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
-/* ---------- v1.4.37: public videos — admin-picked, at most 5 ---------- */
+/* ---------- v1.4.38: public videos — admin-picked, at most 5 ---------- */
 function mainVideos(){
   var all = data.videos || [];
   if(currentStudent || currentParent || currentTeacher) return all;
@@ -2226,7 +2227,7 @@ function renderVideos(){
   if(sec) sec.style.display = (!list.length && !(currentStudent || currentParent || currentTeacher)) ? 'none' : '';
 }
 
-/* ---------- v1.4.37: motivational quotes (rotating, admin-editable) ---------- */
+/* ---------- v1.4.38: motivational quotes (rotating, admin-editable) ---------- */
 var quoteIdx = 0, sliderIdx = 0, sliderPaused = false;
 function reducedMotion(){ try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; } }
 function renderQuotes(){
@@ -2250,7 +2251,7 @@ function quoteShow(i){
 }
 function quoteStep(d){ quoteShow(quoteIdx + d); }
 
-/* ---------- v1.4.37: Our Courses (admin-editable outlines) ---------- */
+/* ---------- v1.4.38: Our Courses (admin-editable outlines) ---------- */
 function renderCourses(){
   var html = '';
   (data.courses || []).forEach(function(c){
@@ -2270,7 +2271,7 @@ function renderCourses(){
 }
 
 
-/* ---------- v1.4.37: Our Faculty (admin-editable) ---------- */
+/* ---------- v1.4.38: Our Faculty (admin-editable) ---------- */
 function renderFaculty(){
   var list = data.faculty || [];
   var sec = $('faculty');
@@ -2292,14 +2293,14 @@ function renderFaculty(){
   if(g) g.innerHTML = html;
 }
 
-/* ---------- v1.4.37: photo slider (admin-managed images) ---------- */
+/* ---------- v1.4.38: photo slider (admin-managed images) ---------- */
 function driveImgUrl(u){
   u = (u || '').trim();
   var m = u.match(/\/file\/d\/([A-Za-z0-9_-]+)/) || u.match(/[?&]id=([A-Za-z0-9_-]+)/);
   if(m) return 'https://drive.google.com/uc?export=view&id=' + m[1];
   return u;
 }
-/* v1.4.37: round person avatar — photo when set, else a deterministic
+/* v1.4.38: round person avatar — photo when set, else a deterministic
    gender-based initials circle (no external dependency). */
 function personAvatarHTML(p, size){
   var sz = size || 36;
@@ -2318,7 +2319,7 @@ function teacherRecordByName(name){
   (fbData.teachers || []).forEach(function(t){ if(!f && t && partnerKey(t.name) === partnerKey(name)) f = t; });
   return f;
 }
-/* v1.4.37: Cloudinary photo uploads (unsigned preset, admin-configured). */
+/* v1.4.38: Cloudinary photo uploads (unsigned preset, admin-configured). */
 function cloudinarySettings(){
   var c = (typeof data !== 'undefined' && data && data.cloudinary) ? data.cloudinary : {};
   return {cloudName:String(c.cloudName || '').trim(), uploadPreset:String(c.uploadPreset || '').trim()};
@@ -2401,7 +2402,7 @@ function renderSlider(){
 function sliderGo(i){ sliderIdx = i; renderSlider(); }
 function sliderStep(d){ var list = data.sliderImages || []; if(!list.length) return; sliderGo((sliderIdx + d + list.length) % list.length); }
 
-/* ---------- v1.4.37: contact section (admin-editable values) ---------- */
+/* ---------- v1.4.38: contact section (admin-editable values) ---------- */
 function contactInfo(){
   var c = data.contact || {};
   return {phone: c.phone || '0307-0158381', email: c.email || 'sirsajjadofficials@gmail.com', address: c.address || 'FSCC, Near Maria Shopping Mall, Syed Muhallah, Shahdadpur'};
@@ -2425,7 +2426,7 @@ function renderContact(){
   if(ac) ac.innerHTML = 'Address: ' + esc(c.address) + ' &nbsp;·&nbsp; Phone: <a href="tel:+' + esc(wa) + '">' + esc(c.phone) + '</a> &nbsp;·&nbsp; Email: <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>';
 }
 
-/* ---------- v1.4.37: student portal study material (notes inline) ---------- */
+/* ---------- v1.4.38: student portal study material (notes inline) ---------- */
 function studentMaterialHTML(){
   var html = '<div class="portal-section"><h4>Study Material</h4>';
   var notes = data.notes || [];
@@ -2438,7 +2439,7 @@ function studentMaterialHTML(){
   return html;
 }
 
-/* ---------- v1.4.37: main-page motion — timers + scroll reveal ---------- */
+/* ---------- v1.4.38: main-page motion — timers + scroll reveal ---------- */
 function initMainPage(){
   var sb = $('sliderBox');
   if(sb && sb.addEventListener){ sb.addEventListener('mouseenter', function(){ sliderPaused = true; }); sb.addEventListener('mouseleave', function(){ sliderPaused = false; }); }
@@ -2461,7 +2462,7 @@ function resultStats(r){
 }
 
 /* ---------- Admin: login & panel ---------- */
-/* v1.4.37: dashboard-open state — hide the public page + lock background scroll */
+/* v1.4.38: dashboard-open state — hide the public page + lock background scroll */
 var PORTAL_IDS = ['adminPanel', 'teacherPanel', 'studentPanel', 'parentPanel'];
 function setPortalOpen(on){ document.body.classList.toggle('portal-open', !!on); if(document.documentElement) document.documentElement.classList.toggle('portal-open', !!on); }
 function syncPortalOpen(){ var open = PORTAL_IDS.some(function(id){ var el = $(id); return el && el.classList.contains('open'); }); setPortalOpen(open); }
@@ -2469,7 +2470,7 @@ function lockBodyScroll(){ setPortalOpen(true); }
 function unlockBodyScroll(){ syncPortalOpen(); }
 function openModal(id){ $(id).classList.add('open'); if(id === 'adminPanel' || id === 'teacherPanel' || id === 'studentPanel' || id === 'parentPanel'){ lockBodyScroll(); scrollPanelToTop(); if(id !== 'adminPanel'){ portalViews[id] = ''; applyPortalView(id); } } if(id === 'adminPanel' && window.innerWidth <= 900) showAdminMenu(); }
 function closeModal(id){ $(id).classList.remove('open'); unlockBodyScroll(); }
-/* v1.4.37: portal navigation is real page-switching, not scrolling. Each
+/* v1.4.38: portal navigation is real page-switching, not scrolling. Each
    portal has a home view (its dashboard) and one section view at a time —
    pressing a portal button hides every other section and shows only the
    selected section's full view, with a Back to Dashboard button. The admin
@@ -2524,7 +2525,7 @@ function openLoginModal(){
 }
 async function tryUnifiedLogin(){
   var id = $('lgId').value.trim(), pw = $('lgPw').value;
-  /* v1.4.37: login errors are toasts, never inline text. */
+  /* v1.4.38: login errors are toasts, never inline text. */
   if(!id){ showToast('Please enter your login ID.', 'err'); return; }
   if(!pw){ showToast('Please enter your password.', 'err'); return; }
   if(id.toLowerCase() === 'admin'){
@@ -2538,7 +2539,7 @@ async function tryUnifiedLogin(){
   var live = fb.ready && !fb.offline && fb.db;
   if(live){
     if(n && n.length >= 10){
-      /* v1.4.37: never gate on the local student list. The public page has no phones
+      /* v1.4.38: never gate on the local student list. The public page has no phones
          (academy_contacts is admin/teacher-only and studentFromDoc carries phone:''),
          so a local findStudentByPhone can never match on a fresh load. Try the
          hash-based logins directly against Firestore instead. */
@@ -2636,7 +2637,7 @@ var ADMIN_GROUPS = ['academics', 'finance', 'manage'];
 function loadAdminGroups(){ try{ return JSON.parse(localStorage.getItem('fscc_admin_groups') || '{}'); }catch(e){ return {}; } }
 function saveAdminGroups(st){ try{ localStorage.setItem('fscc_admin_groups', JSON.stringify(st)); }catch(e){} }
 function applyAdminGroups(){ var st = loadAdminGroups(); var opened = null; ADMIN_GROUPS.forEach(function(g){ var sec = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(!sec) return; var open = (g === 'academics') ? (st[g] !== false) : (st[g] === true); if(open && opened){ open = false; st[g] = false; } if(open) opened = g; sec.classList.toggle('collapsed', !open); }); if(opened) saveAdminGroups(st); }
-function toggleAdminGroup(btn){ var sec = btn.closest ? btn.closest('.admin-sec') : null; if(!sec) return; var wasCollapsed = sec.classList.contains('collapsed'); var st = loadAdminGroups(); if(wasCollapsed){ /* v1.4.37 accordion: opening one dropdown closes all the others */ ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); } sec.classList.toggle('collapsed'); st[sec.getAttribute('data-sec')] = !sec.classList.contains('collapsed'); saveAdminGroups(st); }
+function toggleAdminGroup(btn){ var sec = btn.closest ? btn.closest('.admin-sec') : null; if(!sec) return; var wasCollapsed = sec.classList.contains('collapsed'); var st = loadAdminGroups(); if(wasCollapsed){ /* v1.4.38 accordion: opening one dropdown closes all the others */ ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); } sec.classList.toggle('collapsed'); st[sec.getAttribute('data-sec')] = !sec.classList.contains('collapsed'); saveAdminGroups(st); }
 applyAdminGroups();
 $('adminTabs').addEventListener('click', function(e){
   var g = e.target.closest ? e.target.closest('.admin-group') : null;
@@ -2659,8 +2660,8 @@ document.querySelectorAll('.modal').forEach(function(m){
 });
 
 /* ---------- Admin: timetable ---------- */
-/* v1.4.37: timetables are per shift — Morning belongs to Sir Ahmed Raza only,
-   Evening is the main timetable. Entries saved before v1.4.37 have no shift
+/* v1.4.38: timetables are per shift — Morning belongs to Sir Ahmed Raza only,
+   Evening is the main timetable. Entries saved before v1.4.38 have no shift
    and count as Evening. */
 var ttShift = 'Evening';
 function slotShift(x){ return (x && x.shift) || 'Evening'; }
@@ -2728,7 +2729,7 @@ function tsCheckedGroups(){
   document.querySelectorAll('#tsGroupList input[data-tsgroup]:checked').forEach(function(cb){ out.push(cb.getAttribute('data-tsgroup')); });
   return out;
 }
-/* v1.4.37: assigning a group to a slot sets that group's slotId. A group can only
+/* v1.4.38: assigning a group to a slot sets that group's slotId. A group can only
    be on one slot, so ticking it here moves it off any other slot automatically. */
 function assignGroupsToSlot(slotId, names){
   (data.groups || []).forEach(function(g){
@@ -2797,7 +2798,7 @@ function delTimeSlot(id){
   renderTimeSlots();
   renderAdminGroups();
 }
-/* v1.4.37: delete a whole timetable row from the grid — the slot (if one
+/* v1.4.38: delete a whole timetable row from the grid — the slot (if one
    exists at that time) AND every class in it. Same fixed path as delTimeSlot. */
 function delTtRow(start, end){
   if(!confirm('Delete this whole time slot and all its classes?')) return;
@@ -2861,7 +2862,7 @@ function delTt(i){
   if(!confirm('Delete this timetable slot?')) return;
   data.slots.splice(i, 1); saveData();
 }
-/* v1.4.37: Copy from Day — duplicate one day's classes (current shift) onto
+/* v1.4.38: Copy from Day — duplicate one day's classes (current shift) onto
    another day. Appends, never replaces; exact duplicates are skipped, so
    copying twice adds nothing the second time. */
 function copyTtDay(){
@@ -2895,12 +2896,12 @@ $('ttAddBtn').addEventListener('click', function(){
   var slot = slotFromForm();
   var err = slotFormError(slot);
   if(err){ showToast(err, 'err'); return; }
-  if(editing.tt >= 0){ data.slots[editing.tt] = slot; } /* v1.4.37: editing clears the sample flag. */
+  if(editing.tt >= 0){ data.slots[editing.tt] = slot; } /* v1.4.38: editing clears the sample flag. */
   else data.slots.push(slot);
   cancelTt(); saveData();
 });
 $('ttCancelEdit').addEventListener('click', cancelTt);
-/* v1.4.37: RISE-style grid "+ Add" — tap a cell, the Add Class modal opens
+/* v1.4.38: RISE-style grid "+ Add" — tap a cell, the Add Class modal opens
    pre-filled with that cell's day + row times; saving uses the same validation
    (subject, times, end after start, morning guard) and the entry appears in
    the grid at once and persists via saveData. */
@@ -2945,7 +2946,7 @@ function ttModalSave(){
   var tsq = $('tsGroupSearch'); if(tsq) tsq.addEventListener('input', renderTsGroupList);
   var tsc = $('tsCancelEdit'); if(tsc) tsc.addEventListener('click', cancelTsEdit);
   renderTsGroupList();
-/* v1.4.37: the Add Class form takes a GROUP (dropdown), never students — a
+/* v1.4.38: the Add Class form takes a GROUP (dropdown), never students — a
    class's students are simply the selected group's members. A native <select>
    is keyboard-searchable: typing the first letters jumps to the group. */
 function renderTtGroupOptions(selected){
@@ -2968,7 +2969,7 @@ function ttMin(t){
 }
 function academyPrintInfo(){
   var owners = [];
-  /* v1.4.37: owners come from the partner records (admin-maintainable), not
+  /* v1.4.38: owners come from the partner records (admin-maintainable), not
      fixed names. Phones still come only from the stored teacher records —
      a missing phone is omitted, never invented. */
   partnersList().forEach(function(p){
@@ -2983,7 +2984,7 @@ function academyPrintInfo(){
 function ownersLineText(){
   return academyPrintInfo().owners.map(function(o){ return o.name + (o.phone ? ' — ' + o.phone : ''); }).join(' · ');
 }
-/* v1.4.37: one shared header for every report print — logo + academy name only.
+/* v1.4.38: one shared header for every report print — logo + academy name only.
    The address / phone / email line and the owners line were removed from report
    outputs; the contact details still live on the public Contact section and in
    the admin Contact settings. */
@@ -2992,7 +2993,7 @@ function printHeaderHTML(subtitle){
   return '<div class="print-head">' + (logo ? '<img src="' + esc(logo) + '" alt="FSCC logo">' : '') + '<div><h2>' + esc(academyPrintInfo().name) + '</h2></div></div>'
     + (subtitle ? '<h3 style="margin:12px 0 4px;color:var(--blue)">' + esc(subtitle) + '</h3>' : '');
 }
-/* v1.4.37: the timetable print header is minimal — logo + academy name +
+/* v1.4.38: the timetable print header is minimal — logo + academy name +
    "Time Table for (X) Shift" only. No address, email, phone or owners here;
    every other print keeps the full branded header (printHeaderHTML). */
 function timetablePrintHeaderHTML(label){
@@ -3035,12 +3036,12 @@ function printTimetable(section, shift){
   area.innerHTML = timetablePrintHTML(section || null, shift || null);
   window.print();
 }
-/* v1.4.37: Download PDF uses the same print-ready timetable view — the
+/* v1.4.38: Download PDF uses the same print-ready timetable view — the
    browser's Save as PDF produces the PDF file. */
 function downloadTimetablePDF(section, shift){
   printTimetable(section, shift);
 }
-/* v1.4.37: ONE Download button + menu replaces the row of print/download
+/* v1.4.38: ONE Download button + menu replaces the row of print/download
    icons (they looked like a glitch). Options: PDF (this shift), PDF (master
    — both shifts), Excel (.xlsx), Print. The menu closes when an option is
    picked or when clicking anywhere outside it. */
@@ -3109,7 +3110,7 @@ $('anAddBtn').addEventListener('click', function(){
 $('anCancelEdit').addEventListener('click', cancelAn);
 
 /* ---------- Admin: results ---------- */
-/* v1.4.37: results come ONLY from exams — the manual free-text marks form is gone.
+/* v1.4.38: results come ONLY from exams — the manual free-text marks form is gone.
    A teacher creates an exam in the Exams tab (subject + total marks fixed there) and
    enters obtained marks per student; this tab only explains that and lists the older
    saved results as history. Saved data is never deleted by this change. */
@@ -3188,7 +3189,7 @@ function renderGrMembers(){
 function renderAdminGroups(){
   var html = '';
   data.groups.forEach(function(g, i){
-    /* v1.4.37 (Feature E): Left members are hidden from the display only —
+    /* v1.4.38 (Feature E): Left members are hidden from the display only —
        the stored membership is untouched, so re-admitting shows them again. */
     var _mem = (g.members || []).filter(function(m){ var _st = null; data.students.forEach(function(s){ if(s.name === m) _st = s; }); return !(_st && (_st.status || 'Active') === 'Left'); });
     _mem = sortStudentsByRoll(_mem.map(function(m){ var _st = null; data.students.forEach(function(s){ if(s.name === m) _st = s; }); return _st || {name:m, roll:''}; })).map(function(s){ return s.name; });
@@ -3253,9 +3254,9 @@ function saveGroup(){
   var g = {id: editing.gr >= 0 ? (data.groups[editing.gr].id || ('g' + Date.now())) : ('g' + Date.now()),
     name:name, subject:subj, teacher:$('grTeacher').value.trim(),
     time:$('grTime').value.trim(), slotId:$('grSlot').value || '', members:grEditMembers.slice()};
-  if(editing.gr >= 0){ data.groups[editing.gr] = g; } /* v1.4.37: editing clears the sample flag. */
+  if(editing.gr >= 0){ data.groups[editing.gr] = g; } /* v1.4.38: editing clears the sample flag. */
   else data.groups.push(g);
-  /* v1.4.37: a member's time becomes the group's time — set the student's group
+  /* v1.4.38: a member's time becomes the group's time — set the student's group
      and clear their own time_slot ('' = use group time), then save the student.
      A student removed from the group loses the group but keeps their own time. */
   (g.members || []).forEach(function(m){
@@ -3361,7 +3362,7 @@ $('vdPlaylistBtn').addEventListener('click', function(){
   setMsg('settingsMsg', 'Playlist ID saved.', 'ok');
 });
 
-/* ---------- v1.4.37: admin managers for the main page ---------- */
+/* ---------- v1.4.38: admin managers for the main page ---------- */
 function renderContactSettings(){
   var c = contactInfo();
   var p = $('ctPhone'); if(p) p.value = c.phone;
@@ -3584,7 +3585,7 @@ function importStudentsCSV(text){
     if(phone && seenPhones[phone] && String(seenPhones[phone]).toUpperCase() !== String(r.roll).toUpperCase()){ warnings.push('Line ' + r.line + ': phone ' + phone + ' is already used by roll ' + seenPhones[phone] + ' — check if they are siblings.'); }
     var found = null;
     data.students.forEach(function(s){ if(String(s.roll || '').toUpperCase() === String(r.roll).toUpperCase()) found = s; });
-    /* v1.4.37: match by roll ONLY. Never match by phone — siblings share one phone (DIT16/DIT17),
+    /* v1.4.38: match by roll ONLY. Never match by phone — siblings share one phone (DIT16/DIT17),
        and a phone match would overwrite one sibling with the other's row. A new roll is always a new student. */
     if(r.dob && !parseAdmDate(r.dob)){ warnings.push('Line ' + r.line + ': date of birth "' + r.dob + '" is not a valid date — left blank.'); }
     var rec = {name:r.name, phone:phone, roll:String(r.roll).toUpperCase(), className:r.className, group:r.group,
@@ -3594,7 +3595,7 @@ function importStudentsCSV(text){
     if(r.gender) rec.gender = r.gender;
     if(r.shift) rec.shift = r.shift;
     if(found){
-      /* v1.4.37: re-import with a changed phone moves the login too. */
+      /* v1.4.38: re-import with a changed phone moves the login too. */
       migratePwStorePhone(found.phone, rec.phone, false);
       migratePwStorePhone(found.father_phone, rec.father_phone, true);
       Object.keys(rec).forEach(function(k){ found[k] = rec[k]; });
@@ -3606,7 +3607,7 @@ function importStudentsCSV(text){
       saveStudentToFb(rec);
     }
     if(phone) seenPhones[phone] = rec.roll;
-    /* v1.4.37: old dues become an automatic previous-month 'Previous dues' challan. */
+    /* v1.4.38: old dues become an automatic previous-month 'Previous dues' challan. */
     if(num(r.old_dues) > 0) ensureOldDuesChallan(found || rec, num(r.old_dues), warnings);
   });
   data.students = sortStudentsByRoll(data.students);
@@ -3683,7 +3684,7 @@ function renderAdminStudents(){
   if(!data.students.length){
     html += '<p class="note">No students yet. Import a Students CSV to add students.</p>';
   } else {
-    /* v1.4.37: Students table — no Class column; father name + phone nest under Name; Group in small font. */
+    /* v1.4.38: Students table — no Class column; father name + phone nest under Name; Group in small font. */
     html += '<div class="table-scroll admin-table"><table><thead><tr><th>Name</th><th>DOB</th><th>Gender</th><th>Phone</th><th>Roll Number</th><th>Group</th><th>Subjects</th><th>Shift</th><th>Monthly Fee</th><th>Balance Due</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
     var cards = '';
     var shownCount = 0;
@@ -3726,7 +3727,7 @@ function renderAdminStudents(){
   if(stuCnt) stuCnt.textContent = (stuSearchQ || '').trim() ? ('Showing ' + shownCount + ' of ' + data.students.length + ' students') : '';
   $('stList').innerHTML = html;
 }
-/* v1.4.37: print / PDF of the students list (respects the status filter + search). */
+/* v1.4.38: print / PDF of the students list (respects the status filter + search). */
 function printStudentsList(){
   var f = stStatusFilterQ;
   var _subjQ = (typeof stuSubjectFilterQ === 'undefined') ? 'All' : stuSubjectFilterQ;
@@ -3761,12 +3762,12 @@ async function delStu(i){
   renderAdminFinance();
   showToast('Student ' + name + ' deleted with all their data.', 'ok');
 }
-/* v1.4.37: full cascade delete — deleting a student removes EVERYTHING tied
+/* v1.4.38: full cascade delete — deleting a student removes EVERYTHING tied
    to that roll, local lists + Firestore, so no orphaned records are left
    behind (the old delete only dropped the student row + contact doc). */
 async function deleteStudentCascade(roll, name){
   var R = String(roll || '').toUpperCase(); if(!R) return {deleted:0};
-  retireRoll(R); /* v1.4.37: a deleted student's roll is retired forever — never reused. */
+  retireRoll(R); /* v1.4.38: a deleted student's roll is retired forever — never reused. */
   var n = 0;
   function _drop(arr, test){ var before = arr.length; var kept = arr.filter(function(x){ return !test(x); }); n += before - kept.length; return kept; }
   /* family challans listing this student as a non-head member: shrink them
@@ -3928,7 +3929,7 @@ function renderStudentDash(){
   var due = studentDue(st);
   var paid = receivedThisMonth(st.roll, FB_MONTH);
   var attD = attDaysFor(st.roll, FB_MONTH);
-  /* v1.4.37: full software dashboard — header, real stat cards, action buttons, sections */
+  /* v1.4.38: full software dashboard — header, real stat cards, action buttons, sections */
   var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(st.name) + '</h3><p>Roll ' + esc(st.roll) + ' &nbsp;·&nbsp; ' + esc(st.className) + ' &nbsp;·&nbsp; Group ' + esc(st.group || '—') + ' &nbsp;·&nbsp; ' + esc(st.shift || 'Evening') + ' Shift &nbsp;·&nbsp; ' + esc(studentTimeText(st) || 'Time not set yet') + '</p></div></div>'
     + '<div class="portal-stats">'
     + '<div class="portal-stat' + (due > 0 ? ' red' : ' green') + '"><div class="v">Rs ' + due.toLocaleString('en-US') + '</div><div class="l">Balance Due</div></div>'
@@ -3997,7 +3998,7 @@ async function saveDailyTopic(){
   }catch(e){ setMsg('dtMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
 
-/* ---------- v1.4.37: portal self-service — My Details ---------- */
+/* ---------- v1.4.38: portal self-service — My Details ---------- */
 /* Students, parents and teachers can update their OWN basic details from their
    portal. Nothing here touches money or identity: no subjects/courses, no
    monthly fee, no roll number, no phone number (login ID), no old dues.
@@ -4080,7 +4081,7 @@ async function changePortalPw(role, cur, nw, nw2){
   store[key] = nw; savePwStore(store);
   return {ok:true, msg:'Password changed on this device.'};
 }
-/* v1.4.37: portal photo self-service — a teacher/student changes ONLY their
+/* v1.4.38: portal photo self-service — a teacher/student changes ONLY their
    OWN photo, on their own record. Firestore rules must allow the narrow
    photo update (see firestore-fscc-academy.rules) — until the rules are
    republished, a blocked save shows a clear "ask the office" message. */
@@ -4245,12 +4246,13 @@ function renderAdminAll(){
   applyRolePermissions();
   renderContactSettings();
   renderRollCountersNote();
+  if(typeof recoverInterruptedRollCorrection === 'function') recoverInterruptedRollCorrection();
   renderAdminQuotes();
   renderAdminCourses();
   renderAdminImages();
   renderAdminFaculty();
 }
-/* v1.4.37: the "About" owner cards are rendered from the partner records. */
+/* v1.4.38: the "About" owner cards are rendered from the partner records. */
 function renderOwners(){
   var grid = $('ownersGrid'); if(!grid) return;
   var list = partnersList().filter(function(p){ return p.active !== false && p.kind === 'partner'; });
@@ -4452,7 +4454,7 @@ function studentFromDoc(doc){
     monthly_fee:num(d.monthly_fee), admission_fee:num(d.admission_fee), old_dues:num(d.old_dues), scholarship_fee:num(d.scholarship_fee), shift:d.shift || 'Evening', gender:d.gender || '', status:d.status || 'Active', phoneHash:d.phoneHash || '', passwordHash:d.passwordHash || '',
     subjects:Array.isArray(d.subjects) ? d.subjects.slice() : [], subjectFees:(d.subjectFees && typeof d.subjectFees === 'object') ? JSON.parse(JSON.stringify(d.subjectFees)) : {}, slotIds:Array.isArray(d.slotIds) ? d.slotIds.slice() : [], photo:d.photo || '', feePeriod:d.feePeriod || '', loginDisabled:!!d.loginDisabled, parentLoginDisabled:!!d.parentLoginDisabled, sample:!!d.sample};
 }
-/* v1.4.37: MERGE, never overwrite. The site doc can be stale (a push not yet
+/* v1.4.38: MERGE, never overwrite. The site doc can be stale (a push not yet
    landed, an old tab's push, a failed save) — overwriting local slots/groups
    with it deleted the owner's newest items on every update. Union by key:
    local-only items survive, the doc wins on conflict, doc-only items are added.
@@ -4476,7 +4478,7 @@ function timeSlotMergeKey(x){ return x.id; }
 function resultMergeKey(x){ return String(x.roll || '').toUpperCase(); }
 function applySiteDoc(d){
   if(!d) return;
-  /* v1.4.37: doc-freshness guard — the site doc is the shared copy, but a
+  /* v1.4.38: doc-freshness guard — the site doc is the shared copy, but a
      snapshot that is NOT newer than the last one we applied must never
      overwrite local admin settings (videos, contact, quotes, courses,
      sliderImages, faculty, partners, instructions, signature, ...).
@@ -4495,13 +4497,13 @@ function applySiteDoc(d){
     ['announcements','notes','videos','featuredPlaylist','receiptNote','receiptInstructions','expenseFunding','challanInstructions','principalSignature','contact','quotes','courses','sliderImages','faculty','partners','cloudinary','shareRules','morningPartnerPct','feePerSubject','feePeriod','feePeriods','feePeriodStudents','boardFee','manualFamilies','familyOverrides','subjects'].forEach(function(k){ delete d[k]; });
     _pushBack = true;
   }
-  /* v1.4.37: drop sample-signature records from the incoming doc BEFORE merging —
+  /* v1.4.38: drop sample-signature records from the incoming doc BEFORE merging —
      a stale site doc saved by an older version must never resurrect samples. */
   if(d.slots) d.slots = d.slots.filter(function(x){ return !isSampleRecord(x); });
   if(d.groups) d.groups = d.groups.filter(function(x){ return !isSampleRecord(x); });
   if(d.timeSlots) d.timeSlots = d.timeSlots.filter(function(x){ return !isSampleRecord(x); });
   if(d.results) d.results = d.results.filter(function(x){ return !isSampleRecord(x); });
-  /* v1.4.37: tombstones — a deleted slot id / class key stays deleted. Union
+  /* v1.4.38: tombstones — a deleted slot id / class key stays deleted. Union
      the doc's tombstones into ours (never shrink), drop tombstoned items from
      the incoming doc, and remember if anything was dropped so the cleaned doc
      is pushed back below. */
@@ -4513,9 +4515,9 @@ function applySiteDoc(d){
   if(d.timeSlots){ var _nts = d.timeSlots.length; d.timeSlots = d.timeSlots.filter(function(x){ return data.deletedTimeSlotIds.indexOf(x.id) < 0; }); if(d.timeSlots.length !== _nts) _tombstoned = true; }
   if(d.slots){ var _nsl = d.slots.length; d.slots = d.slots.filter(function(x){ return data.deletedSlotEntryKeys.indexOf(slotMergeKey(x)) < 0; }); if(d.slots.length !== _nsl) _tombstoned = true; }
   if(d.slots) data.slots = mergeByKey(data.slots, d.slots, slotMergeKey);
-  if(d.groups){ var _lg = data.groups; data.groups = mergeByKey(data.groups, d.groups, groupMergeKey); data.groups.forEach(function(g){ var lg = null; _lg.forEach(function(x){ if(groupMergeKey(x) === groupMergeKey(g)) lg = x; }); if(lg && lg.members){ var _m = lg.members.slice(); (g.members || []).forEach(function(m){ if(_m.indexOf(m) < 0) _m.push(m); }); g.members = _m; } }); } /* v1.4.37: on conflict the doc wins every field except members, which are unioned — a stale doc must never drop students out of a group. */
+  if(d.groups){ var _lg = data.groups; data.groups = mergeByKey(data.groups, d.groups, groupMergeKey); data.groups.forEach(function(g){ var lg = null; _lg.forEach(function(x){ if(groupMergeKey(x) === groupMergeKey(g)) lg = x; }); if(lg && lg.members){ var _m = lg.members.slice(); (g.members || []).forEach(function(m){ if(_m.indexOf(m) < 0) _m.push(m); }); g.members = _m; } }); } /* v1.4.38: on conflict the doc wins every field except members, which are unioned — a stale doc must never drop students out of a group. */
   if(d.timeSlots) data.timeSlots = mergeByKey(data.timeSlots, d.timeSlots, timeSlotMergeKey);
-  /* v1.4.37: drop any tombstoned slot/class already sitting in local state
+  /* v1.4.38: drop any tombstoned slot/class already sitting in local state
      (e.g. restored from localStorage before this snapshot arrived). */
   if(data.deletedTimeSlotIds.length) data.timeSlots = (data.timeSlots || []).filter(function(x){ return data.deletedTimeSlotIds.indexOf(x.id) < 0; });
   if(data.deletedSlotEntryKeys.length) data.slots = (data.slots || []).filter(function(x){ return data.deletedSlotEntryKeys.indexOf(slotMergeKey(x)) < 0; });
@@ -4580,11 +4582,12 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true;
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function') recoverInterruptedRollCorrection();
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(){});
 }
-/* v1.4.37: contacts merge — academy_contacts holds the real phones. The merge used to
+/* v1.4.38: contacts merge — academy_contacts holds the real phones. The merge used to
    run only from the students snapshot when the role was already known; auth can resolve
    after the snapshot (or contacts can arrive before students), so cache the contacts
    and apply them on every students snapshot too. */
@@ -4608,7 +4611,7 @@ function fbLoadContacts(){
 }
 function fbPushSite(){
   if(typeof fb === 'undefined') return Promise.resolve();
-  /* v1.4.37: a skipped push used to vanish silently (offline admin / the auth
+  /* v1.4.38: a skipped push used to vanish silently (offline admin / the auth
      window) — local-only settings were then wiped by the next stale site-doc
      snapshot. Queue it instead; the flush points below pick it up. */
   if(!fb.ready || !fb.db || fb.role !== 'admin' || !fb.siteReady){ fb._pushPending = true; return Promise.resolve(); }
@@ -4756,7 +4759,7 @@ async function changeStudentPwAsync(phone, cur, nw, nw2){
   st.passwordHash = newHash;
   return {ok:true, msg:'Password changed. It works on all devices now.'};
 }
-/* v1.4.37: reset by phoneHash directly — never depends on the local student list,
+/* v1.4.38: reset by phoneHash directly — never depends on the local student list,
    so it works right after a reload even before the contacts merge has run. */
 async function resetStudentPwFb(phone){
   var n = normPhone(phone);
@@ -4769,7 +4772,7 @@ async function resetStudentPwFb(phone){
     return true;
   }catch(e){ return false; }
 }
-/* v1.4.37: when a phone number changes, a saved custom password must move
+/* v1.4.38: when a phone number changes, a saved custom password must move
    with it — otherwise the password silently resets to the new phone. */
 function migratePwStorePhone(oldPhone, newPhone, isParent){
   if(!oldPhone || !newPhone || normPhone(oldPhone) === normPhone(newPhone)) return;
@@ -4778,7 +4781,7 @@ function migratePwStorePhone(oldPhone, newPhone, isParent){
   var newKey = (isParent ? 'parent:' : 'student:') + normPhone(newPhone);
   if(store[oldKey] != null){ store[newKey] = store[oldKey]; delete store[oldKey]; savePwStore(store); }
 }
-/* v1.4.37: a skipped/failed student write used to vanish silently — the
+/* v1.4.38: a skipped/failed student write used to vanish silently — the
    admin saw the save succeed locally, but the live document never landed and
    the next snapshot dropped the student. Writes now report back and are
    queued for an automatic retry when the database is ready again. */
@@ -4871,7 +4874,7 @@ function renderParentDash(){
   if(!parentViewRoll || !kids.some(function(k){ return k.roll === parentViewRoll; })) parentViewRoll = kids[0].roll;
   var st = null; kids.forEach(function(k){ if(k.roll === parentViewRoll) st = k; });
   var dad = (kids[0] && kids[0].father_name) ? kids[0].father_name : ('Parent of ' + st.name);
-  /* v1.4.37: full software dashboard — header, one card per child, detail for the selected child */
+  /* v1.4.38: full software dashboard — header, one card per child, detail for the selected child */
   var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(dad) + '</h3><p>' + kids.length + ' child' + (kids.length === 1 ? '' : 'ren') + ' enrolled at Future Star Academy &nbsp;·&nbsp; viewing ' + esc(st.name) + ' (' + esc(st.roll) + ')</p></div></div>';
   html += '<div class="portal-kids">';
   kids.forEach(function(k){
@@ -5014,7 +5017,7 @@ async function createTeacherLogin(name, phone, subjects, photo, gender, designat
   }
 }
 
-/* v1.4.37: move a teacher's login to a new phone number. A new Auth user +
+/* v1.4.38: move a teacher's login to a new phone number. A new Auth user +
    profile is created for the new number (the teacher record itself is NOT
    duplicated); the old profile's phone is updated so the old number stops
    resolving. If the new number already has a login, it is adopted. */
@@ -5050,7 +5053,7 @@ async function fbLoadFinance(){
     fbData.teacherPayments = []; tpSnap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.teacherPayments.push(o); });
     var drSnap = await fb.db.collection('academy_owner_drawings').where('date', '>=', m + '-01').where('date', '<=', m + '-31').get();
     fbData.drawings = []; drSnap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.drawings.push(o); });
-    /* v1.4.37: Owner Taken history needs ALL time, not just this month. */
+    /* v1.4.38: Owner Taken history needs ALL time, not just this month. */
     var drAllSnap = await fb.db.collection('academy_owner_drawings').get();
     fbData.drawingsAll = []; drAllSnap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.drawingsAll.push(o); });
     var exSnap = await fb.db.collection('academy_expenses').where('date', '>=', m + '-01').where('date', '<=', m + '-31').get();
@@ -5103,7 +5106,7 @@ function receivedThisMonth(roll, month){
   return total;
 }
 /* ---------- v1.2.6 helpers: audit log, challan dues, attendance days ---------- */
-/* v1.4.37: audit log cache — a hard refresh must never lose logs.
+/* v1.4.38: audit log cache — a hard refresh must never lose logs.
    Firestore (academy_audit) is the source of truth; localStorage keeps an
    offline cache so an event recorded while offline still survives. */
 var AUDIT_CACHE_KEY = 'fscc_audit_cache_v1';
@@ -5152,7 +5155,7 @@ function challanBalance(c){
   if(!c || isChallanVoided(c) || c.status === 'closed') return 0;
   return Math.max(0, num(c.total) - num(c.paid) - num(c.discount));
 }
-/* ---------- v1.4.37: carried-forward balances — every rupee counted exactly once ---------- */
+/* ---------- v1.4.38: carried-forward balances — every rupee counted exactly once ---------- */
 /* When a new challan is created, unpaid balances of earlier challans are rolled into it as
    arrears lines ('Balance of <month>' / 'Family challan balance of <month>'). That money is
    then owed INSIDE the new challan, so the old challan must not count it again. carriedOutMap()
@@ -5221,7 +5224,7 @@ function studentDue(st){
   var map = carriedOutMap();
   var chs = studentChallans(st.roll);
   var fam = familyChallansFor(st.roll);
-  /* v1.4.37: no challan, no fee — the owner makes every challan himself. */
+  /* v1.4.38: no challan, no fee — the owner makes every challan himself. */
   if(!chs.length && !fam.length) return 0;
   var t = 0;
   chs.forEach(function(c){ if(!c.family) t += effectiveChallanBalance(c, map); }); /* family challans count by member share below, not in full — the head would double-count; carried-forward balances count once, inside the newer challan */
@@ -5255,7 +5258,7 @@ function teacherShareFor(p){
   var course = p.course || '';
   var subj = subjectByName(course);
   if(!subj || !subj.teacher) return null;
-  /* v1.4.37: a share accrues ONLY to a real added teacher. Stored subjects
+  /* v1.4.38: a share accrues ONLY to a real added teacher. Stored subjects
      from older versions still carry seeded names (Sir Mohsin, Sir Waqar,
      'Sajjad & Ahmed') — those must never earn a share. Owner courses never
      reach here (shiftSplitFor handles them first). */
@@ -5264,11 +5267,11 @@ function teacherShareFor(p){
   var pct = num(rule.teacherPct), base = shareBase(p, rule.basis);
   return {teacher:subj.teacher, subject:course, share:base * pct / 100, academy:base * (100 - pct) / 100, rules:{basis:rule.basis, pct:pct}};
 }
-/* ---------- v1.4.37: shifts + morning partner share ---------- */
+/* ---------- v1.4.38: shifts + morning partner share ---------- */
 function studentShift(st){ return (st && st.shift === 'Morning') ? 'Morning' : 'Evening'; }
-/* v1.4.37: isSajjadTeacher/isAhmedTeacher removed — dead hardcoded-name
+/* v1.4.38: isSajjadTeacher/isAhmedTeacher removed — dead hardcoded-name
    helpers. isOwnerTeacher (partner records) is the only owner check now. */
-/* ---------- v1.4.37: Partners & Staff IDs ----------
+/* ---------- v1.4.38: Partners & Staff IDs ----------
    The admin-maintainable source of every person Finance talks about.
    Two partners are prefilled from the owner's own records:
    Sir Sajjad Ali (Founder & Owner) and Sir Ahmed Raza (Principal,
@@ -5333,7 +5336,7 @@ function isOwnerTeacher(name){
   var p = partnerByKey(name);
   return !!p && p.active !== false;
 }
-/* v1.4.37: owners are ONLY partners whose role carries the owner title.
+/* v1.4.38: owners are ONLY partners whose role carries the owner title.
    Sir Ahmed Raza is Principal (morning lead), NOT an owner, until the admin
    grants him the owner title in the Partners manager (role containing
    "Owner"). The fallback never invents a second owner — with no owner-titled
@@ -5347,7 +5350,7 @@ function ownersList(){
   var all = activePartners() || [];
   return all.length ? [all[0]] : defaultPartners().slice(0, 1);
 }
-/* v1.4.37: Expenses Funding — which subjects' fee income may pay expenses.
+/* v1.4.38: Expenses Funding — which subjects' fee income may pay expenses.
    Default DIT + CIT only (exactly the old behaviour). */
 function normExpenseFunding(v){
   if(!Array.isArray(v) || !v.length) return ['DIT','CIT'];
@@ -5366,13 +5369,13 @@ function shiftSplitFor(month){
   var incomeByCourse = {}, income = 0, teacherDue = {}, teacherTotal = 0;
   var commonIncome = 0, teacherSubjectIncome = 0, academyShareTotal = 0;
   var morningTotal = 0, eveningTotal = 0, programmingTotal = 0;
-  /* v1.4.37: partner-subject income (Office/Graphics -> its teacher, never the
+  /* v1.4.38: partner-subject income (Office/Graphics -> its teacher, never the
      pool unless the admin ticks that subject in Expenses Funding) and income
      that belongs to no pool at all (unticked subjects, Board Admission). */
   var partnerSubjectIncome = 0, partnerSubjectByName = {}, unassignedIncome = 0;
   var academyShareBySubject = {};
   var mPct = num(fbData.morningPartnerPct); if(mPct < 0) mPct = 0; if(mPct > 100) mPct = 100;
-  /* v1.4.37: partners come from the partner records (admin-maintainable). */
+  /* v1.4.38: partners come from the partner records (admin-maintainable). */
   var partners = activePartners();
   if(!partners.length) partners = defaultPartners();
   var owners = ownersList();
@@ -5384,7 +5387,7 @@ function shiftSplitFor(month){
       var bAmt = num(p.amount_received) + num(p.admission_fee);
       income += bAmt;
       incomeByCourse['Board Admission'] = (incomeByCourse['Board Admission'] || 0) + bAmt;
-      /* v1.4.37: Board Admission is not a listed funding subject — it never
+      /* v1.4.38: Board Admission is not a listed funding subject — it never
          enters the common pool or the expenses pool. */
       unassignedIncome += bAmt;
       return;
@@ -5408,7 +5411,7 @@ function shiftSplitFor(month){
         var subj = subjectByName(e.course || '');
         if(subj && progOwner && partnerKey(subj.teacher) === partnerKey(progOwner.name)){ programmingTotal += amt; }
         else if(subj && isOwnerTeacher(subj.teacher)){
-          /* v1.4.37: partner-taught subjects (Office/Graphics) are that
+          /* v1.4.38: partner-taught subjects (Office/Graphics) are that
              partner's own subject income, NOT common-pool income — unless the
              admin explicitly ticks the subject in Expenses Funding, in which
              case its income funds expenses like any ticked subject. */
@@ -5439,7 +5442,7 @@ function shiftSplitFor(month){
   var morningAhmed = lead ? (morningByKey[partnerKey(lead.name)] || 0) : 0;
   var expense = 0, expenseByCat = {};
   fbData.expenses.forEach(function(x){ expense += num(x.amount); expenseByCat[x.category || 'Other'] = (expenseByCat[x.category || 'Other'] || 0) + num(x.amount); });
-  /* v1.4.37: the expenses pool is ONLY the ticked subjects' income — the
+  /* v1.4.38: the expenses pool is ONLY the ticked subjects' income — the
      common pool (DIT/CIT by default) + the academy shares of ticked teacher
      subjects + Programming if ticked. Uncovered expenses are NEVER silently
      taken from unticked subjects; they are reported as uncovered. */
@@ -5466,7 +5469,7 @@ function shiftSplitFor(month){
   var teacherNames = [];
   Object.keys(teacherDue).forEach(function(t){ if(teacherNames.indexOf(t) < 0) teacherNames.push(t); });
   Object.keys(teacherPaid).forEach(function(t){ if(teacherNames.indexOf(t) < 0) teacherNames.push(t); });
-  /* v1.4.37: NO subject-teacher names here — 'Still to give' lists only
+  /* v1.4.38: NO subject-teacher names here — 'Still to give' lists only
      people with a real due or payment (teacherDue/teacherPaid keys) plus
      owner shares. */
   teacherNames.forEach(function(t){
@@ -5526,11 +5529,11 @@ function studentByRoll(roll){
   data.students.forEach(function(s){ if(String(s.roll).trim().toUpperCase() === r) found = s; });
   return found;
 }
-/* v1.4.37 (Feature B): manual month-wise allocation — the admin ticks which
+/* v1.4.38 (Feature B): manual month-wise allocation — the admin ticks which
    months this payment adjusts against. feeAllocSel[p] = {challanId: true}.
    Transient — cleared on tab switch / Cancel / new student pick. */
 var feeAllocSel = {fee:{}, tFee:{}};
-/* v1.4.37: human month names for tick rows — never a raw YYYY-MM code. */
+/* v1.4.38: human month names for tick rows — never a raw YYYY-MM code. */
 function monthName(ym){
   var parts = String(ym || '').split('-');
   if(parts.length < 2) return String(ym || '') || '—';
@@ -5539,7 +5542,7 @@ function monthName(ym){
   if(!mi || mi < 1 || mi > 12) return String(ym);
   return names[mi - 1] + ' ' + y;
 }
-/* v1.4.37: what each tick row IS, in words the admin can read at a glance. */
+/* v1.4.38: what each tick row IS, in words the admin can read at a glance. */
 function allocRowLabel(c){
   var mn = monthName(c.month);
   if(c.family) return 'Monthly fee — ' + mn + ' (Family)';
@@ -5550,7 +5553,7 @@ function allocRowLabel(c){
   }
   return 'Monthly fee — ' + mn;
 }
-/* v1.4.37: create (or return) the auto previous-dues challan for a student whose
+/* v1.4.38: create (or return) the auto previous-dues challan for a student whose
    old_dues have no challan yet — the same shape ensureOldDuesChallan builds,
    but awaited so the caller gets the saved doc id. */
 async function createAutoPrevDuesChallan(st){
@@ -5576,7 +5579,7 @@ function feeAllocMonths(st){
   var rows = studentChallans(st.roll).map(function(c){
     return {challanId:c.id, month:c.month, family:!!c.family, balance:effectiveChallanBalance(c, map), label:allocRowLabel(c)};
   }).filter(function(m){ return m.balance > 0; });
-  /* v1.4.37: old dues with no challan tracking them yet — the admin must still be
+  /* v1.4.38: old dues with no challan tracking them yet — the admin must still be
      able to collect them. One tickable "Previous dues" row for the amount;
      saving against it creates the underlying auto previous-dues challan first
      (see savePayment). Never show "paid up" while old dues sit untracked. */
@@ -5640,7 +5643,7 @@ function feeAllocUpdate(p){
     sp.textContent = 'allocated ' + rs(take) + ' · still due ' + rs(Math.max(0, m.balance - take - disc));
   });
 }
-/* v1.4.37 (Feature B): apply ticked allocation rows to the live challans
+/* v1.4.38 (Feature B): apply ticked allocation rows to the live challans
    (in-memory only — savePayment persists the same rows to Firestore).
    Same {challanId, amount, discount} shape as allocatePaymentToChallans so
    reverseChallan works. Returns the challans that were updated. */
@@ -5677,10 +5680,10 @@ function fillFeeForm(p, roll){
   updateFeePreview(p);
   return st;
 }
-/* v1.4.37: live payment preview — display only. Typing an amount updates the
+/* v1.4.38: live payment preview — display only. Typing an amount updates the
    "balance left" instantly; nothing is saved until Save is clicked. Same
    maths as savePayment: balance left = balance due - amount - admission fee - discount. */
-/* v1.4.37: per-subject settlement — a payment settles the student's subjects in
+/* v1.4.38: per-subject settlement — a payment settles the student's subjects in
    allocation order, each up to its outstanding share (subject fee / total monthly
    fee x total dues). Within a subject, oldest dues settle first (a subject's
    outstanding IS its oldest dues). */
@@ -5723,7 +5726,7 @@ function updateFeePreview(p){
     + '<span>Balance left after this payment: <b>' + rs(left < 0 ? 0 : left) + '</b>' + (left < 0 ? ' <span style="color:#b00020">(overpaid ' + rs(-left) + ' — will be saved as advance)</span>' : '') + '</span>' + (settleTxt ? '<span>' + settleTxt + '</span>' : '');
   feeAllocUpdate(p);
 }
-/* v1.4.37: Cancel — wrong student picked. Clears the selection, the search box
+/* v1.4.38: Cancel — wrong student picked. Clears the selection, the search box
    and any typed amount, back to a fresh empty search. Saves nothing. */
 function cancelFeeForm(){
   feeAllocSel = {fee:{}, tFee:{}};
@@ -5731,7 +5734,7 @@ function cancelFeeForm(){
   var q = $('feeSearchQ'); if(q) q.focus();
   var fm = $('feeMsg'); if(fm){ fm.textContent = ''; fm.className = 'msg'; }
 }
-/* v1.4.37 admission-fee: the challan's own lines (monthly fee + each extra line) for the payment receipt. */
+/* v1.4.38 admission-fee: the challan's own lines (monthly fee + each extra line) for the payment receipt. */
 function challanLinesForReceipt(c){
   var lines = [];
   if(c.family){
@@ -5748,7 +5751,7 @@ function challanLinesForReceipt(c){
   }
   return lines.filter(function(l){ return num(l.amount) > 0; });
 }
-/* ---------- v1.4.37: oldest-first payment allocation ---------- */
+/* ---------- v1.4.38: oldest-first payment allocation ---------- */
 /* When a fee is saved without a challan selected (the Fees tab on its own), apply the money to
    the student's own open challans, oldest first, so the amount due drops by exactly the amount
    paid. Returns [{challanId, amount, discount}] and updates each challan's paid/discount/status
@@ -5781,7 +5784,7 @@ function allocatePaymentToChallans(st, amount, discount){
   });
   return out;
 }
-/* ---------- v1.4.37: report rules shared by every report ----------
+/* ---------- v1.4.38: report rules shared by every report ----------
    (1) Students list by roll ascending, name as tiebreak — no exceptions.
    (2) Every student report has a Morning / Evening / Both shift picker at
    its top, before the data; the picker filters the rows to that shift.
@@ -5805,7 +5808,7 @@ function reportShiftMatch(st, shift){
   if(!shift || shift === 'Both') return true;
   return studentShift(st) === shift;
 }
-/* ---------- v1.4.37: advance payments ----------
+/* ---------- v1.4.38: advance payments ----------
    Cash received above the total dues is a CREDIT for the next bill, not
    income counted twice. One Firestore doc per advance payment
    (academy_advances): {student_roll_no, amount, remaining, date,
@@ -5857,7 +5860,7 @@ async function persistAdvanceSettlement(ch, settled){
     try{ await fb.db.collection('academy_advances').doc(a.id).update({remaining:num(a.remaining), settlements:a.settlements || []}); }catch(e){}
   }
 }
-/* v1.4.37: double-entry guard — one save in flight per student+amount, both
+/* v1.4.38: double-entry guard — one save in flight per student+amount, both
    buttons disabled with a "Saving…" state until it resolves, and the form
    cleared after a successful save so the next student starts empty. */
 var feeSaving = {};
@@ -5887,7 +5890,7 @@ function clearFeeForm(p){
   }
 }
 async function savePayment(p){
-  /* v1.4.37: fee-collection permission — a teacher login without the
+  /* v1.4.38: fee-collection permission — a teacher login without the
      "Can collect fee" grant cannot save a fee, even if the form is reached. */
   if(p === 'tFee' && !teacherCanCollectFee()){ setMsg(p + 'Msg', 'Fee collection is not allowed for your login — the admin can allow it from the Teachers tab.', 'err'); return; }
   var g = function(id){ return $(p + id); };
@@ -5927,7 +5930,7 @@ async function savePayment(p){
       if(_pc && _pc.family) rec.familySplit = allocateFamilyPaid(_pc, amount);
     }
     var _ticks = feeAllocSel[p] || {};
-    /* v1.4.37: a ticked "Previous dues" row with no challan yet — create the
+    /* v1.4.38: a ticked "Previous dues" row with no challan yet — create the
        underlying auto previous-dues challan first, then point the tick at it.
        If creation fails the tick is dropped and the payment falls back to
        oldest-first auto-allocation. */
@@ -5937,7 +5940,7 @@ async function savePayment(p){
       if(_od && _od.id) _ticks[_od.id] = true;
     }
     if(Object.keys(_ticks).length){
-      /* v1.4.37 (Feature B): admin ticked months — allocate exactly the ticked
+      /* v1.4.38 (Feature B): admin ticked months — allocate exactly the ticked
          shares (the last ticked month may be partly covered); this replaces
          blind auto-allocation for this payment. */
       var _ac = feeAllocCompute(p, st);
@@ -5965,7 +5968,7 @@ async function savePayment(p){
       pendingChallanId = null;
       feeAllocSel[p] = {};
     } else {
-      /* v1.4.37: no challan selected — apply the payment to the student's own open challans, oldest first, so the due drops by exactly the amount paid. */
+      /* v1.4.38: no challan selected — apply the payment to the student's own open challans, oldest first, so the due drops by exactly the amount paid. */
       var _alloc = allocatePaymentToChallans(st, amount, discount);
       if(_alloc.length){
         rec.challanId = _alloc[0].challanId;
@@ -5989,7 +5992,7 @@ async function savePayment(p){
     setMsg(p + 'Msg', 'Fee saved. Receipt ' + receiptNo + ' — ' + st.name + ' paid ' + rs(amount + admFee) + '. Balance now ' + rs(balanceAfter) + '.' + (over > 0 ? ' ' + rs(over) + ' recorded as advance for the next challan.' : ''), 'ok');
     showReceipt(rec, st);
     renderAdminFinance();
-    /* v1.4.37: after a successful save the form is cleared — empty and ready
+    /* v1.4.38: after a successful save the form is cleared — empty and ready
        for the next student (roll, amount, admission fee, discount, received-by,
        date, search and preview all reset). */
     clearFeeForm(p);
@@ -6062,7 +6065,7 @@ async function reversePayment(id){
         try{ await fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status}); }catch(e){}
       }
     }
-    /* v1.4.37: if this payment created an advance, undo it — settled parts
+    /* v1.4.38: if this payment created an advance, undo it — settled parts
        come back off the challans they settled, the rest is voided. */
     var _advs = (fbData.advances || []).filter(function(a){ return a.paymentId === p.id && !a.reversed && !a.void; });
     for(var _ai2 = 0; _ai2 < _advs.length; _ai2++){
@@ -6091,7 +6094,7 @@ function renderDues(course, shift){
   data.students.forEach(function(st){
     if(course && course !== 'All' && (st.course || st.className) !== course) return;
     if(!reportShiftMatch(st, shift)) return;
-    /* v1.4.37 (Feature E): Left students stay in dues — the admin must still
+    /* v1.4.38 (Feature E): Left students stay in dues — the admin must still
        see what they owe. */
     var bal = studentDue(st);
     if(bal > 0){ rows.push(st); total += bal; }
@@ -6110,7 +6113,7 @@ async function startNewMonth(){
   goAtab('challans');
 }
 /* ---------- Receipts ---------- */
-/* v1.4.37: the single receipt lists ALL the student's allocated subjects, so
+/* v1.4.38: the single receipt lists ALL the student's allocated subjects, so
    the parent sees every subject the fee covers. The main course is already
    shown on its own row, so it is left out here. No subjects allocated yet —
    empty string, and the receipt shows just the course as today. */
@@ -6225,7 +6228,7 @@ function loadSingleReceipt(){
 
 /* ---------- Teacher pay ---------- */
 function teacherNamesAll(){
-  // v1.4.37: ONLY real added teacher records — never seeded subject-teacher names.
+  // v1.4.38: ONLY real added teacher records — never seeded subject-teacher names.
   return (fbData.teachers || []).map(function(t){ return t.name; }).filter(function(v){ return !!v; });
 }
 function renderLeaves(){
@@ -6294,7 +6297,7 @@ function renderTopics(){
 var tpPaySelected = '';
 function renderTeacherPay(){
   var s = financeSummary(FB_MONTH);
-  /* v1.4.37: ONE teacher at a time — pick from the dropdown, only that teacher's
+  /* v1.4.38: ONE teacher at a time — pick from the dropdown, only that teacher's
      pay table renders. Share math unchanged. */
   var _names = teacherNamesAll();
   if(!tpPaySelected || _names.indexOf(tpPaySelected) < 0) tpPaySelected = _names[0] || '';
@@ -6323,7 +6326,7 @@ function renderTeacherPay(){
     html = '<p class="note">No teachers yet.</p>';
   }
   var _takenRows = (s.ownerTotals && s.ownerTotals.length ? s.ownerTotals.map(function(o){ return [o.name + ' taken', o.taken]; }) : Object.keys(s.taken || {}).map(function(k){ return [k + ' taken', s.taken[k]]; }));
-  /* v1.4.37: common pool = ONLY the ticked funding subjects (DIT / CIT by
+  /* v1.4.38: common pool = ONLY the ticked funding subjects (DIT / CIT by
      default). Expenses show what the pool actually covered; anything the pool
      could not cover is shown as Uncovered, never silently taken elsewhere. */
   var ownRowsArr = [['Common pool income (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.commonIncome], ['Expenses (paid from the common pool only)', s.expenseCovered], ['Common pool balance', s.commonRemaining], ['Distributable to owners', s.distributable], ['Each owner share (equal split)', s.ownerShare]].concat(_takenRows);
@@ -6409,11 +6412,11 @@ async function saveTeacherPayment(){
     renderTeacherPay();
   }catch(e){ setMsg('tpMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
-/* v1.4.37: only live (non-reversed) teacher payments count anywhere — the
+/* v1.4.38: only live (non-reversed) teacher payments count anywhere — the
    finance summary, the history totals and the Due vs Paid table all read
    through this one helper. */
 function activeTeacherPayments(){ return (fbData.teacherPayments || []).filter(function(t){ return !t.reversed; }); }
-/* v1.4.37: reverse a teacher payment (test entry, wrong amount, ...). The
+/* v1.4.38: reverse a teacher payment (test entry, wrong amount, ...). The
    record stays visible marked Reversed and is excluded from every total,
    exactly like a reversed fee payment. */
 async function reverseTeacherPayment(id){
@@ -6444,7 +6447,7 @@ async function saveOwnerDrawing(){
     renderTeacherPay();
   }catch(e){ setMsg('odMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
-/* v1.4.37: Owner Taken history — all time, owner-titled partners only, with
+/* v1.4.38: Owner Taken history — all time, owner-titled partners only, with
    owner + date-range filters and a running total per owner. */
 function ownerTakenHistoryHTML(fOwner, fFrom, fTo){
   var owners = ownersList().map(function(p){ return p.name; });
@@ -6493,7 +6496,7 @@ async function saveExpense(){
     renderExpenses();
   }catch(e){ setMsg('exMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
-/* v1.4.37: Expenses Funding selector — one checkbox per income source.
+/* v1.4.38: Expenses Funding selector — one checkbox per income source.
    Saved in the site doc; finance math reads it (see shiftSplitFor). */
 function renderExpensesFunding(){
   var el = $('expFundList'); if(!el) return;
@@ -6527,7 +6530,7 @@ function renderExpenses(){
 }
 
 /* ---------- Admin dashboard ---------- */
-/* v1.4.37: every tab opens FROM THE TOP — the scroll position of the previous
+/* v1.4.38: every tab opens FROM THE TOP — the scroll position of the previous
    tab must never carry over. Covers the window, the open portal modal, and the
    desktop .admin-main scroller (on mobile .admin-main is not a scroller, so the
    modal/window reset is what matters there). */
@@ -6547,7 +6550,7 @@ function goAtab(name){
   var b = document.querySelector('#adminTabs button[data-atab="' + name + '"]');
   if(b){ var sec = b.closest ? b.closest('.admin-sec') : null; if(sec && sec.classList.contains('collapsed')){ var st = loadAdminGroups(); ADMIN_GROUPS.forEach(function(g){ var other = document.querySelector('.admin-sec[data-sec="' + g + '"]'); if(other && other !== sec) other.classList.add('collapsed'); st[g] = false; }); sec.classList.remove('collapsed'); st[sec.getAttribute('data-sec')] = true; saveAdminGroups(st); } b.click(); }
 }
-/* ---------- v1.4.37: mobile admin card menu ---------- */
+/* ---------- v1.4.38: mobile admin card menu ---------- */
 var ADMIN_SECTIONS = [
   ['dashboard', 'dashboard', 'Dashboard', 'Today at a glance'],
   ['timetable', 'schedule', 'Timetable', 'Class times and groups'],
@@ -6620,7 +6623,7 @@ function dashBars(title, icon, rows, total, colors, money){
   });
   return html + '</div>';
 }
-/* v1.4.37: "Students at a glance" cards for the Admin Dashboard — Active students only,
+/* v1.4.38: "Students at a glance" cards for the Admin Dashboard — Active students only,
    Morning/Evening split (blank shift = Evening, same as v1.4.4), one card per
    subject/course with at least one Active student. Membership via studentHasSubject,
    so the numbers match the rest of the site. Built inside renderDashboard, so the
@@ -6644,7 +6647,7 @@ function studentsAtAGlanceHTML(){
   });
   return '<div class="portal-section"><h4>Students at a Glance</h4><div class="portal-stats">' + cards + '</div></div>';
 }
-/* v1.4.37: Students-at-a-Glance cards are clickable — show the students counted. */
+/* v1.4.38: Students-at-a-Glance cards are clickable — show the students counted. */
 function showGlanceModal(filter){
   var m = $('glanceModal'); if(!m) return;
   var kind = '', key = '';
@@ -6674,7 +6677,7 @@ function renderDashboard(){
   var today = todayStr();
   var boys = 0, girls = 0, unset = 0;
   data.students.forEach(function(s){
-    /* v1.4.37 (Feature E): Left students do not count in the dashboard totals. */
+    /* v1.4.38 (Feature E): Left students do not count in the dashboard totals. */
     if((s.status || 'Active') === 'Left') return;
     var g = studentGender(s);
     if(g === 'Boy') boys++; else if(g === 'Girl') girls++; else unset++;
@@ -6743,7 +6746,7 @@ function renderDashboard(){
   q('qaFinance', function(){ goAtab('fees'); });
 }
 
-/* ---------- v1.4.37: Balance Due split, challans manager, reports, xlsx, users sub-tabs ---------- */
+/* ---------- v1.4.38: Balance Due split, challans manager, reports, xlsx, users sub-tabs ---------- */
 var usSearchQ = '';
 var usTab = 'students';
 function applyUsTabs(){
@@ -6758,7 +6761,7 @@ function renderUsAdmins(){
   var el = $('usAdmins'); if(!el) return;
   var q = (typeof usSearchQ === 'undefined' ? '' : usSearchQ).toLowerCase();
   var list = (fbData.profiles || []).slice();
-  /* v1.4.37: multi-admin — the list is the original admin accounts PLUS any
+  /* v1.4.38: multi-admin — the list is the original admin accounts PLUS any
      teacher whose profile carries the Admin role (granted in Roles). */
   var admins = list.filter(function(p){ return p.role === 'admin' || p.customRole === 'Admin'; });
   var hasOriginal = admins.some(function(p){ return String(p.email || '').toLowerCase() === 'admin@fscc-academy.local'; });
@@ -6780,7 +6783,7 @@ function renderUsAdmins(){
   el.innerHTML = h + '</tbody></table></div>';
   if(typeof renderUsGrantOptions === 'function'){ try{ renderUsGrantOptions(); }catch(e){} }
 }
-/* v1.4.37: grant row inside the Admins tab — every teacher with a login who
+/* v1.4.38: grant row inside the Admins tab — every teacher with a login who
    is not yet an admin, with a one-tap Make admin button. */
 function renderUsGrantOptions(){
   var el = $('usGrantRow'); if(!el) return;
@@ -6795,7 +6798,7 @@ function renderUsGrantOptions(){
 function grantAdminFromUsersTab(profileId){
   promoteAdmin(profileId);
 }
-/* v1.4.37: revoke a granted Admin role — the person goes back to the teacher
+/* v1.4.38: revoke a granted Admin role — the person goes back to the teacher
    panel on their next login. The original admin account (role 'admin') can
    never be revoked here. */
 function revokeAdminAccess(uid){
@@ -6847,7 +6850,7 @@ function duePartsHTML(st){
 /* Task 2: Challans manager — filter, search, reverse a settled challan. */
 var chMgrFilter = 'unsettled';
 var chMgrSearchQ = '';
-/* v1.4.37: ONE void check for the whole app — a challan is voided when
+/* v1.4.38: ONE void check for the whole app — a challan is voided when
    EITHER flag says so (old records carry status='void', new writes set both).
    Every display, filter, button and dues calculation must use this, never a
    bare c.voided or c.status check. */
@@ -6934,7 +6937,7 @@ async function reverseChallan(id){
     c.paid = num(c.paid) - sliceAmt;
     c.discount = num(c.discount) - sliceDisc;
   }
-  /* v1.4.37: restore any advance that had settled into this challan — the
+  /* v1.4.38: restore any advance that had settled into this challan — the
      credit goes back to the student's advance balance. */
   var _advRestore = 0;
   (fbData.advances || []).forEach(function(a){
@@ -7111,14 +7114,14 @@ function reportRowsToCSV(headers, rows){
   rows.forEach(function(r){ lines.push(r.map(csvEscape).join(',')); });
   return lines.join('\n');
 }
-/* v1.4.37: 'Who gets what' rows come ONLY from real records — partner records
+/* v1.4.38: 'Who gets what' rows come ONLY from real records — partner records
    (ownerTotals) + real added teachers (teacherNamesAll). No seeded names, no
    subject-derived teacher names, no hardcoded people. 'Expenses' is a category,
    not a person, so it always stays. When nobody exists at all, the table shows
    an empty-state row instead of Rs 0 rows for people who were never added. */
 function whoGetsWhatRows(s){
   var rows = (s.ownerTotals || []).map(function(o){ return [o.name, o.total]; });
-  /* v1.4.37: non-owner partners (e.g. the Principal) still get their morning
+  /* v1.4.38: non-owner partners (e.g. the Principal) still get their morning
      money + partner-subject income — shown as their own row, never as an owner. */
   (s.partnerTotals || []).forEach(function(p){
     var isOwner = (s.ownerTotals || []).some(function(o){ return o.name === p.name; });
@@ -7136,12 +7139,12 @@ function whoGetsWhatRows(s){
 function ownerTakenRows(s){
   return (s.ownerTotals || []).map(function(o){ return [o.name + ' taken', o.taken || 0]; });
 }
-/* v1.4.37: the exam print foot is just the academy name — the owners line and
+/* v1.4.38: the exam print foot is just the academy name — the owners line and
    the address line were removed from report outputs. */
 function examPrintFoot(){
   return 'Future Star Computer & Tuition Center';
 }
-/* v1.4.37 (Feature A): re-render just the arrears blocks (Fees tab + Reports
+/* v1.4.38 (Feature A): re-render just the arrears blocks (Fees tab + Reports
    tab) — used by renderReports and by the arrears filter input. */
 function renderArrearsBlocks(){
   var aEl = $('rpArrears');
@@ -7151,7 +7154,7 @@ function renderArrearsBlocks(){
     var a2El = $('rpArrearsRpt'); if(a2El && (typeof activeReport === 'undefined' || !activeReport || activeReport === 'arrears')) a2El.innerHTML = arrearsSheetHTML(reportShiftValue('shArrears')).html;
   }
 }
-/* v1.4.37 (Feature D): Fee Collection report — the FULL payment history back
+/* v1.4.38 (Feature D): Fee Collection report — the FULL payment history back
    to the earliest record, never limited to the current month or fee period.
    Month/year options are built from the years/months actually present in the
    payments data, so old records stay reachable. Filters are view filters
@@ -7204,7 +7207,7 @@ function clearFeeCollectionFilters(){
   var y = $('fcYear'); if(y) y.value = '';
   renderFeeCollectionReport();
 }
-/* v1.4.37: Advance Payments report — credit held per student. The total
+/* v1.4.38: Advance Payments report — credit held per student. The total
    held is a CREDIT, never income: the cash is already counted once in the
    Fee Collection report. Rows list by roll ascending (report rule). */
 function renderAdvanceReport(){
@@ -7259,7 +7262,7 @@ function clearAdvanceFilters(){
   var sh = $('avShift'); if(sh) sh.value = 'Both';
   renderAdvanceReport();
 }
-/* v1.4.37: Reports lazy-load — nothing renders until its button is clicked.
+/* v1.4.38: Reports lazy-load — nothing renders until its button is clicked.
    One button per report; the selected button is highlighted; switching loads
    the new report and closes the previous one. */
 var activeReport = '';
@@ -7304,7 +7307,7 @@ function clearOwnerTakenReportFilters(){
 }
 function renderReports(){
   cleanStaleSubjectTeachersOnce();
-  /* v1.4.37: lazy-load — only the selected report's card is filled. */
+  /* v1.4.38: lazy-load — only the selected report's card is filled. */
   var _act = (typeof activeReport !== 'undefined') ? activeReport : '';
   if(!_act) return;
   var s = financeSummary(FB_MONTH);
@@ -7315,7 +7318,7 @@ function renderReports(){
     var expRows = Object.keys(s.expenseByCat).map(function(c){ return '<tr><td>' + esc(c) + '</td><td>' + rs(s.expenseByCat[c]) + '</td></tr>'; }).join('');
     if(!expRows) expRows = '<tr><td colspan="2" class="note">No expenses yet</td></tr>';
     var tot = s.income;
-    /* v1.4.37: owners come ONLY from the partner records (ownerTotals) — no hardcoded fallback people. */
+    /* v1.4.38: owners come ONLY from the partner records (ownerTotals) — no hardcoded fallback people. */
     var _owners = s.ownerTotals || [];
     var _segColors = ['#0b3d91', '#c9a227', '#0aa5a0', '#1d8a4e', '#c2275f'];
     var segs = _owners.map(function(o, i){ return {label:o.name, amount:o.total, color:_segColors[i % _segColors.length]}; });
@@ -7389,7 +7392,7 @@ function renderReports(){
   var sibEl = $('rpSiblings'); if(sibEl && _act === 'siblings') sibEl.innerHTML = siblingReportHTML().html;
   var exEl = $('rpExpenses'); if(exEl && _act === 'expenses'){ var xr = reportRows('expenses'); exEl.innerHTML = reportTableHTML(xr); }
 }
-/* ---------- v1.4.37: morning partner share ---------- */
+/* ---------- v1.4.38: morning partner share ---------- */
 async function saveMorningPct(){
   var el = $('morningPct'); if(!el) return;
   var v = Number(el.value);
@@ -7407,7 +7410,7 @@ async function saveMorningPct(){
     setMsg('rpMsg', 'Morning share saved: the non-lead partner(s) get ' + v + '% of morning income.', 'ok');
   }catch(e){ setMsg('rpMsg', 'Saved in this browser, but the live save failed: ' + fbErrText(e), 'err'); }
 }
-/* ---------- v1.4.37: bulk arrears sheet (download / upload) ---------- */
+/* ---------- v1.4.38: bulk arrears sheet (download / upload) ---------- */
 function downloadArrearsSheet(){
   var rows = [];
   data.students.forEach(function(st){
@@ -7452,18 +7455,18 @@ function applyArrearsSheet(text){
     found.old_dues = num(v);
     updated++;
     saveStudentToFb(found);
-    /* v1.4.37: corrected old dues create/update the automatic previous-dues challan. */
+    /* v1.4.38: corrected old dues create/update the automatic previous-dues challan. */
     if(num(v) > 0) ensureOldDuesChallan(found, num(v), warnings);
   });
   return {updated:updated, notFound:notFound, skipped:skipped, warnings:warnings};
 }
-/* v1.4.37 (Feature C): father's name next to the student's name, everywhere a
+/* v1.4.38 (Feature C): father's name next to the student's name, everywhere a
    student name shows — "Ahmed — s/o Mehmood Ali" — so students with the same
    name are easy to tell apart. Uniform "s/o" exactly as the owner wrote it. */
 function fatherSuffix(st){
   return (st && st.father_name) ? ' <span style="color:var(--muted);font-weight:400">— s/o ' + esc(st.father_name) + '</span>' : '';
 }
-/* v1.4.37 (Feature A): arrears-sheet filter text (name / roll). Transient —
+/* v1.4.38 (Feature A): arrears-sheet filter text (name / roll). Transient —
    cleared by resetAdminTransient on tab switch. */
 var arrFilterQ = '';
 function arrearsSheetHTML(shift){
@@ -7471,9 +7474,9 @@ function arrearsSheetHTML(shift){
   var q = (arrFilterQ || '').trim().toLowerCase();
   data.students.forEach(function(st){
     if(!reportShiftMatch(st, shift)) return;
-    /* v1.4.37 (Feature E): Left students stay in arrears — what they owe
+    /* v1.4.38 (Feature E): Left students stay in arrears — what they owe
        must stay visible. */
-    /* v1.4.37 (Feature A) filter by name / roll when set. */
+    /* v1.4.38 (Feature A) filter by name / roll when set. */
     if(q && (String(st.name || '').toLowerCase().indexOf(q) < 0 && String(st.roll || '').toLowerCase().indexOf(q) < 0)) return;
     var bal = studentDue(st);
     if(bal > 0){ rows.push(st); total += bal; }
@@ -7581,7 +7584,7 @@ function attGroupsFor(viewer){
       return (currentTeacher.subjects || []).indexOf(g.subject) >= 0 || g.teacher === currentTeacher.name;
     });
   }
-  /* v1.4.37: a group with 0 Active students must not appear as a selectable group. */
+  /* v1.4.38: a group with 0 Active students must not appear as a selectable group. */
   list = list.filter(function(g){ return attGroupStudents(g.name).length > 0; });
   return list;
 }
@@ -7681,7 +7684,7 @@ function attMonthlyReport(month){
   return html;
 }
 /* ---------- v1.2.6: Subjects (admin) ---------- */
-/* v1.4.37: Partners & Staff IDs — the admin-maintainable source of every
+/* v1.4.38: Partners & Staff IDs — the admin-maintainable source of every
    person Finance talks about. */
 function renderPartners(){
   var el = $('ptList'); if(!el) return;
@@ -7867,7 +7870,7 @@ function cancelSubjectEdit(){
   var ab = $('subjAddBtn'); if(ab) ab.textContent = 'Add Subject';
   setMsg('subjMsg', '', '');
 }
-/* v1.4.37: the subject teacher dropdown lists ONLY real added teachers. */
+/* v1.4.38: the subject teacher dropdown lists ONLY real added teachers. */
 function renderSubjTeacherOptions(){
   var el = $('subjNewTeacher'); if(!el) return;
   var cur = el.value;
@@ -7937,7 +7940,7 @@ async function demoteAdmin(uid){
     renderRoles(); renderUsAdmins();
   }catch(e){ showToast('Could not change role: ' + fbErrText(e), 'err'); }
 }
-/* ---------- v1.4.37: roles & permissions ---------- */
+/* ---------- v1.4.38: roles & permissions ---------- */
 var ROLE_SECTIONS = [
   {key:'dashboard', label:'Dashboard'}, {key:'students', label:'Students'}, {key:'fees', label:'Finance'},
   {key:'exams', label:'Exams'}, {key:'attendance', label:'Attendance'}, {key:'reports', label:'Reports'},
@@ -7954,14 +7957,14 @@ function findRole(name){
   if(name === 'Teacher') return {name:'Teacher', builtin:true, permissions:{}};
   var r = null; (data.roles || []).forEach(function(x){ if(x.name === name) r = x; }); return r;
 }
-/* v1.4.37: multi-admin — a teacher login whose profile carries the Admin role
+/* v1.4.38: multi-admin — a teacher login whose profile carries the Admin role
    (or any recognised custom role) opens the admin panel with their own
    login. Revoking the role sends them back to the teacher panel on their
    next login. The original admin account (role 'admin') is never touched. */
 function teacherLoginOpensAdmin(customRole){
   return !!(customRole && findRole(customRole));
 }
-/* v1.4.37: fee-collection permission — the teacher portal has NO fee
+/* v1.4.38: fee-collection permission — the teacher portal has NO fee
    collection by default. Only the admin, and a teacher the admin explicitly
    allowed ("Can collect fee" in the Teachers hub), may collect fees. The flag
    lives on the teacher record (academy_teachers) and the profile (profiles),
@@ -8071,7 +8074,7 @@ function openRolesPerms(){
   goAtab('users');
   switchUsTab('roles');
 }
-/* v1.4.37: per-teacher "Can collect fee" list inside Roles & Permissions. */
+/* v1.4.38: per-teacher "Can collect fee" list inside Roles & Permissions. */
 function renderTeacherFeePerms(){
   var el = $('teacherFeePerms'); if(!el) return;
   var list = (fbData.teachers || []).slice();
@@ -8169,7 +8172,7 @@ function assignRoleToUser(){
 
 /* ---------- Teachers (admin) ---------- */
 function renderTeachers(){
-  /* v1.4.37: the Teachers hub list — every teacher at a glance: photo, name,
+  /* v1.4.38: the Teachers hub list — every teacher at a glance: photo, name,
      designation, phone, login ID + login status, subjects with their share %. */
   var el = $('tcList'); if(!el) return;
   var list = fbData.teachers.slice();
@@ -8198,7 +8201,7 @@ function teacherHasLogin(t){
   return (fbData.profiles || []).some(function(p){ return p && p.role === 'teacher' && normPhone(p.phone || '') === ph; });
 }
 function renderTcShareInputs(list){
-  /* v1.4.37: per-subject share % inputs in the hub — the same shareRules store
+  /* v1.4.38: per-subject share % inputs in the hub — the same shareRules store
      the finance maths reads, so the hub and the money can never drift apart. */
   var el = $('tcShareInputs'); if(!el) return;
   var subs = list || [];
@@ -8239,7 +8242,7 @@ function saveTeacherShares(t, shares){
   if(fb.ready && fb.db && fb.role === 'admin' && fb.siteReady){ try{ fbPushSite(); }catch(e){} }
 }
 async function syncTeacherSubjectLinks(t){
-  /* v1.4.37: one source of truth — the teacher record's subjects AND each
+  /* v1.4.38: one source of truth — the teacher record's subjects AND each
      subject's teacher field are written together, so the Teachers hub and the
      Academics Subjects tab always agree. */
   if(!t) return;
@@ -8288,7 +8291,7 @@ async function createTeacherLoginFor(id){
   if(!t){ showToast('Could not find that teacher.', 'err'); return; }
   var res = await createTeacherLogin(t.name, t.phone, t.subjects || [], t.photo || '', t.gender || '', t.designation || '');
   if(!res.ok && res.msg && res.msg.indexOf('already exists') >= 0){
-    /* v1.4.37: the Auth account already exists — that IS the proof the login
+    /* v1.4.38: the Auth account already exists — that IS the proof the login
        is created. Heal the record flag so the hub stops lying, then show
        the created state instead of a dead-end error. */
     t.login = true;
@@ -8303,7 +8306,7 @@ async function createTeacherLoginFor(id){
   if(res.ok){ await fbLoadFinance(); renderTeachers(); }
 }
 async function addTeacher(){
-  /* v1.4.37: one flow — teacher entry + login + subject assignment + share %.
+  /* v1.4.38: one flow — teacher entry + login + subject assignment + share %.
      Editing reuses the same form (editing.teacher holds the teacher id). */
   var name = $('tcNewName').value.trim(), phone = $('tcNewPhone').value.trim();
   var designation = $('tcNewDesignation') ? $('tcNewDesignation').value.trim() : '';
@@ -8332,7 +8335,7 @@ async function addTeacher(){
     }catch(e){ showToast('Could not save: ' + fbErrText(e), 'err'); return; }
     saveTeacherShares(t, shares);
     await syncTeacherSubjectLinks(t);
-    /* v1.4.37: keep the login profile in step, so the teacher portal never
+    /* v1.4.38: keep the login profile in step, so the teacher portal never
        reads a stale name/subjects again after an admin edit. */
     try{ if(fb.db && fb.role === 'admin' && t.id && !String(t.id).startsWith('t-')) await fb.db.collection('profiles').doc(t.id).update({name:t.name, subjects:t.subjects}); }catch(e){}
     auditLog('teacher', 'Teacher updated: ' + t.name + ' (' + (t.subjects || []).join(', ') + ').', 'teacher', t.id || t.phone);
@@ -8401,7 +8404,7 @@ async function saveStudentTime(roll){
   }catch(e){ setMsg('tStuMsg', 'Could not save: ' + fbErrText(e), 'err'); }
 }
 /* ---------- Teacher panel ---------- */
-/* v1.4.37: the live teacher record for the logged-in teacher (by uid, then
+/* v1.4.38: the live teacher record for the logged-in teacher (by uid, then
    by phone) — the profile written at login creation is only a snapshot. */
 function currentTeacherRecord(){
   if(!currentTeacher) return null;
@@ -8417,7 +8420,7 @@ function currentTeacherRecord(){
 function renderTeacherPanel(){
   if(!currentTeacher) return;
   var t = currentTeacher;
-  /* v1.4.37: the profile (written once at login creation) goes stale when the
+  /* v1.4.38: the profile (written once at login creation) goes stale when the
      admin later assigns subjects or renames the teacher. The teacher record
      (academy_teachers) is the live source — merge its name, subjects, photo,
      gender and designation into the profile view, so My Students, Share Due
@@ -8439,7 +8442,7 @@ function renderTeacherPanel(){
   var myStudents = teacherStudents(t);
   var s = financeSummary(FB_MONTH);
   var due = s.teacherDue[t.name] || 0, paid = s.teacherPaid[t.name] || 0;
-  /* v1.4.37: full software dashboard — header, real stat cards, today's classes */
+  /* v1.4.38: full software dashboard — header, real stat cards, today's classes */
   var el = $('teacherPanelBody');
   if(el){
     var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(t.name) + '</h3><p>' + esc(subs.join(', ')) + ' &nbsp;·&nbsp; ' + esc(todayName) + '</p></div></div>'
@@ -8701,7 +8704,7 @@ var editingExam = null, openExamId = null;
 function examStudents(exam){
   return sortStudentsByRoll(data.students.filter(function(s){ return (s.status || 'Active') !== 'Left' && studentHasSubject(s, exam.subject); }));
 }
-/* ---------- v1.4.37: marks publishing — students/parents see only published marks ---------- */
+/* ---------- v1.4.38: marks publishing — students/parents see only published marks ---------- */
 function normRoll(r){ return String(r || '').trim().toUpperCase(); }
 function publishedRollsOf(ex){ return (ex.publishedRolls || []).map(function(r){ return normRoll(r); }); }
 function isMarkPublished(ex, roll){ return publishedRollsOf(ex).indexOf(normRoll(roll)) >= 0; }
@@ -8980,7 +8983,7 @@ function examResultsHTML(ex){
   h += '</tbody></table></div><div class="no-print" style="margin-top:10px"><button class="btn small outline" type="button" onclick="printExamResults(\'' + ex.id + '\')">Print Results</button></div>';
   return h;
 }
-/* ---------- v1.4.37: result cards ---------- */
+/* ---------- v1.4.38: result cards ---------- */
 function gradeFor(pct){
   pct = num(pct);
   if(pct >= 90) return 'A+';
@@ -9103,7 +9106,7 @@ function renderTeacherResults(){
   h += '</tbody></table></div><div class="no-print" style="margin-top:10px"><button class="btn small outline" type="button" onclick="printTeacherResults()">Print Results</button></div>';
   el.innerHTML = h;
 }
-/* ---------- v1.4.37: teacher marks entry (their subjects only, no publish controls) ---------- */
+/* ---------- v1.4.38: teacher marks entry (their subjects only, no publish controls) ---------- */
 function teacherExamList(t){
   var subs = (t.subjects && t.subjects.length ? t.subjects : [t.subject || t.course || '']);
   return (fbData.exams || []).filter(function(x){ return subs.indexOf(x.subject) >= 0; });
@@ -9149,7 +9152,7 @@ function challanArrearsFor(st, month){
   if(!hasAny && !familyChallansFor(st.roll).length && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
   return lines;
 }
-/* v1.4.37: the previous month of a YYYY-MM month string (2026-11 -> 2026-10). */
+/* v1.4.38: the previous month of a YYYY-MM month string (2026-11 -> 2026-10). */
 function prevMonthOf(month){
   var m = String(month || '').match(/^(\d{4})-(\d{2})$/);
   if(!m) return '';
@@ -9157,7 +9160,7 @@ function prevMonthOf(month){
   if(mo === 0){ y--; mo = 12; }
   return y + '-' + ('0' + mo).slice(-2);
 }
-/* v1.4.37: old dues from a CSV import / arrears upload become an automatic custom
+/* v1.4.38: old dues from a CSV import / arrears upload become an automatic custom
    challan for the PREVIOUS month with a single 'Previous dues' line. Create-or-update:
    an unpaid auto challan for the same student+month is updated in place, never
    duplicated; if payments were already recorded on it, it is left untouched and the
@@ -9281,7 +9284,7 @@ function readCustomLines(){
   });
   return out.filter(function(l){ return l && num(l.amount) > 0; });
 }
-/* v1.4.37 admission-fee: keep typed lines (even a labelled Rs 0 line) while adding/removing rows. */
+/* v1.4.38 admission-fee: keep typed lines (even a labelled Rs 0 line) while adding/removing rows. */
 function syncCustomLines(){
   var out = [];
   document.querySelectorAll('[data-culine]').forEach(function(inp){
@@ -9343,7 +9346,7 @@ async function voidChallan(id){
     renderChallans(); renderChallanManager(); renderAdminFinance();
   }catch(e){ setMsg('chMsg', 'Could not void: ' + fbErrText(e), 'err'); }
 }
-/* v1.4.37: principal signature — uploaded by the admin (Challans section),
+/* v1.4.38: principal signature — uploaded by the admin (Challans section),
    stored in the site doc. Until a signature is set, challans and receipts
    show an empty signature box (a line to sign on), never a broken image. */
 function principalSignatureImgHTML(maxH){
@@ -9412,7 +9415,7 @@ function printChallan(id){
   if($('printArea')){ $('printArea').className = 'challan'; $('printArea').innerHTML = challanSlipHTML(c, challanLogoSrc()); }
   window.print();
 }
-/* v1.4.37: print ALL challans for the month — two per A4 page, roll order,
+/* v1.4.38: print ALL challans for the month — two per A4 page, roll order,
    voided challans never print. Print CSS (.challans-all) enforces ~half-A4
    height per challan with a page break after every second one. */
 function printAllChallans(){
@@ -9508,7 +9511,7 @@ function renderActivityLog(){
   el.innerHTML = h;
 }
 /* ---------- Render wiring for new tabs ---------- */
-/* v1.4.37: Advance Payments card (Finance tab) — who holds advance credit. */
+/* v1.4.38: Advance Payments card (Finance tab) — who holds advance credit. */
 function renderAdvances(){
   var el = $('advList'); if(!el) return;
   var list = (fbData.advances || []).filter(function(a){ return !a.reversed && !a.void && num(a.remaining) > 0; }).sort(function(a, b){ var ra = String(a.student_roll_no || '').toUpperCase(), rb = String(b.student_roll_no || '').toUpperCase(); if(ra < rb) return -1; if(ra > rb) return 1; return ((a.date || '') < (b.date || '') ? 1 : -1); });
@@ -9522,7 +9525,7 @@ function renderAdvances(){
   h += '</tbody></table></div><p style="margin-top:10px"><b>Total advance held: ' + rs(total) + '</b> (' + list.length + ' student' + (list.length === 1 ? '' : 's') + ')</p>';
   el.innerHTML = h;
 }
-/* v1.4.37: Finance dashboard — dashboard-style summary cards at the top of
+/* v1.4.38: Finance dashboard — dashboard-style summary cards at the top of
    the Finance page, from the same financeSummary() the detailed sections
    read, so every card matches the detail below it for the current month. */
 function renderFinanceDashboard(){
@@ -9736,9 +9739,9 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('feePrintBtn'); if(b) b.addEventListener('click', printReceipt);
   b = $('rcThermalBtn'); if(b) b.addEventListener('click', printThermalReceipt);
   b = $('duesCourse'); if(b) b.addEventListener('change', function(){ var d = renderDues(this.value, 'Both'); $('duesList').innerHTML = d.html; });
-  /* v1.4.37 (Feature A): arrears-sheet filter — re-render just the arrears blocks. */
+  /* v1.4.38 (Feature A): arrears-sheet filter — re-render just the arrears blocks. */
   b = $('arrFilterQ'); if(b) b.addEventListener('input', function(){ arrFilterQ = this.value; renderArrearsBlocks(); });
-  /* v1.4.37 (Feature D): Fee Collection report filters. */
+  /* v1.4.38 (Feature D): Fee Collection report filters. */
   ['fcFrom','fcTo'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', renderFeeCollectionReport); });
   ['fcMonth','fcYear'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', renderFeeCollectionReport); });
   ['avFrom','avTo'].forEach(function(id){ var el = $(id); if(el) el.addEventListener('change', renderAdvanceReport); });
@@ -9852,7 +9855,7 @@ function cancelStuEdit(){
   editingStu = -1;
   $('stEditForm').style.display = 'none';
 }
-/* v1.4.37: reset the Edit Student form to a fresh blank "Add New Student" state.
+/* v1.4.38: reset the Edit Student form to a fresh blank "Add New Student" state.
    After save or cancel the form must never show
    a stale edit — the editing state is cleared and every field is blanked, so
    switching tabs and coming back cannot resurrect the old student's data. */
@@ -9878,7 +9881,7 @@ function addStu(){
   $('stEditForm').scrollIntoView({behavior:'smooth', block:'nearest'});
   setTimeout(function(){ $('seName').focus(); }, 50);
 }
-/* v1.4.37: UNIFIED roll numbers — no more subject prefixes (ENG-/DIT-/STU-
+/* v1.4.38: UNIFIED roll numbers — no more subject prefixes (ENG-/DIT-/STU-
    are gone). Evening students are FSCC-xx, Morning students FSCC-M-xx.
    Numbers come from stored counters (data.rollCounters) that only ever go
    UP: a roll is never reused, even if a student leaves or is deleted.
@@ -9908,6 +9911,15 @@ function initRollCounters(){
     var k = rollShiftKey(rollShiftOf(r));
     if(n > c[k]) c[k] = n;
   });
+  /* v1.4.38: legacy rolls (DIT02...) carry no FSCC number, so the two scans
+     above see nothing for them — yet they ARE real students. Floor each
+     counter at the number of ACTIVE students in that shift, or the "next
+     roll" preview would say FSCC-02 while 58 students exist, and a new
+     student could take a number the renumber plan is about to hand out. */
+  var _ac = {evening:0, morning:0};
+  data.students.forEach(function(s){ if((s.status || 'Active') !== 'Left') _ac[rollShiftKey((s && s.shift === 'Morning') ? 'Morning' : 'Evening')]++; });
+  if(_ac.evening > c.evening) c.evening = _ac.evening;
+  if(_ac.morning > c.morning) c.morning = _ac.morning;
   return c;
 }
 function peekNextRoll(shift){ var c = initRollCounters(); return formatRoll(shift, c[rollShiftKey(shift)] + 1); }
@@ -9923,17 +9935,21 @@ function suggestRoll(){
   $('seRoll').value = peekNextRoll(shift);
 }
 var editingStuRoll = '';
-/* v1.4.37: move EVERYTHING tied to a roll to a new roll — local lists AND
-   Firestore. The roll is the student doc id and is referenced in many
-   places, so a rename must migrate all of them or history breaks.
-   The student record itself must already carry newRoll when this runs
-   (the caller sets st.roll first). Saved login passwords are keyed by
-   phone, not roll, so they need no move. Groups / timetable slots hold
-   student NAMES, not rolls, so they are untouched. */
-async function migrateRollReferences(oldRoll, newRoll, opts){
+/* v1.4.38: a Firestore call that never comes back must not freeze the page
+   forever — race it against a timer. */
+var ROLL_OP_TIMEOUT_MS = 20000;
+function fbWithTimeout(promise, ms, what){
+  var t = (typeof ms === 'number' && ms > 0) ? ms : ROLL_OP_TIMEOUT_MS;
+  return Promise.race([Promise.resolve(promise), new Promise(function(_, reject){ setTimeout(function(){ reject(new Error('Timed out waiting for the live database (' + (what || 'operation') + ')')); }, t); })]);
+}
+function isTmpRoll(roll){ return /^FSCC(-M)?-TMP-\d+$/i.test(String(roll || '')); }
+/* Swap one roll for another in every LOCAL list (the student record itself
+   is handled by the caller). Returns how many records moved. Shared by the
+   single-student rename and the bulk Correct Rolls migration. */
+function swapRollLocally(oldRoll, newRoll){
   function _rollEq(a, b){ return String(a || '').toUpperCase() === String(b || '').toUpperCase(); }
   var O = String(oldRoll || '').toUpperCase(), N = String(newRoll || '').toUpperCase();
-  if(!O || !N || O === N) return {local:0, fb:0};
+  if(!O || !N || O === N) return 0;
   var n = 0;
   function _swap(arr, get, set){ (arr || []).forEach(function(x){ if(_rollEq(get(x), O)){ set(x, N); n++; } }); }
   _swap(data.results, function(r){ return r.roll; }, function(r, v){ r.roll = v; });
@@ -9950,6 +9966,178 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
   (data.manualFamilies || []).forEach(function(mf){ (mf.members || []).forEach(function(r, i){ if(_rollEq(r, O)){ mf.members[i] = N; n++; } }); });
   Object.keys(data.familyOverrides || {}).forEach(function(k){ var fo = data.familyOverrides[k]; (fo.members || []).forEach(function(r, i){ if(_rollEq(r, O)){ fo.members[i] = N; n++; } }); if(_rollEq(fo.headRoll, O)){ fo.headRoll = N; n++; } });
   Object.keys(fbData.feePeriodStudents || {}).forEach(function(p){ (fbData.feePeriodStudents[p] || []).forEach(function(r, i){ if(_rollEq(r, O)){ fbData.feePeriodStudents[p][i] = N; n++; } }); });
+  return n;
+}
+/* v1.4.38: BULK roll migration. The old Correct Rolls called
+   migrateRollReferences once per student, and that function does ~11
+   SEQUENTIAL Firestore reads + commits per student. 58 students x 2 phases
+   = ~1,400 sequential network round trips, each 0.3-2s on a slow
+   connection: 20+ minutes of "Correcting..." with no progress. THAT is the
+   hang the owner saw — not a deadlock, a round-trip storm.
+   The bulk path reads each collection ONCE per phase (11 reads total, no
+   matter how many students), builds every write, and commits in 400-op
+   batches with a timeout on every call and live progress. Firestore first,
+   local second: if a live write fails, the local data is left untouched
+   and the saved plan lets recovery finish the job. */
+async function bulkMigrateRolls(moves, onProgress, opts){
+  var map = {};
+  moves.forEach(function(m){ var f = String(m.from || '').toUpperCase(), t = String(m.to || '').toUpperCase(); if(f && t && f !== t) map[f] = t; });
+  var keys = Object.keys(map);
+  if(!keys.length) return {local:0, fb:0};
+  var live = (typeof fb !== 'undefined' && fb.ready && !fb.offline && fb.role === 'admin' && fb.db);
+  if(opts && opts.requireLive && !live) throw new Error('The live database is not available right now — please check your connection and try again.');
+  function _tick(done, total, label){ if(typeof onProgress === 'function'){ try{ onProgress(done, total, label); }catch(e){} } }
+  var fbN = 0;
+  if(live){
+    var ops = [];
+    function _upd(ref, patch){ ops.push({t:'update', ref:ref, patch:patch}); }
+    function _set(ref, d){ ops.push({t:'set', ref:ref, data:d}); }
+    function _del(ref){ ops.push({t:'delete', ref:ref}); }
+    var _colls = [['academy_payments','student_roll_no'],['academy_attendance','student_roll_no'],['academy_marks','roll'],['academy_advances','student_roll_no'],['academy_leaves','roll'],['academy_daily_topics','roll'],['academy_homework','targetRoll']];
+    var _totalSteps = _colls.length + 4;
+    var _step = 0;
+    for(var _ci = 0; _ci < _colls.length; _ci++){
+      var _snap = await fbWithTimeout(fb.db.collection(_colls[_ci][0]).get(), ROLL_OP_TIMEOUT_MS, 'reading ' + _colls[_ci][0]);
+      _snap.forEach(function(d){ var _dd = d.data() || {}; var _v = _dd[_colls[_ci][1]]; var _nv = map[String(_v || '').toUpperCase()]; if(_nv){ var _p = {}; _p[_colls[_ci][1]] = _nv; _upd(d.ref, _p); } });
+      _step++; _tick(_step, _totalSteps, 'Reading live records');
+    }
+    var _cs = await fbWithTimeout(fb.db.collection('academy_challans').get(), ROLL_OP_TIMEOUT_MS, 'reading academy_challans');
+    _cs.forEach(function(d){ var _cd = d.data() || {}; var _patch = null; var _nr = map[String(_cd.roll || '').toUpperCase()]; if(_nr){ _patch = _patch || {}; _patch.roll = _nr; } if((_cd.members || []).some(function(m){ return map[String(m.roll || '').toUpperCase()]; })){ _patch = _patch || {}; _patch.members = (_cd.members || []).map(function(m){ var _nm = map[String(m.roll || '').toUpperCase()]; return _nm ? Object.assign({}, m, {roll:_nm}) : m; }); } if(_patch) _upd(d.ref, _patch); });
+    _step++; _tick(_step, _totalSteps, 'Reading live records');
+    var _es = await fbWithTimeout(fb.db.collection('academy_exams').get(), ROLL_OP_TIMEOUT_MS, 'reading academy_exams');
+    _es.forEach(function(d){ var _ed = d.data() || {}; if((_ed.publishedRolls || []).some(function(r){ return map[String(r || '').toUpperCase()]; })){ _upd(d.ref, {publishedRolls:(_ed.publishedRolls || []).map(function(r){ var _nm = map[String(r || '').toUpperCase()]; return _nm || r; })}); } });
+    _step++; _tick(_step, _totalSteps, 'Reading live records');
+    /* Student + contact docs: the doc id IS the roll. Field updates go
+       first; the doc copy+delete pairs go last, so an old roll is deleted
+       only after its new doc is written (same batch per pair). */
+    var _ss = await fbWithTimeout(fb.db.collection('academy_students').get(), ROLL_OP_TIMEOUT_MS, 'reading academy_students');
+    var _docOps = [];
+    _ss.forEach(function(d){ var _nr2 = map[String(d.id || '').toUpperCase()]; if(_nr2){ var _data = Object.assign({}, d.data() || {}); _data.roll = _nr2; _docOps.push({t:'set', ref:fb.db.collection('academy_students').doc(_nr2), data:_data}); _docOps.push({t:'delete', ref:fb.db.collection('academy_students').doc(String(d.id).toUpperCase())}); } });
+    _step++; _tick(_step, _totalSteps, 'Reading live records');
+    var _cc = await fbWithTimeout(fb.db.collection('academy_contacts').get(), ROLL_OP_TIMEOUT_MS, 'reading academy_contacts');
+    _cc.forEach(function(d){ var _nr3 = map[String(d.id || '').toUpperCase()]; if(_nr3){ _docOps.push({t:'set', ref:fb.db.collection('academy_contacts').doc(_nr3), data:d.data() || {}}); _docOps.push({t:'delete', ref:fb.db.collection('academy_contacts').doc(String(d.id).toUpperCase())}); } });
+    _step++; _tick(_step, _totalSteps, 'Reading live records');
+    var _all = ops.concat(_docOps);
+    var _totalBatches = Math.max(1, Math.ceil(_all.length / 400));
+    var _done = 0;
+    while(_all.length){
+      var _chunk = _all.splice(0, 400);
+      var _b = fb.db.batch();
+      _chunk.forEach(function(op){ if(op.t === 'update') _b.update(op.ref, op.patch); else if(op.t === 'set') _b.set(op.ref, op.data); else _b.delete(op.ref); });
+      await fbWithTimeout(_b.commit(), ROLL_OP_TIMEOUT_MS, 'writing a batch to the live database');
+      fbN += _chunk.length; _done++;
+      _tick(_done, _totalBatches, 'Writing to the live database');
+    }
+  }
+  var localN = 0;
+  moves.forEach(function(m){
+    var f = String(m.from || '').toUpperCase(), t = String(m.to || '').toUpperCase();
+    if(!f || !t || f === t) return;
+    var st = null;
+    data.students.forEach(function(s){ if(String(s.roll || '').toUpperCase() === f) st = s; });
+    if(st) st.roll = t;
+    localN += swapRollLocally(f, t);
+  });
+  return {local:localN, fb:fbN, offline:!live};
+}
+/* v1.4.38: the Correct Rolls plan is saved BEFORE phase 1 starts, so an
+   interrupted run (closed tab, lost connection, timed-out batch) can be
+   finished afterwards instead of leaving students on FSCC-TMP rolls. */
+var ROLL_PLAN_KEY = 'fscc_roll_correction_plan_v1';
+function saveRollCorrectionPlan(moves){
+  try{ localStorage.setItem(ROLL_PLAN_KEY, JSON.stringify({moves:moves, savedAt:Date.now()})); }catch(e){}
+}
+function readRollCorrectionPlan(){
+  try{ var s = localStorage.getItem(ROLL_PLAN_KEY); if(!s) return null; var d = JSON.parse(s); if(!d || !d.moves || !d.moves.length) return null; return d; }catch(e){ return null; }
+}
+function clearRollCorrectionPlan(){ try{ localStorage.removeItem(ROLL_PLAN_KEY); }catch(e){} }
+var rollCorrectionRunning = false;
+var rollRecoveryDone = false;
+var rollRecoveryRunning = false;
+function setRollProgress(text, done, total){
+  var el = $('rollProgress'); if(el) el.textContent = text || '';
+  var btn = $('btnCorrectRolls');
+  if(btn && rollCorrectionRunning) btn.textContent = 'Correcting… ' + (typeof done === 'number' && typeof total === 'number' && total > 0 ? done + '/' + total : '');
+}
+/* Set both counters to the new maxima after a renumber (never below a
+   retired number, and never below the active-student floor). */
+function finishRollCounters(){
+  var _c = rollCounters();
+  _c.evening = 0; _c.morning = 0;
+  data.students.forEach(function(s){ if((s.status || 'Active') !== 'Left'){ var _n = rollNumberOf(s.roll); if(!_n) return; var _k = rollShiftKey(rollShiftOf(s.roll)); if(_n > _c[_k]) _c[_k] = _n; } });
+  retiredRolls().forEach(function(r){ var _n = rollNumberOf(r); if(!_n) return; var _k = rollShiftKey(rollShiftOf(r)); if(_n > _c[_k]) _c[_k] = _n; });
+  data.students.forEach(function(s){ if((s.status || 'Active') === 'Left'){ var _n = rollNumberOf(s.roll); if(!_n) return; var _k = rollShiftKey(rollShiftOf(s.roll)); if(_n > _c[_k]) _c[_k] = _n; } });
+  initRollCounters();
+}
+/* v1.4.38: finish an interrupted Correct Rolls run. Students sitting on
+   FSCC-TMP rolls (or named in a saved plan) are moved to their final rolls,
+   and any reference still pointing at an old roll is swept to the final
+   roll too. Idempotent and safe to run twice. Returns {recovered:n}. */
+async function recoverInterruptedRollCorrection(){
+  /* v1.4.38: NO done-flag shortcut here — a plan can appear AFTER a no-op
+     check (e.g. a Correct Rolls run that hung and saved its plan), and
+     skipping the check then would strand TMP students. The check itself is
+     cheap (one localStorage read + one scan); the work only runs when a
+     plan or a TMP roll actually exists. */
+  if(rollRecoveryRunning) return {recovered:0, deferred:true};
+  var plan = readRollCorrectionPlan();
+  var tmpStudents = [];
+  data.students.forEach(function(s){ if(isTmpRoll(s.roll)) tmpStudents.push(s); });
+  if(!plan && !tmpStudents.length){ rollRecoveryDone = true; return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ return {recovered:0, deferred:true}; }
+  rollRecoveryRunning = true;
+  rollCorrectionRunning = true;
+  setRollProgress('Finishing an interrupted roll correction…');
+  try{
+    var moves = [];
+    if(plan){
+      plan.moves.forEach(function(m){
+        var to = String(m.to || '').toUpperCase();
+        [m.from, m.tmp].forEach(function(f){ f = String(f || '').toUpperCase(); if(f && f !== to) moves.push({from:f, to:to}); });
+      });
+    }
+    if(tmpStudents.length && !plan){
+      var fresh = correctRollsPlan();
+      fresh.forEach(function(p){ if(isTmpRoll(p.from)) moves.push({from:p.from, to:p.to}); });
+    }
+    var seen = {}, uniq = [];
+    moves.forEach(function(m){ var k = m.from + '>' + m.to; if(!seen[k]){ seen[k] = true; uniq.push(m); } });
+    var done = 0;
+    if(uniq.length){
+      await bulkMigrateRolls(uniq, function(d, t, label){ setRollProgress('Finishing an interrupted roll correction… ' + d + '/' + t + ' ' + (label || '')); }, {requireLive:true});
+      var _targets = {};
+      uniq.forEach(function(m){ _targets[m.to] = true; });
+      done = Object.keys(_targets).length;
+    }
+    finishRollCounters();
+    saveData(); fbPushSite();
+    clearRollCorrectionPlan();
+    rollRecoveryDone = true;
+    renderRollCountersNote();
+    if(typeof renderAdminStudents === 'function') renderAdminStudents();
+    if(done) showToast('Finished an interrupted roll correction: ' + done + ' student roll' + (done === 1 ? '' : 's') + ' completed. Please check the Students tab.', 'ok', 8000);
+    return {recovered:done};
+  }catch(e){
+    showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' — please press Correct Rolls again.', 'err', 8000);
+    return {recovered:0, error:String(e && e.message || e)};
+  }finally{
+    rollRecoveryRunning = false;
+    rollCorrectionRunning = false;
+    setRollProgress('');
+  }
+}
+/* v1.4.38: move EVERYTHING tied to a roll to a new roll — local lists AND
+   Firestore. The roll is the student doc id and is referenced in many
+   places, so a rename must migrate all of them or history breaks.
+   The student record itself must already carry newRoll when this runs
+   (the caller sets st.roll first). Saved login passwords are keyed by
+   phone, not roll, so they need no move. Groups / timetable slots hold
+   student NAMES, not rolls, so they are untouched. */
+async function migrateRollReferences(oldRoll, newRoll, opts){
+  function _rollEq(a, b){ return String(a || '').toUpperCase() === String(b || '').toUpperCase(); }
+  var O = String(oldRoll || '').toUpperCase(), N = String(newRoll || '').toUpperCase();
+  if(!O || !N || O === N) return {local:0, fb:0};
+  var n = swapRollLocally(O, N);
   var fbN = 0;
   if(fb.ready && !fb.offline && fb.role === 'admin' && fb.db){
     try{
@@ -10005,14 +10193,14 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
         var _chunk = ops.splice(0, 400);
         var _b = fb.db.batch();
         _chunk.forEach(function(op){ if(op.t === 'update') _b.update(op.ref, op.patch); else if(op.t === 'set') _b.set(op.ref, op.data); else _b.delete(op.ref); });
-        await _b.commit();
+        await fbWithTimeout(_b.commit(), ROLL_OP_TIMEOUT_MS, 'writing roll changes to the live database');
         fbN += _chunk.length;
       }
     }catch(e){ showToast('Roll moved in this browser, but some live records could not be moved: ' + fbErrText(e), 'err'); }
   }
   return {local:n, fb:fbN};
 }
-/* v1.4.37: single-student roll change from the edit form — the old roll is
+/* v1.4.38: single-student roll change from the edit form — the old roll is
    retired forever (never handed to another student) and every reference
    moves via migrateRollReferences. */
 async function changeStudentRoll(oldRoll, newRoll){
@@ -10027,7 +10215,7 @@ function renderRollCountersNote(){
   var c = initRollCounters();
   el.textContent = 'Next roll: Evening ' + formatRoll('Evening', c.evening + 1) + ' · Morning ' + formatRoll('Morning', c.morning + 1) + ' · Retired rolls (never reused): ' + (retiredRolls().length ? retiredRolls().join(', ') : 'none') + '.';
 }
-/* v1.4.37: CORRECT ROLLS — renumber every ACTIVE student in Name A-Z
+/* v1.4.38: CORRECT ROLLS — renumber every ACTIVE student in Name A-Z
    order, per shift. Evening: FSCC-01, FSCC-02… Morning: FSCC-M-01,
    FSCC-M-02… Numbers held by Left students or in retiredRolls are skipped
    (a retired roll is never given to anyone else). Two-phase rename
@@ -10054,54 +10242,65 @@ function correctRollsPlan(){
 }
 async function correctRolls(){
   var btn = $('btnCorrectRolls');
+  /* v1.4.38: finish any interrupted run first — re-running completes the
+     remaining work instead of starting over. */
+  var _rec = await recoverInterruptedRollCorrection();
+  if(_rec && _rec.deferred){
+    showToast('A roll correction is already running, or the live database is not available right now — please wait a moment and try again. No rolls were changed.', 'err', 8000);
+    return {moved:0, error:'deferred'};
+  }
+  if(_rec && _rec.error){
+    showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Please reload the page and try again. No rolls were changed.', 'err', 8000);
+    return {moved:0, error:_rec.error};
+  }
   var plan = correctRollsPlan();
   var moves = plan.filter(function(p){ return p.from !== p.to; });
   if(!moves.length){
     showToast('Rolls are already correct — every active student already has the right FSCC roll in Name A-Z order.', 'ok');
     return {moved:0};
   }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
+    showToast('The live database is not available right now — please check your connection and try again. No rolls were changed.', 'err', 8000);
+    return {moved:0, error:'offline'};
+  }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order — Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')) return {moved:0, cancelled:true};
+  /* Save the plan BEFORE touching anything, so an interrupted run can be
+     finished by recovery. */
+  var tmpMoves = moves.map(function(p, i){ return {from:p.from, tmp:rollPrefixForShift(rollShiftOf(p.to)) + '-TMP-' + ('00' + (i + 1)).slice(-3), to:p.to}; });
+  saveRollCorrectionPlan(tmpMoves);
+  rollCorrectionRunning = true;
   if(btn){ btn.disabled = true; btn.textContent = 'Correcting…'; }
+  setRollProgress('Starting…');
+  var _ok = false;
   try{
-    /* Phase 1: move everyone to a unique temporary roll. */
-    var temps = {};
-    for(var i = 0; i < moves.length; i++){
-      var p = moves[i];
-      var tmp = rollPrefixForShift(rollShiftOf(p.to)) + '-TMP-' + ('00' + (i + 1)).slice(-3);
-      temps[p.from] = tmp;
-      p.student.roll = tmp;
-      await migrateRollReferences(p.from, tmp, {});
-    }
+    var total = moves.length;
+    /* Phase 1: everyone to a unique temporary roll — ONE bulk pass, not one
+       migration per student (that per-student storm was the 20-minute hang). */
+    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.from, to:m.tmp}; }), function(d, t, label){ setRollProgress('Renumbering (step 1 of 2) — ' + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
     /* Phase 2: temporary rolls to their final rolls. */
-    for(var j = 0; j < moves.length; j++){
-      var q = moves[j];
-      q.student.roll = q.to;
-      await migrateRollReferences(temps[q.from], q.to, {});
-    }
-    /* Counters are SET to the new maxima (not just raised): Correct Rolls
-       deliberately renumbers below old numbers, so initRollCounters alone
-       would keep the old high-water mark. Never drop below a retired
-       number, though — a Left/deleted roll is never reused. */
-    var _c = rollCounters();
-    _c.evening = 0; _c.morning = 0;
-    plan.forEach(function(p){ var _n = rollNumberOf(p.to); var _k = rollShiftKey(rollShiftOf(p.to)); if(_n > _c[_k]) _c[_k] = _n; });
-    retiredRolls().forEach(function(r){ var _n = rollNumberOf(r); if(!_n) return; var _k = rollShiftKey(rollShiftOf(r)); if(_n > _c[_k]) _c[_k] = _n; });
-    data.students.forEach(function(s){ if((s.status || 'Active') === 'Left'){ var _n = rollNumberOf(s.roll); if(!_n) return; var _k = rollShiftKey(rollShiftOf(s.roll)); if(_n > _c[_k]) _c[_k] = _n; } });
+    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.tmp, to:m.to}; }), function(d, t, label){ setRollProgress('Renumbering (step 2 of 2) — ' + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
+    finishRollCounters();
     saveData(); fbPushSite();
+    clearRollCorrectionPlan();
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
+    setRollProgress('Done — ' + moves.length + ' students renumbered.');
     showToast('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). Left students were not touched.', 'ok', 8000);
     if(typeof renderAdminStudents === 'function') renderAdminStudents();
+    _ok = true;
     return {moved:moves.length};
   }catch(e){
-    showToast('Roll correction stopped part-way: ' + fbErrText(e) + ' — check the Students tab; some students may already have their new roll.', 'err', 8000);
+    showToast('Roll correction stopped: ' + fbErrText(e) + ' — nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
   }finally{
+    rollCorrectionRunning = false;
     if(btn){ btn.disabled = false; btn.textContent = 'Correct Rolls (Name A-Z)'; }
+    if(!_ok) setRollProgress('');
   }
 }
+
 function saveStuEdit(){
   if(editingStu === -1) return;
   var isNew = (editingStu === -2);
@@ -10111,7 +10310,7 @@ function saveStuEdit(){
   var oldFatherPhone = isNew ? '' : (s.father_phone || '');
   s.name = $('seName').value.trim(); s.phone = $('sePhone').value.trim();
   s.roll = $('seRoll').value.trim().toUpperCase(); s.className = $('seClass').value.trim();
-  s.group = ($('seGroup').value === '__new__') ? $('seGroupNew').value.trim() : $('seGroup').value; if(isNew) s.course = ''; /* v1.4.37: no Course input any more — course comes from the ticked subjects below */
+  s.group = ($('seGroup').value === '__new__') ? $('seGroupNew').value.trim() : $('seGroup').value; if(isNew) s.course = ''; /* v1.4.38: no Course input any more — course comes from the ticked subjects below */
   s.father_name = $('seFather').value.trim(); s.caste = $('seCaste').value.trim();
   s.father_phone = $('seFatherPhone').value.trim(); s.address = $('seAddress').value.trim();
   s.admission_date = $('seAdmDate').value; s.dob = $('seDob').value; s.time_slot = $('seTime').value;
@@ -10123,7 +10322,7 @@ function saveStuEdit(){
   s.subjects = [];
   document.querySelectorAll('#seSubChecks input:checked').forEach(function(cb){ s.subjects.push(cb.getAttribute('data-sesub')); });
   if(s.subjects.length) s.course = s.subjects[0];
-  /* v1.4.37: per-student subject fees. A new student takes the fees typed in
+  /* v1.4.38: per-student subject fees. A new student takes the fees typed in
      the Assign popup (pendingSubjectFees, pruned to the ticked subjects); an
      existing student keeps only the fees of the subjects still ticked. The
      shared subject record is never touched here. */
@@ -10150,19 +10349,19 @@ function saveStuEdit(){
     data.groups.forEach(function(g){ g.members = (g.members || []).map(function(m){ return m === oldName ? s.name : m; }); });
     data.slots.forEach(function(x){ x.students = (x.students || []).map(function(m){ return m === oldName ? s.name : m; }); });
   }
-  /* v1.4.37: the old lifecycle panel is gone — marking a student Left now
+  /* v1.4.38: the old lifecycle panel is gone — marking a student Left now
      happens only here, via the Status dropdown. Parity with the old
      leaveStudent(): a flip to Left also removes the student from timetable
      slots and groups, and is audited the same way. */
   if(!isNew && oldStatus !== 'Left' && s.status === 'Left'){
-    retireRoll(s.roll); /* v1.4.37: a Left student's roll is retired forever — never reused. */
+    retireRoll(s.roll); /* v1.4.38: a Left student's roll is retired forever — never reused. */
     removeFromAllSlotsAndGroups(s.name);
     auditLog('student-leave', 'Student ' + s.name + ' (' + s.roll + ') left the academy.', 'student', s.roll);
   }
-  /* v1.4.37: a phone change moves the login to the new number automatically
+  /* v1.4.38: a phone change moves the login to the new number automatically
      (saveStudentToFb recomputes phoneHash/passwordHash from the new phone). */
   if(!isNew){ migratePwStorePhone(oldPhone, s.phone, false); migratePwStorePhone(oldFatherPhone, s.father_phone, true); }
-  /* v1.4.37: the live write reports back. saveStuEdit stays synchronous
+  /* v1.4.38: the live write reports back. saveStuEdit stays synchronous
      (callers + harness stubs treat saveStudentToFb as sync), so guard the
      .then(): a real Promise toasts after the write settles, a sync stub
      toasts at once. Success AND failure both get a popup — never silent. */
@@ -10177,7 +10376,7 @@ function saveStuEdit(){
   auditLog(isNew ? 'student-add' : 'student-edit', 'Student saved: ' + s.name + ' (' + s.roll + ').', 'student', s.roll);
   if(isNew) afterNewStudentSaved(s);
 }
-/* v1.4.37 (Feature F): live "currently studying" line under the subject
+/* v1.4.38 (Feature F): live "currently studying" line under the subject
    checkboxes in the student edit form — the admin always sees what the
    student is allocated to before saving. */
 function renderSeSubSummary(){
@@ -10195,7 +10394,7 @@ function renderSeSubSummary(){
   }
   el.innerHTML = picked.length ? 'Currently studying: <b>' + esc(picked.join(', ')) + '</b> (main course: <b>' + esc(picked[0]) + '</b>)' + feeNote : 'No subjects ticked yet — tick at least one subject above.';
 }
-/* v1.4.37: the fee (or the set-fee link) shows ONLY for a ticked subject.
+/* v1.4.38: the fee (or the set-fee link) shows ONLY for a ticked subject.
    An unticked subject shows just its name — a new student never looks
    pre-assigned. Ticking re-renders the rows (see the seSubChecks listener),
    so the fee appears the moment a subject is ticked. */
@@ -10211,7 +10410,7 @@ function renderSeSubChecks(checked){
   renderSeSubSummary();
 }
 
-/* ---------- v1.4.37: Assign Subjects + Drop Subject popups ----------
+/* ---------- v1.4.38: Assign Subjects + Drop Subject popups ----------
    The profile used to show a bare fee-missing line, and subjects
    could only be changed with the inline checkboxes (assign) and the
    old panel (drop) — both confusing. The profile now has two buttons
@@ -10219,7 +10418,7 @@ function renderSeSubChecks(checked){
    current state, so they work for a saved student and for a new one. */
 var assignSubState = [];
 var dropSubState = [];
-/* v1.4.37: per-student fees in the popups. A fee typed in the Assign popup
+/* v1.4.38: per-student fees in the popups. A fee typed in the Assign popup
    belongs to THIS student only (student.subjectFees) — it must never be
    written back to the shared subject record, or every student sharing that
    subject gets the new fee. For a new (unsaved) student there is no record
@@ -10262,7 +10461,7 @@ function renderAssignSubRows(){
   }).join('');
   var tot = $('assignSubTotal'); if(tot) tot.innerHTML = assignSubTotalHTML();
 }
-/* v1.4.37: fee boxes in the Assign popup are always enabled — nothing in
+/* v1.4.38: fee boxes in the Assign popup are always enabled — nothing in
    the popup ever looks disabled. Typing a fee ticks the subject (see
    assignSubFee). */
 function assignSubCheck(cb){
@@ -10313,7 +10512,7 @@ function applySubjectPick(picked){
 }
 function saveAssignSubjects(){
   var picked = assignSubState.filter(function(r){ return r.checked; }).map(function(r){ return r.name; });
-  /* v1.4.37: fees typed here belong to THIS student only. They are stored on
+  /* v1.4.38: fees typed here belong to THIS student only. They are stored on
      the student's own subjectFees map — never written back to the shared
      subject record, so no other student sharing the subject is affected.
      (The old code wrote the fee back to the shared record here: that was
@@ -10366,7 +10565,7 @@ function saveDropSubject(){
   showToast('Dropped: ' + toDrop.join(', ') + '.', 'ok');
 }
 (function(){ var s = $('assignSubSaveBtn'); if(s) s.addEventListener('click', saveAssignSubjects); var c = $('assignSubCancelBtn'); if(c) c.addEventListener('click', closeAssignSubModal); var m = $('assignSubModal'); if(m) m.addEventListener('click', function(e){ if(e.target === m) closeAssignSubModal(); }); var s2 = $('dropSubSaveBtn'); if(s2) s2.addEventListener('click', saveDropSubject); var c2 = $('dropSubCancelBtn'); if(c2) c2.addEventListener('click', closeDropSubModal); var m2 = $('dropSubModal'); if(m2) m2.addEventListener('click', function(e){ if(e.target === m2) closeDropSubModal(); }); })();
-/* ---------- v1.4.37: group dropdown ---------- */
+/* ---------- v1.4.38: group dropdown ---------- */
 function groupNames(){
   var names = [];
   (data.groups || []).forEach(function(g){ if(g.name && names.indexOf(g.name) < 0) names.push(g.name); });
@@ -10389,7 +10588,7 @@ function toggleSeGroupNew(){
   var el = $('seGroup'), nw = $('seGroupNew'); if(!el || !nw) return;
   nw.style.display = (el.value === '__new__') ? '' : 'none';
 }
-/* v1.4.37: PER-STUDENT subject fees. Each student carries their OWN fee
+/* v1.4.38: PER-STUDENT subject fees. Each student carries their OWN fee
    per subject (st.subjectFees = {English: 1500, DIT: 2000}). effectiveFee is
    the SUM of the student's OWN allocated subjects' fees — but ONLY when every
    allocated subject has a fee set. If any subject's fee is missing, the
@@ -10436,7 +10635,7 @@ function effectiveFee(st){
   }
   return num(st.monthly_fee);
 }
-/* ---------- v1.4.37: time slots ---------- */
+/* ---------- v1.4.38: time slots ---------- */
 function timeSlotById(id){
   var found = null;
   (data.timeSlots || []).forEach(function(t){ if(t.id === id) found = t; });
@@ -10475,7 +10674,7 @@ function renderGrSlotOptions(selected){
   el.innerHTML = '<option value="">— No slot (use the time text) —</option>' + (data.timeSlots || []).map(function(t){ return '<option value="' + esc(t.id) + '"' + (t.id === cur ? ' selected' : '') + '>' + esc(t.label) + '</option>'; }).join('');
   if(cur) el.value = cur;
 }
-/* ---------- v1.4.37: new student flow ---------- */
+/* ---------- v1.4.38: new student flow ---------- */
 var newStudentChallanFlow = null;
 function afterNewStudentSaved(s){
   var has = fbData.challans.some(function(c){ return c.roll === s.roll && c.month === FB_MONTH && c.status !== 'void'; });
@@ -10517,7 +10716,7 @@ function newStudentPayYes(challanId){
 function newStudentPayNo(){
   var el = $('chCuPayPrompt'); if(el){ el.style.display = 'none'; el.innerHTML = ''; }
 }
-/* ---------- v1.4.37: the old lifecycle panel is GONE (transfer/drop/leave
+/* ---------- v1.4.38: the old lifecycle panel is GONE (transfer/drop/leave
    now happen via the subject popups and the Status dropdown) — only the
    pure helpers below survive, and they are still unit-tested. ---------- */
 function effectiveSubjects(st){
@@ -10604,7 +10803,7 @@ function moveStudentToGroup(name, groupName){
   var sg = $('seGroup'); if(sg) sg.addEventListener('change', toggleSeGroupNew);
 })();
 
-/* ---------- v1.4.37: fee periods, families, fee structure, users, backup ---------- */
+/* ---------- v1.4.38: fee periods, families, fee structure, users, backup ---------- */
 function currentFeePeriod(){
   var y = new Date().getFullYear();
   return y + '-' + String((y + 1) % 100).padStart(2, '0');
@@ -10651,7 +10850,7 @@ function waReminderBtn(st, amount){
 /* --- families (item A) --- */
 function familyKeyOf(st){ var f = normPhone(st.father_phone || ''); return f || ''; }
 function parseAdmDateNum(s){ var d = parseAdmDate(s); return d ? d : '9999-99-99'; }
-/* v1.4.37: eldest sibling by DATE OF BIRTH (earliest birth date = eldest). Admission date is
+/* v1.4.38: eldest sibling by DATE OF BIRTH (earliest birth date = eldest). Admission date is
    only the fallback when a member has no usable DOB. elderKey ranks DOB ('0') ahead of
    admission date ('1') ahead of no date ('2'), so within a rank the earliest date wins and
    a member with a DOB always beats one known only by admission date. If neither member has
@@ -10733,7 +10932,7 @@ function familyMemberShare(c, roll, map){
   var paid = settled[r] || 0;
   var total = num(m.monthlyFee) + num(m.arrearsTotal);
   var balance = Math.max(0, total - paid);
-  /* v1.4.37: a member share already rolled into a later family challan is not owed twice. */
+  /* v1.4.38: a member share already rolled into a later family challan is not owed twice. */
   balance = Math.max(0, balance - carriedOutFor(roll, c.month, 'fam', map));
   return {total:total, monthlyFee:num(m.monthlyFee), arrearsTotal:num(m.arrearsTotal), paid:paid, balance:balance};
 }
@@ -10773,7 +10972,7 @@ function removeMemberFromFamilyChallan(c, roll){
 }
 function suggestedSiblings(){
   var out = [], seen = {};
-  /* v1.4.37: never suggest a pair that is already in the same family (linked by hand
+  /* v1.4.38: never suggest a pair that is already in the same family (linked by hand
      or by the same father phone). Drop any member already linked to another member of
      this candidate group; suggest only the genuinely unlinked remainder. */
   var linkedFam = {};
@@ -10999,7 +11198,7 @@ async function saveChallanEdit(){
 function cancelChallanEdit(){ editingChallanId = null; $('chEditForm').style.display = 'none'; }
 
 
-/* ---------- v1.4.37: students per fee period ---------- */
+/* ---------- v1.4.38: students per fee period ---------- */
 /* How many students were enrolled in a period. The current period counts live: Active students
    whose feePeriod is this period, or blank (created before periods existed — they belong to the
    current period). Old periods keep the snapshot taken at migration time (the Active students who
@@ -11070,7 +11269,7 @@ async function migrateFeePeriod(){
     await batch.commit();
     fbData.feePeriod = np;
     fbData.feePeriods = feePeriodList();
-    /* v1.4.37: snapshot the old period's enrolment before the students move — after migration
+    /* v1.4.38: snapshot the old period's enrolment before the students move — after migration
        every student carries the new period, so without this the old row would show 0 students. */
     fbData.feePeriodStudents = fbData.feePeriodStudents || {};
     fbData.feePeriodStudents[old] = plan.students.map(function(s){ return s.roll; });
@@ -11084,7 +11283,7 @@ async function migrateFeePeriod(){
 
 /* --- backup / restore (item H) --- */
 function buildFullBackup(){
-  return {app:'FSCC Academy', version:'v1.4.37', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
+  return {app:'FSCC Academy', version:'v1.4.38', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
     data:data,
     fbData:{payments:fbData.payments || [], teacherPayments:fbData.teacherPayments || [], drawings:fbData.drawings || [], expenses:fbData.expenses || [], attendance:fbData.attendance || [], homework:fbData.homework || [], challans:fbData.challans || [], exams:fbData.exams || [], marks:fbData.marks || [], audit:fbData.audit || [], profiles:fbData.profiles || [], leaves:fbData.leaves || [], topics:fbData.topics || [], teachers:fbData.teachers || [], settings:{feePeriod:fbData.feePeriod || '', feePeriods:fbData.feePeriods || [], feePeriodStudents:fbData.feePeriodStudents || {}, boardFee:num(fbData.boardFee || 0), feePerSubject:num(fbData.feePerSubject || 2000), morningPartnerPct:num(fbData.morningPartnerPct || 0)}}};
 }
@@ -11208,7 +11407,7 @@ function renderUsers(){
   if(typeof renderRolesPermissions === 'function'){ try{ renderRolesPermissions(); }catch(e){} }
   if(typeof renderTeacherFeePerms === 'function'){ try{ renderTeacherFeePerms(); }catch(e){} }
 }
-/* v1.4.37: manual Create Login — the admin picks the person type, picks the
+/* v1.4.38: manual Create Login — the admin picks the person type, picks the
    person, and creates the login by hand. Duplicates are refused with a popup. */
 function renderManualLoginForm(){
   var typeEl = $('usClType'); if(!typeEl) return;
@@ -11400,7 +11599,7 @@ function todayTopicsHTML(){
   return h;
 }
 
-/* --- v1.4.37 wiring --- */
+/* --- v1.4.38 wiring --- */
 (function(){
   var b;
   b = $('fpMigrateBtn'); if(b) b.addEventListener('click', migrateFeePeriod);
