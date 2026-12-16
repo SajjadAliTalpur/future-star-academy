@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.65">
+<meta name="app-version" content="1.4.66">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -215,8 +215,24 @@ footer b{color:#fff}
 .msg{font-size:.9rem;margin-top:8px}
 .msg.err{color:var(--red);font-weight:700}
 .msg.ok{color:var(--green);font-weight:700}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
-.form-grid .full{grid-column:1/-1}
+.form-grid{display:flex;flex-wrap:wrap;gap:14px 16px}
+.form-grid>div{flex:1 1 calc(50% - 8px);min-width:0;box-sizing:border-box}
+.form-grid .full{flex-basis:100%}
+.form-grid label{display:block;font-weight:700;font-size:.88rem;color:var(--ink);margin:0 0 6px}
+.form-grid input,.form-grid textarea{width:100%;box-sizing:border-box;padding:11px 12px;border:2px solid var(--line);border-radius:10px;font-size:1rem;font-family:inherit;background:#fff;margin:0;color:var(--ink)}
+.form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus{border-color:var(--blue);outline:2px solid rgba(11,61,145,.18);outline-offset:1px}
+.form-grid input[type=file]{padding:10px 12px;background:#f4f7fb;border-style:dashed;cursor:pointer}
+.form-grid select{box-sizing:border-box}
+/* v1.4.66: teacher My Details popup - clean modal matching panel theme */
+#tcDetailsModal{padding:24px 12px;overflow-y:auto;align-items:flex-start}
+#tcDetailsModal .tt-modal-box{max-width:640px;width:100%;padding:22px 24px;border-radius:16px;box-shadow:0 18px 50px rgba(11,61,145,.28)}
+#tcDetailsModal .portal-section{border:0;box-shadow:none;padding:0;margin:0}
+#tcDetailsModal .portal-section>h4:first-child{color:var(--blue);font-size:1.15rem;margin:0 0 14px}
+#tcDetailsModal .details-close-row{display:flex;justify-content:flex-end;margin-bottom:6px}
+#tcDetailsModal .details-save-row{margin-top:18px}
+#tcDetailsModal .details-close-row .btn{flex:0 0 auto}
+#tcDetailsModal .details-save-row .btn{padding:12px 22px;flex:0 0 auto}
+@media(max-width:720px){#tcDetailsModal .tt-modal-box{padding:18px 16px}}
 .slot-day{margin:24px 0 10px;color:var(--blue)}
 .slot{margin-bottom:12px}
 .slot .t{font-weight:800;color:var(--blue);font-size:1.05rem}
@@ -227,7 +243,7 @@ footer b{color:#fff}
 @media(max-width:720px){
 .brand{font-size:1rem}
 .logo{height:42px;width:42px}
-.form-grid{grid-template-columns:1fr}
+.form-grid>div{flex-basis:100%}
 .ann-date{flex-basis:80px}
 }
 html{scroll-behavior:smooth}
@@ -1024,7 +1040,7 @@ table{min-width:520px}
 <div id="studentDash" style="margin-top:4px"></div>
 <div class="portal-section" id="sec-st-pw"><h4 style="margin:22px 0 6px">Change Password</h4>
 <div class="form-grid">
-<div><label for="stPwOld">Current Password</label><input id="stPwOld" type="password"></div>
+<div class="full"><label for="stPwOld">Current Password</label><input id="stPwOld" type="password"></div>
 <div><label for="stPwNew">New Password</label><input id="stPwNew" type="password"></div>
 <div><label for="stPwNew2">Confirm New Password</label><input id="stPwNew2" type="password"></div>
 </div>
@@ -1042,7 +1058,7 @@ table{min-width:520px}
 <div id="parentDash" style="margin-top:4px"></div>
 <div class="portal-section" id="sec-pr-pw"><h4 style="margin:22px 0 6px">Change Password</h4>
 <div class="form-grid">
-<div><label for="prPwOld">Current Password</label><input id="prPwOld" type="password"></div>
+<div class="full"><label for="prPwOld">Current Password</label><input id="prPwOld" type="password"></div>
 <div><label for="prPwNew">New Password</label><input id="prPwNew" type="password"></div>
 <div><label for="prPwNew2">Confirm New Password</label><input id="prPwNew2" type="password"></div>
 </div>
@@ -2179,7 +2195,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.65 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.66 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2247,8 +2263,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.65" stamp. */
-var APP_VERSION = '1.4.65';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.66" stamp. */
+var APP_VERSION = '1.4.66';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -4886,11 +4902,11 @@ function studentDetailsHTML(st){
     + '<div class="form-grid">'
     + '<div class="full"><label for="myStAddr">Address</label><input id="myStAddr" type="text" value="' + esc(st.address || '') + '"></div>'
     + '<div><label for="myStGroup">Class (Group)</label><select id="myStGroup">' + (opts || '<option value="">No groups yet</option>') + '</select></div>'
-    + '<div><label for="myStPwOld">Current Password</label><input id="myStPwOld" type="password" autocomplete="current-password"></div>'
+    + '<div class="full"><label for="myStPwOld">Current Password</label><input id="myStPwOld" type="password" autocomplete="current-password"></div>'
     + '<div><label for="myStPwNew">New Password</label><input id="myStPwNew" type="password" autocomplete="new-password"></div>'
     + '<div><label for="myStPwNew2">Confirm New Password</label><input id="myStPwNew2" type="password" autocomplete="new-password"></div>'
     + '</div>'
-    + '<div style="margin-top:10px"><button class="btn small" type="button" onclick="saveMyDetailsBtn(this,\'student\')">Save My Details</button></div>'
+    + '<div class="details-save-row" style="margin-top:18px"><button class="btn" type="button" onclick="saveMyDetailsBtn(this,\'student\')">Save My Details</button></div>'
     + '<div class="msg" id="myStMsg"></div></div>';
 }
 function parentDetailsHTML(st){
@@ -4899,11 +4915,11 @@ function parentDetailsHTML(st){
     + '<p class="note" style="margin-top:0">Update your home address and your login password. Anything else - ask the academy office.</p>'
     + '<div class="form-grid">'
     + '<div class="full"><label for="myPrAddr">Address</label><input id="myPrAddr" type="text" value="' + esc(st.address || '') + '"></div>'
-    + '<div><label for="myPrPwOld">Current Password</label><input id="myPrPwOld" type="password" autocomplete="current-password"></div>'
+    + '<div class="full"><label for="myPrPwOld">Current Password</label><input id="myPrPwOld" type="password" autocomplete="current-password"></div>'
     + '<div><label for="myPrPwNew">New Password</label><input id="myPrPwNew" type="password" autocomplete="new-password"></div>'
     + '<div><label for="myPrPwNew2">Confirm New Password</label><input id="myPrPwNew2" type="password" autocomplete="new-password"></div>'
     + '</div>'
-    + '<div style="margin-top:10px"><button class="btn small" type="button" onclick="saveMyDetailsBtn(this,\'parent\')">Save My Details</button></div>'
+    + '<div class="details-save-row" style="margin-top:18px"><button class="btn" type="button" onclick="saveMyDetailsBtn(this,\'parent\')">Save My Details</button></div>'
     + '<div class="msg" id="myPrMsg"></div></div>';
 }
 function teacherDetailsHTML(t){
@@ -4914,11 +4930,11 @@ function teacherDetailsHTML(t){
     + '<p class="note" style="margin-top:0">Update your own photo, address and login password. Anything else - ask the academy office.</p>'
     + '<div class="form-grid">'
     + '<div class="full"><label for="myTcAddr">Address</label><input id="myTcAddr" type="text" value="' + esc(t.address || '') + '"></div>'
-    + '<div><label for="myTcPwOld">Current Password</label><input id="myTcPwOld" type="password" autocomplete="current-password"></div>'
+    + '<div class="full"><label for="myTcPwOld">Current Password</label><input id="myTcPwOld" type="password" autocomplete="current-password"></div>'
     + '<div><label for="myTcPwNew">New Password</label><input id="myTcPwNew" type="password" autocomplete="new-password"></div>'
     + '<div><label for="myTcPwNew2">Confirm New Password</label><input id="myTcPwNew2" type="password" autocomplete="new-password"></div>'
     + '</div>'
-    + '<div style="margin-top:10px"><button class="btn small" type="button" onclick="saveMyDetailsBtn(this,\'teacher\')">Save My Details</button></div>'
+    + '<div class="details-save-row" style="margin-top:18px"><button class="btn" type="button" onclick="saveMyDetailsBtn(this,\'teacher\')">Save My Details</button></div>'
     + '<div class="msg" id="myTcMsg"></div></div>';
 }
 async function saveContactFor(st){
@@ -5568,7 +5584,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true; fsccMarkLoaded('students');
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.65)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.65)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.66)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.66)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(e){ fsccMarkLoaded('students'); fsccMarkLoadError('Students could not load. ' + fbErrText(e)); });
@@ -6247,7 +6263,7 @@ function challanBalance(c){
 function carriedOutMap(){
   var map = {};
   (fbData.challans || []).forEach(function(c2){
-    if(!c2 || c2.status === 'void' || c2.status === 'closed') return;
+    if(!c2 || isChallanVoided(c2) || c2.status === 'closed') return;
     function addLines(lines, roll){
       (lines || []).forEach(function(a){
         if(!a || !a.month) return;
@@ -6638,7 +6654,7 @@ function allocRowLabel(c){
    but awaited so the caller gets the saved doc id. */
 async function createAutoPrevDuesChallan(st){
   if(!st || !st.roll || num(st.old_dues) <= 0) return null;
-  var existing = (fbData.challans || []).find(function(c){ return c.roll === st.roll && !c.family && c.autoOldDues && c.status !== 'void' && c.status !== 'closed'; });
+  var existing = (fbData.challans || []).find(function(c){ return c.roll === st.roll && !c.family && c.autoOldDues && !isChallanVoided(c) && c.status !== 'closed'; });
   if(existing) return existing;
   if(!fbNeedLive()) return null;
   var month = prevMonthOf(FB_MONTH);
@@ -6663,7 +6679,7 @@ function feeAllocMonths(st){
      able to collect them. One tickable "Previous dues" row for the amount;
      saving against it creates the underlying auto previous-dues challan first
      (see savePayment). Never show "paid up" while old dues sit untracked. */
-  var hasAuto = studentChallans(st.roll).some(function(c){ return c.autoOldDues; });
+  var hasAuto = (fbData.challans || []).some(function(c){ return c.roll === st.roll && c.autoOldDues; }); /* voided auto challan still counts: old dues were cancelled, do not re-add */
   if(!hasAuto && num(st.old_dues) > 0){
     var pm = prevMonthOf(FB_MONTH);
     rows.push({challanId:'PREVDUES', month:pm, family:false, balance:num(st.old_dues), label:'Previous dues (' + monthName(pm) + ')', synthetic:true});
@@ -8231,7 +8247,7 @@ var chMgrSearchQ = '';
    EITHER flag says so (old records carry status='void', new writes set both).
    Every display, filter, button and dues calculation must use this, never a
    bare c.voided or c.status check. */
-function isChallanVoided(c){ return !!(c && (c.voided === true || c.status === 'void')); }
+function isChallanVoided(c){ return !!(c && (c.voided === true || c.status === 'void' || c.status === 'voided')); }
 function challanStatusLabel(c, map){
   if(isChallanVoided(c)) return 'Voided';
   if(isFullyCarried(c, map)) return 'Carried';
@@ -10070,8 +10086,8 @@ function renderTeacherPanel(){
     });
     html += '</div>'
       + teacherSubjectPctHTML(t)
-      + '<div class="tt-modal" id="tcDetailsModal" style="display:none" onclick="if(event.target===this)closeTeacherDetails()"><div class="tt-modal-box wide" style="max-height:92vh;overflow:auto">'
-      + '<div style="display:flex;justify-content:flex-end"><button class="btn small outline" type="button" onclick="closeTeacherDetails()">Close</button></div>'
+      + '<div class="tt-modal" id="tcDetailsModal" style="display:none" onclick="if(event.target===this)closeTeacherDetails()"><div class="tt-modal-box">'
+      + '<div class="details-close-row"><button class="btn small outline" type="button" onclick="closeTeacherDetails()">Close</button></div>'
       + teacherDetailsHTML(t) + '</div></div>';
     el.innerHTML = html;
   }
@@ -10836,7 +10852,7 @@ var chCustomLines = [];
 function challanArrearsFor(st, month){
   var map = carriedOutMap();
   var lines = [];
-  var prior = fbData.challans.filter(function(c){ return c.roll === st.roll && !c.family && c.status !== 'void' && c.status !== 'closed' && c.month < month; });
+  var prior = fbData.challans.filter(function(c){ return c.roll === st.roll && !c.family && !isChallanVoided(c) && c.status !== 'closed' && c.month < month; });
   prior.forEach(function(c){
     var bal = effectiveChallanBalance(c, map);
     if(bal > 0) lines.push({month:c.month, amount:bal, label:'Balance of ' + c.month});
@@ -10847,8 +10863,10 @@ function challanArrearsFor(st, month){
       if(sh && sh.balance > 0) lines.push({month:c.month, amount:sh.balance, label:'Family challan balance of ' + c.month});
     }
   });
-  var hasAny = fbData.challans.some(function(c){ return c.roll === st.roll && c.status !== 'void' && c.status !== 'closed'; });
-  if(!hasAny && !familyChallansFor(st.roll).length && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
+  /* v1.4.66: ANY challan ever (even voided) means old_dues were already tracked.
+     A voided previous-dues challan must never resurrect old_dues as arrears. */
+  var hasAny = fbData.challans.some(function(c){ return c.roll === st.roll || (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === String(st.roll).toUpperCase(); }); });
+  if(!hasAny && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
   return lines;
 }
 /* v1.4.53: the previous month of a YYYY-MM month string (2026-11 -> 2026-10). */
@@ -10873,7 +10891,7 @@ function ensureOldDuesChallan(st, amount, warnings){
   if(!month) return;
   var existing = null;
   (fbData.challans || []).forEach(function(c){
-    if(c && c.roll === st.roll && !c.family && c.month === month && c.autoOldDues && c.status !== 'void' && c.status !== 'closed') existing = c;
+    if(c && c.roll === st.roll && !c.family && c.month === month && c.autoOldDues && !isChallanVoided(c) && c.status !== 'closed') existing = c;
   });
   if(existing){
     if(num(existing.paid) > 0){
@@ -10953,7 +10971,7 @@ async function createChallansFor(month, rollOrNull, onProgress){
     var st = targets[i];
     if(covered[String(st.roll).toUpperCase()]) continue;
     if(i % 5 === 4) await new Promise(function(r){ setTimeout(r, 0); });
-    var exists = fbData.challans.some(function(c){ return c.roll === st.roll && c.month === month && c.status !== 'void' && c.status !== 'closed'; });
+    var exists = fbData.challans.some(function(c){ return c.roll === st.roll && c.month === month && !isChallanVoided(c) && c.status !== 'closed'; });
     if(exists){ skipped++; tick(1); continue; }
     var arrears = challanArrearsFor(st, month);
     var fee = effectiveFee(st);
@@ -11053,7 +11071,7 @@ async function createCustomChallan(){
   var lines = readCustomLines();
   if(fee <= 0 && !lines.length){ setMsg('chCuMsg', 'Please enter a monthly fee or at least one extra line.', 'err'); return; }
   if(!fbNeedLive()){ setMsg('chCuMsg', 'Live data is unavailable.', 'err'); return; }
-  var exists = fbData.challans.some(function(c){ return c.roll === st.roll && c.month === month && c.status !== 'void' && c.status !== 'closed'; });
+  var exists = fbData.challans.some(function(c){ return c.roll === st.roll && c.month === month && !isChallanVoided(c) && c.status !== 'closed'; });
   if(!exists && familyChallanForMonth(st.roll, month)) exists = true;
   if(exists){ setMsg('chCuMsg', st.name + ' already has a challan for ' + month + ' (a family challan covers this student). Void it first if you want to replace it.', 'err'); return; }
   var rec = buildChallan(st, month, fee, lines, true, $('chCuNote').value.trim());
@@ -11308,6 +11326,7 @@ function renderStudentChallanHistory(){
       var chNo = 'CH-' + c.month + '-' + String(c.id || '').slice(-6).toUpperCase();
       var acts = '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> ';
       if(!isChallanVoided(c) && c.status !== 'closed' && num(c.paid) <= 0) acts += '<button class="btn small outline" type="button" onclick="goAtab(\'challans\');openChallanEdit(\'' + c.id + '\')">Edit</button> ';
+      if(!isChallanVoided(c) && c.status !== 'closed' && num(c.paid) <= 0 && num(c.discount) <= 0) acts += '<button class="btn small outline" type="button" title="Recalculate from current students, fees and arrears" onclick="refreshChallan(\'' + c.id + '\')">Refresh</button> ';
       if(!isChallanVoided(c) && (num(c.paid) > 0 || num(c.discount) > 0)) acts += '<button class="btn small outline" type="button" onclick="reverseChallan(\'' + c.id + '\')">Reverse</button> ';
       if(!isChallanVoided(c)) acts += '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>';
       h += '<tr><td>' + esc(c.month) + (c.family ? ' <span class="badge sample">family</span>' : '') + (c.custom ? ' <span class="badge sample">custom</span>' : '') + '</td><td>' + esc(chNo) + '</td><td>' + esc(challanCreatedText(c)) + '</td><td>' + rs(c.total) + '</td><td>' + rs(c.paid) + '</td><td><b>' + rs(effectiveChallanBalance(c)) + '</b></td><td>' + esc(challanStatusLabel(c)) + '</td><td style="white-space:nowrap">' + acts + '</td></tr>';
@@ -11338,14 +11357,14 @@ function renderChallans(){
     var cards = '';
     list.forEach(function(c){
       var bal = effectiveChallanBalance(c, map);
-      var arrSum = (c.arrears || []).reduce(function(t,a){ return t + num(a.amount); }, 0);
-      var arrDetail = (c.arrears || []).map(function(a){ var nm = (a.label && a.label.indexOf('Balance of') !== 0) ? a.label : (a.month || 'Previous'); return nm; }).join(', ');
-      var arrCell = arrSum > 0 ? '<span class="amt">' + rs(arrSum) + '</span>' + (arrDetail ? '<span class="arr-detail" title="' + esc(arrDetail) + '">' + esc(arrDetail) + '</span>' : '') : '-';
+      var arrSum = c.family ? num(c.arrearsTotal) : (c.arrears || []).reduce(function(t,a){ return t + num(a.amount); }, 0);
+      var arrCell = arrSum > 0 ? '<span class="amt">' + rs(arrSum) + '</span>' : '-';
       h += '<tr><td><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '</td><td class="amt">' + esc(c.roll) + '</td><td class="amt">' + rs(c.monthlyFee) + '</td><td>' + arrCell + '</td><td class="amt"><b>' + rs(c.total) + '</b></td><td class="amt">' + rs(c.paid) + '</td><td class="amt">' + rs(c.discount) + '</td><td class="amt"><b>' + rs(bal) + '</b></td><td>' + esc(challanDisplayStatus(c, map)) + '</td><td style="white-space:nowrap">'
-        + (c.status !== 'void' && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
+        + (!isChallanVoided(c) && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
         + '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> <button class="btn small outline" type="button" onclick="downloadChallanPDF(\'' + c.id + '\')">PDF</button> '
-        + (c.status !== 'void' && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
-        + (c.status !== 'void' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>' : '')
+        + (!isChallanVoided(c) && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
+        + (!isChallanVoided(c) && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 && num(c.discount) <= 0 ? '<button class="btn small outline" type="button" title="Recalculate from current students, fees and arrears" onclick="refreshChallan(\'' + c.id + '\')">Refresh</button> ' : '')
+        + (!isChallanVoided(c) && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>' : '')
         + '</td></tr>';
       cards += '<div class="mcard"><div class="mcard-head"><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '<span class="mcard-pill">' + esc(challanDisplayStatus(c, map)) + '</span></div>'
         + '<div class="mcard-row"><span>Roll</span><b>' + esc(c.roll) + '</b></div>'
@@ -11355,10 +11374,11 @@ function renderChallans(){
         + '<div class="mcard-row"><span>Paid</span><b>' + rs(c.paid) + '</b></div>'
         + '<div class="mcard-row"><span>Balance</span><b>' + rs(bal) + '</b></div>'
         + '<div class="mcard-actions">'
-        + (c.status !== 'void' && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
+        + (!isChallanVoided(c) && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
         + '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> <button class="btn small outline" type="button" onclick="downloadChallanPDF(\'' + c.id + '\')">PDF</button> '
-        + (c.status !== 'void' && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
-        + (c.status !== 'void' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>' : '')
+        + (!isChallanVoided(c) && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
+        + (!isChallanVoided(c) && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 && num(c.discount) <= 0 ? '<button class="btn small outline" type="button" title="Recalculate from current students, fees and arrears" onclick="refreshChallan(\'' + c.id + '\')">Refresh</button> ' : '')
+        + (!isChallanVoided(c) && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>' : '')
         + '</div></div>';
     });
     h += '</tbody></table></div>';
@@ -11811,7 +11831,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.65)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.65)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.66)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.66)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -12230,8 +12250,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.65)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.65)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.66)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.66)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12371,7 +12391,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.65)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.66)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12382,26 +12402,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.65)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.66)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.65)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.66)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.65)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.66)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.65)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.66)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12414,7 +12434,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.65)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.66)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12446,7 +12466,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.65)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.66)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12458,7 +12478,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.65)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.66)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12477,19 +12497,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.65)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.66)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.65)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.66)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.65)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.66)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -12875,7 +12895,7 @@ function renderGrSlotOptions(selected){
 /* ---------- v1.4.53: new student flow ---------- */
 var newStudentChallanFlow = null;
 function afterNewStudentSaved(s){
-  var has = fbData.challans.some(function(c){ return c.roll === s.roll && c.month === FB_MONTH && c.status !== 'void'; });
+  var has = fbData.challans.some(function(c){ return c.roll === s.roll && c.month === FB_MONTH && !isChallanVoided(c); });
   var el = $('stNewPrompt'); if(!el) return;
   if(has){ el.style.display = 'none'; setMsg('stCsvMsg', 'Student saved: ' + s.name + ' (' + s.roll + '). They already have a challan for ' + FB_MONTH + '.', 'ok'); return; }
   newStudentChallanFlow = s.roll;
@@ -13098,7 +13118,7 @@ function familyOf(roll){
 }
 function familyChallansFor(roll){
   var r = String(roll || '').toUpperCase();
-  return fbData.challans.filter(function(c){ return c.family && c.status !== 'void' && c.status !== 'closed' && (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === r; }); });
+  return fbData.challans.filter(function(c){ return c.family && !isChallanVoided(c) && c.status !== 'closed' && (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === r; }); });
 }
 function familyChallanForMonth(roll, month){
   var list = familyChallansFor(roll).filter(function(c){ return c.month === month; });
@@ -13394,6 +13414,84 @@ async function saveChallanEdit(){
   setMsg('chMsg', 'Challan updated - new total ' + rs(c.total) + '.', 'ok');
 }
 function cancelChallanEdit(){ editingChallanId = null; $('chEditForm').style.display = 'none'; }
+/* v1.4.66: per-challan Refresh / Recalculate. Senses current students, fees,
+   family members and arrears (voided challans never count) and updates an
+   UNPAID challan in place, keeping its number and month. */
+function challanRefreshPlan(c){
+  if(!c) return {ok:false, msg:'Challan not found.'};
+  if(isChallanVoided(c) || c.status === 'closed') return {ok:false, msg:'A voided or closed challan cannot be refreshed.'};
+  if(num(c.paid) > 0 || num(c.discount) > 0) return {ok:false, msg:'This challan already has a payment or discount recorded - Refresh is blocked so payment history is never destroyed. Reverse the payment first, then Refresh.'};
+  if(isFullyCarried(c)) return {ok:false, msg:'This challan balance was carried forward into a newer challan - refresh or void the newer challan first.'};
+  var oldRolls = c.family ? (c.members || []).map(function(m){ return m.roll; }) : [c.roll];
+  var idx = fbData.challans.indexOf(c);
+  if(idx >= 0) fbData.challans.splice(idx, 1);
+  try{
+    var fam = null;
+    oldRolls.forEach(function(r){ if(!fam) fam = familyOf(r); });
+    var members = fam ? fam.members.slice() : oldRolls.map(function(r){ return studentByRoll(r); }).filter(function(st){ return st && (st.status || 'Active') !== 'Left'; });
+    if(!members.length) return {ok:false, msg:'Every student on this challan has Left. Void this challan instead of refreshing it.'};
+    var rec;
+    if(c.custom && !c.family){
+      var lines = (c.arrears || []).filter(function(a){
+        if(a.label === 'Previous dues' && (fbData.challans || []).some(function(x){ return x.roll === c.roll && x.autoOldDues && isChallanVoided(x); })) return false;
+        if(a.month && (a.label || '').indexOf('Balance of') === 0){
+          var src = (fbData.challans || []).filter(function(x){ return x.roll === c.roll && x.month === a.month && !x.family; });
+          if(src.length && src.every(function(x){ return isChallanVoided(x); })) return false;
+        }
+        return num(a.amount) > 0;
+      });
+      var at = 0; lines.forEach(function(a){ at += num(a.amount); });
+      rec = {family:false, headRoll:'', roll:c.roll, studentName:(studentByRoll(c.roll) || {}).name || c.studentName, members:[], monthlyFee:num(c.monthlyFee), arrears:lines, arrearsTotal:at, total:num(c.monthlyFee) + at};
+    } else if(members.length > 1){
+      var mrecs = members.map(function(m){
+        var arrears = challanArrearsFor(m, c.month);
+        var fee = effectiveFee(m);
+        var arrTotal = 0; arrears.forEach(function(a){ arrTotal += num(a.amount); });
+        return {roll:m.roll, name:m.name, course:m.course || m.className || '', monthlyFee:fee, arrears:arrears, arrearsTotal:arrTotal, total:fee + arrTotal};
+      });
+      var feeT = 0, arrT = 0;
+      mrecs.forEach(function(m){ feeT += num(m.monthlyFee); arrT += num(m.arrearsTotal); });
+      var head = fam ? fam.head : members[0];
+      rec = {family:true, headRoll:head.roll, roll:head.roll, studentName:head.name, members:mrecs, monthlyFee:feeT, arrears:[], arrearsTotal:arrT, total:feeT + arrT};
+    } else {
+      var st = members[0];
+      var arr2 = challanArrearsFor(st, c.month);
+      var at2 = 0; arr2.forEach(function(a){ at2 += num(a.amount); });
+      rec = {family:false, headRoll:'', roll:st.roll, studentName:st.name, members:[], monthlyFee:effectiveFee(st), arrears:arr2, arrearsTotal:at2, total:effectiveFee(st) + at2};
+    }
+    var newRolls = rec.family ? rec.members.map(function(m){ return m.roll; }) : [rec.roll];
+    var changes = [];
+    oldRolls.forEach(function(r){ if(newRolls.indexOf(r) < 0) changes.push('Removed ' + r + ' (Left or no longer in this family)'); });
+    newRolls.forEach(function(r){ if(oldRolls.indexOf(r) < 0) changes.push('Added ' + r); });
+    if(!!c.family !== !!rec.family) changes.push(rec.family ? 'Becomes a family challan' : 'Becomes a single student challan');
+    if(c.family && rec.family && String(c.headRoll || c.roll) !== String(rec.headRoll)) changes.push('Family head becomes ' + rec.studentName + ' (' + rec.headRoll + ')');
+    if(num(c.monthlyFee) !== num(rec.monthlyFee)) changes.push('Monthly fee ' + rs(c.monthlyFee) + ' -> ' + rs(rec.monthlyFee));
+    if(num(c.arrearsTotal) !== num(rec.arrearsTotal)) changes.push('Arrears ' + rs(c.arrearsTotal) + ' -> ' + rs(rec.arrearsTotal) + ' (voided and paid challans do not count)');
+    if(!changes.length && num(c.total) === num(rec.total)) changes.push('No change - challan already matches current students, fees and arrears');
+    return {ok:true, rec:rec, changes:changes, oldTotal:num(c.total), newTotal:num(rec.total)};
+  } finally {
+    if(idx >= 0) fbData.challans.splice(idx, 0, c);
+  }
+}
+async function refreshChallan(id){
+  var c = fbData.challans.find(function(x){ return x.id === id; });
+  if(!c){ showToast('Challan not found.', 'err'); return; }
+  var plan = challanRefreshPlan(c);
+  if(!plan.ok){ showToast(plan.msg, 'err', 7000); return; }
+  if(plan.newTotal <= 0){ showToast('Refresh would make this challan Rs 0. Void it instead if nothing is owed.', 'err', 7000); return; }
+  var text = 'Refresh challan for ' + (c.studentName || c.roll) + ' (' + c.month + ')?\n\n' + plan.changes.join('\n') + '\n\nTotal: ' + rs(plan.oldTotal) + ' -> ' + rs(plan.newTotal) + '\nChallan number and month stay the same.';
+  if(!confirm(text)) return;
+  if(!fbNeedLive()) return;
+  var upd = {family:!!plan.rec.family, headRoll:plan.rec.headRoll || '', roll:plan.rec.roll, studentName:plan.rec.studentName, members:plan.rec.members || [], monthlyFee:num(plan.rec.monthlyFee), arrears:plan.rec.arrears || [], arrearsTotal:num(plan.rec.arrearsTotal), total:num(plan.rec.total), status:'unpaid'};
+  try{
+    await fb.db.collection('academy_challans').doc(c.id).update(upd);
+    Object.keys(upd).forEach(function(k){ c[k] = upd[k]; });
+    auditLog('challan', 'Challan refreshed for ' + c.studentName + ' (' + c.month + '): ' + rs(plan.oldTotal) + ' -> ' + rs(plan.newTotal) + '. ' + plan.changes.join('; '), 'challan', c.id);
+    renderChallans(); renderChallanManager(); try{ renderStudentChallanHistory(); }catch(e2){} renderAdminFinance();
+    showToast('Challan refreshed - new total ' + rs(c.total) + '.', 'ok');
+  }catch(e){ showToast('Could not refresh: ' + fbErrText(e), 'err', 7000); }
+}
+
 
 
 /* ---------- v1.4.53: students per fee period ---------- */
@@ -13438,7 +13536,7 @@ function migrationPlan(students, challans, oldPeriod, newPeriod){
     out.students.push({roll:st.roll, old_dues:studentDue(st)});
   });
   challans.forEach(function(c){
-    if(periodOf(c) === oldPeriod && c.status !== 'void' && c.status !== 'closed') out.closedChallanIds.push(c.id);
+    if(periodOf(c) === oldPeriod && !isChallanVoided(c) && c.status !== 'closed') out.closedChallanIds.push(c.id);
   });
   return out;
 }
@@ -13958,7 +14056,7 @@ function renderFeeDetailGrid(st){
 function challanCoveredRolls(month, challans){
   var covered = {};
   (challans || []).forEach(function(c){
-    if(!c || c.month !== month || c.status === 'void' || c.status === 'closed') return;
+    if(!c || c.month !== month || isChallanVoided(c) || c.status === 'closed') return;
     if(c.roll) covered[String(c.roll).toUpperCase()] = c;
     (c.members || []).forEach(function(m){ if(m && m.roll) covered[String(m.roll).toUpperCase()] = c; });
   });
@@ -13993,7 +14091,7 @@ function challanNotGeneratedFor(month, challans, students){
   return out;
 }
 function challanSummaryFor(month, challans, students){
-  var list = (challans || []).filter(function(c){ return c.month === month && c.status !== 'void' && c.status !== 'closed'; });
+  var list = (challans || []).filter(function(c){ return c.month === month && !isChallanVoided(c) && c.status !== 'closed'; });
   var active = (students || []).filter(function(st){ return (st.status || 'Active') !== 'Left'; });
   var covered = challanCoveredRolls(month, challans);
   var gen = active.filter(function(st){ return !!covered[String(st.roll || '').toUpperCase()]; }).length;
