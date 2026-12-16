@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.62">
+<meta name="app-version" content="1.4.63">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -188,6 +188,22 @@ footer b{color:#fff}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease,filter .3s ease}
 .tabs button:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 4px 14px rgba(11,61,145,.18)}
 .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+/* v1.4.63: global data loading overlay - never show zero stats before fetch */
+#fsccLoading{position:fixed;inset:0;z-index:9999;background:rgba(238,242,248,.97);display:none;align-items:center;justify-content:center;padding:20px}
+#fsccLoading.on{display:flex}
+#fsccLoading .box{background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(11,61,145,.18);padding:34px 40px;text-align:center;max-width:420px;width:100%}
+.fscc-spin{width:54px;height:54px;margin:0 auto 16px;border-radius:50%;border:6px solid #dbeafe;border-top-color:#0b3d91;animation:fsccSpin .8s linear infinite}
+@keyframes fsccSpin{to{transform:rotate(360deg)}}
+#fsccLoading h3{margin:0 0 6px;color:#0b3d91}
+#fsccLoading p{margin:0;color:#5b6b82}
+#fsccLoading .err{color:#b42318;font-weight:700}
+#fsccLoading .btns{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* v1.4.63: teacher portal tabs + subject share chips */
+#teacherTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
+#teacherTabs button{white-space:nowrap;flex:0 0 auto}
+.tc-pct-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.tc-pct-chip{background:linear-gradient(135deg,#0b3d91,#0aa5a0);color:#fff;border-radius:12px;padding:10px 16px;font-weight:700;box-shadow:0 2px 8px rgba(11,61,145,.18)}
+.tc-pct-chip b{color:#ffd24d;font-size:1.15rem}
 .atab{display:none}
 .atab.on{display:block}
 .admin-row{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
@@ -1068,18 +1084,23 @@ table{min-width:520px}
 <div class="modal-box wide portal-box">
 <div class="portal-head"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Teacher Panel</h3><p>Future Star Computer &amp; Tuition Center, Shahdadpur</p></div><button class="btn small outline" id="tcLogoutBtn" type="button">Log out</button><button class="dash-close" id="tcBackBtn" type="button" title="Back to Website">&#10005;</button></div>
 <div class="portal-body">
-<div class="portal-back" style="display:none;margin-bottom:10px"><button class="btn small outline" type="button" onclick="portalHome('teacherPanel')">&larr; Back to Dashboard</button></div>
-<div id="teacherPanelBody" style="margin-top:4px"></div>
 <div class="tabs" id="teacherTabs">
-<button type="button" data-ttab="att" class="on">Attendance</button>
+<button type="button" data-ttab="dash" class="on">Dashboard</button>
+<button type="button" data-ttab="att">Attendance</button>
 <button type="button" data-ttab="students">My Students</button>
+<button type="button" data-ttab="pay">Fees / My Pay</button>
 <button type="button" data-ttab="homework">Homework &amp; Tests</button>
-<button type="button" data-ttab="results">Results</button>
-<button type="button" data-ttab="marks">Marks Entry</button>
+<button type="button" data-ttab="exam">Marks Entry &amp; Exam</button>
 <button type="button" data-ttab="fee">Collect Fee</button>
 <button type="button" data-ttab="pw">Change Password</button>
 </div>
-<div class="atab on" id="ttab-att">
+<div class="atab on" id="ttab-dash">
+<div id="teacherPanelBody" style="margin-top:4px"></div>
+</div>
+<div class="atab" id="ttab-pay">
+<div id="teacherPayBody" style="margin-top:4px"></div>
+</div>
+<div class="atab" id="ttab-att">
 <div class="set-card acc-blue">
 <h4 style="margin-top:0">Mark Attendance</h4>
 <div class="form-grid">
@@ -1149,7 +1170,7 @@ table{min-width:520px}
 </div>
 </div>
 
-<div class="atab" id="ttab-results">
+<div class="atab" id="ttab-exam">
 <div class="set-card acc-purple">
 <h4 style="margin-top:0">Results - My Students</h4>
 <p class="note" style="margin-top:0">Pick an exam and a group, then print the whole result on one page. Percentages and positions are calculated automatically.</p>
@@ -1159,9 +1180,6 @@ table{min-width:520px}
 </div>
 <div id="tResBody" style="margin-top:10px"></div>
 </div>
-</div>
-
-<div class="atab" id="ttab-marks">
 <div class="set-card acc-green">
 <h4 style="margin-top:0">Marks Entry - My Subjects</h4>
 <p class="note" style="margin-top:0">Enter marks for exams in your own subjects. Students see marks only after the admin publishes them.</p>
@@ -2165,7 +2183,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.62 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.63 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2233,8 +2251,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.62" stamp. */
-var APP_VERSION = '1.4.62';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.63" stamp. */
+var APP_VERSION = '1.4.63';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -2337,6 +2355,63 @@ function loadData(){
   return clone(DEFAULT_DATA);
 }
 var data = loadData();
+/* v1.4.63: global loading state. Panels must never show zero stats or empty
+   lists before Firestore data arrives (Sajjad screenshot: Generated 0,
+   Not-Generated 90 while challans were still fetching). */
+var fsccLoad = {site:false, students:false, finance:false, financeNeeded:false, own:true, ownPending:0, error:'', dismissed:false, since:Date.now(), timer:null};
+function fsccPanelOpen(){
+  var ids = ['adminPanel','teacherPanel','studentPanel','parentPanel'];
+  for(var i=0;i<ids.length;i++){ var el=document.getElementById(ids[i]); if(el && el.classList.contains('open')) return ids[i]; }
+  return '';
+}
+function fsccDataReady(){
+  if(typeof fb === 'undefined') return false;
+  if(fb.offline) return true;
+  if(!fb.ready) return false;
+  if(!fsccLoad.site || !fsccLoad.students) return false;
+  if((fb.role === 'admin' || fb.role === 'teacher') && !fsccLoad.finance) return false;
+  if((typeof currentStudent !== 'undefined' && currentStudent) || (typeof currentParent !== 'undefined' && currentParent)){ if(!fsccLoad.own) return false; }
+  return true;
+}
+function fsccLoadingEl(){
+  var el = document.getElementById('fsccLoading');
+  if(el) return el;
+  el = document.createElement('div'); el.id = 'fsccLoading';
+  el.innerHTML = '<div class="box"><div class="fscc-spin"></div><h3>Loading...</h3><p>Please wait, academy data is loading.</p></div>';
+  document.body.appendChild(el);
+  return el;
+}
+function fsccUpdateLoading(){
+  try{
+    var panel = fsccPanelOpen();
+    var el = fsccLoadingEl();
+    if(!panel || fsccLoad.dismissed || fsccDataReady()){ el.classList.remove('on'); el.innerHTML=''; if(fsccLoad.timer){ clearTimeout(fsccLoad.timer); fsccLoad.timer=null; } return; }
+    el.classList.add('on');
+    if(fsccLoad.error){
+      el.innerHTML = '<div class="box"><h3>Data could not load</h3><p class="err">' + esc(fsccLoad.error) + '</p><p>Numbers are hidden so you do not see wrong information.</p><div class="btns"><button class="btn" type="button" onclick="location.reload()">Retry</button><button class="btn outline" type="button" onclick="fsccLoad.dismissed=true;fsccUpdateLoading()">Continue anyway</button></div></div>';
+      return;
+    }
+    el.innerHTML = '<div class="box"><div class="fscc-spin"></div><h3>Loading...</h3><p>Please wait, academy data is loading.</p></div>';
+    if(!fsccLoad.timer){
+      fsccLoad.timer = setTimeout(function(){
+        fsccLoad.timer = null;
+        if(!fsccDataReady() && !fsccLoad.error){ fsccLoad.error = 'Loading is taking too long. Please check your internet connection and retry.'; fsccUpdateLoading(); }
+      }, 25000);
+    }
+  }catch(e){}
+}
+function fsccMarkLoaded(part){
+  if(part === 'site') fsccLoad.site = true;
+  if(part === 'students') fsccLoad.students = true;
+  if(part === 'finance') fsccLoad.finance = true;
+  fsccUpdateLoading();
+}
+function fsccOwnStart(n){ fsccLoad.own = false; fsccLoad.ownPending = n; fsccUpdateLoading(); }
+function fsccOwnDone(){ fsccLoad.ownPending = Math.max(0, fsccLoad.ownPending - 1); if(fsccLoad.ownPending === 0) fsccLoad.own = true; fsccUpdateLoading(); }
+function fsccMarkLoadError(msg){
+  if(!fsccLoad.error) fsccLoad.error = msg || 'Could not load live data.';
+  fsccUpdateLoading();
+}
 if(!data.timeSlots) data.timeSlots = [];
 if(!data.deletedTimeSlotIds) data.deletedTimeSlotIds = [];
 if(!data.deletedSlotEntryKeys) data.deletedSlotEntryKeys = [];
@@ -3140,7 +3215,7 @@ function setPortalOpen(on){ document.body.classList.toggle('portal-open', !!on);
 function syncPortalOpen(){ var open = PORTAL_IDS.some(function(id){ var el = $(id); return el && el.classList.contains('open'); }); setPortalOpen(open); }
 function lockBodyScroll(){ setPortalOpen(true); }
 function unlockBodyScroll(){ syncPortalOpen(); }
-function openModal(id){ $(id).classList.add('open'); if(id === 'adminPanel' || id === 'teacherPanel' || id === 'studentPanel' || id === 'parentPanel'){ lockBodyScroll(); scrollPanelToTop(); if(id !== 'adminPanel'){ portalViews[id] = ''; applyPortalView(id); } } if(id === 'adminPanel' && window.innerWidth <= 900) showAdminMenu(); }
+function openModal(id){ $(id).classList.add('open'); if(typeof fsccUpdateLoading === 'function') setTimeout(fsccUpdateLoading, 0); if(id === 'adminPanel' || id === 'teacherPanel' || id === 'studentPanel' || id === 'parentPanel'){ lockBodyScroll(); scrollPanelToTop(); if(id !== 'adminPanel'){ portalViews[id] = ''; applyPortalView(id); } } if(id === 'adminPanel' && window.innerWidth <= 900) showAdminMenu(); }
 function closeModal(id){ $(id).classList.remove('open'); unlockBodyScroll(); }
 /* v1.4.53: portal navigation is real page-switching, not scrolling. Each
    portal has a home view (its dashboard) and one section view at a time -
@@ -3163,17 +3238,19 @@ function applyPortalView(panelId){
   var secId = portalViews[panelId] || '';
   var home = !secId;
   if(panelId === 'teacherPanel'){
-    var body = $('teacherPanelBody');
-    if(body) body.style.display = home ? '' : 'none';
-    var tabs = $('teacherTabs');
-    if(tabs) tabs.style.display = home ? '' : 'none';
+    /* v1.4.63: clean tabbed teacher portal - tabs always on top, Dashboard
+       is the home pane, exactly one pane visible at a time. */
+    var want = home ? 'ttab-dash' : secId;
+    if(!$(want)) want = 'ttab-dash';
     document.querySelectorAll('#teacherPanel .atab').forEach(function(pane){
-      pane.style.display = home ? ((pane.id === 'ttab-att') ? '' : 'none') : ((pane.id === secId) ? '' : 'none');
-      pane.classList.toggle('on', home ? (pane.id === 'ttab-att') : (pane.id === secId));
+      var show = (pane.id === want);
+      pane.style.display = show ? '' : 'none';
+      pane.classList.toggle('on', show);
     });
     document.querySelectorAll('#teacherTabs button').forEach(function(x){
-      x.classList.toggle('on', home ? (x.getAttribute('data-ttab') === 'att') : (x.getAttribute('data-ttab') === secId.replace('ttab-', '')));
+      x.classList.toggle('on', x.getAttribute('data-ttab') === want.replace('ttab-', ''));
     });
+    home = (want === 'ttab-dash');
   } else {
     var dash = $(panelId === 'studentPanel' ? 'studentDash' : 'parentDash');
     if(dash){
@@ -5067,6 +5144,7 @@ function renderAll(){
   if($('adminPanel').classList.contains('open')) renderAdminAll();
   if(currentStudent && $('studentPanel').classList.contains('open')) renderStudentDash();
   if(currentTeacher && $('teacherPanel').classList.contains('open')) renderTeacherPanel();
+  if(typeof fsccUpdateLoading === 'function') fsccUpdateLoading();
 }
 /* ================= v1.2 - Firebase core ================= */
 var FB_CONFIG = {apiKey:'AIzaSyD_ubNsHJJjUp0cYzwJd8LRzSQXN0r1FX0', authDomain:'fscc-academy.firebaseapp.com', projectId:'fscc-academy', storageBucket:'fscc-academy.firebasestorage.app', messagingSenderId:'899357336121', appId:'1:899357336121:web:17c8345a06041dfacf63e8'};
@@ -5482,7 +5560,8 @@ function fbLoadSite(){
   fb.db.collection('academy_settings').doc('site').onSnapshot(function(doc){
     if(doc.exists){ var _sd = doc.data(); if(_sd.groups) fb._lastDocGroups = JSON.parse(JSON.stringify(_sd.groups)); applySiteDoc(_sd); }
     else { fb.siteReady = true; }
-  }, function(){ fb.siteReady = true; });
+    fsccMarkLoaded('site');
+  }, function(e){ fb.siteReady = true; fsccMarkLoaded('site'); fsccMarkLoadError('Academy settings could not load. ' + fbErrText(e)); });
 }
 function fbLoadStudents(){
   if(!fb.db) return;
@@ -5492,11 +5571,11 @@ function fbLoadStudents(){
     list = list.filter(function(s){ return !s.sample; });
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
-    fbData.studentsLoaded = true;
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.62)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.62)'); } }
+    fbData.studentsLoaded = true; fsccMarkLoaded('students');
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.63)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.63)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
-  }, function(){});
+  }, function(e){ fsccMarkLoaded('students'); fsccMarkLoadError('Students could not load. ' + fbErrText(e)); });
 }
 /* v1.4.53: contacts merge - academy_contacts holds the real phones. The merge used to
    run only from the students snapshot when the role was already known; auth can resolve
@@ -5923,11 +6002,12 @@ async function submitLeave(){
 }
 function fbLoadParentOwn(rolls){
   if(!fb.db) return;
+  fsccOwnStart(rolls.length * 2);
   rolls.forEach(function(roll){
-    fb.db.collection('academy_payments').where('student_roll_no', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.payments.some(function(x){ return x.id === o.id; })) fbData.payments.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
+    fb.db.collection('academy_payments').where('student_roll_no', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.payments.some(function(x){ return x.id === o.id; })) fbData.payments.push(o); }); if(currentParent) renderParentDash(); }).catch(function(e){ fsccMarkLoadError('Payments could not load. ' + fbErrText(e)); }).then(fsccOwnDone);
     fb.db.collection('academy_advances').where('student_roll_no', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.advances.some(function(x){ return x.id === o.id; })) fbData.advances.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
     fb.db.collection('academy_attendance').where('student_roll_no', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.attendance.some(function(x){ return x.id === o.id; })) fbData.attendance.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
-    fb.db.collection('academy_challans').where('roll', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.challans.some(function(x){ return x.id === o.id; })) fbData.challans.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
+    fb.db.collection('academy_challans').where('roll', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.challans.some(function(x){ return x.id === o.id; })) fbData.challans.push(o); }); if(currentParent) renderParentDash(); }).catch(function(e){ fsccMarkLoadError('Challans could not load. ' + fbErrText(e)); }).then(fsccOwnDone);
     fb.db.collection('academy_leaves').where('roll', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.leaves.some(function(x){ return x.id === o.id; })) fbData.leaves.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
     fb.db.collection('academy_daily_topics').where('roll', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.topics.some(function(x){ return x.id === o.id; })) fbData.topics.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
     fb.db.collection('academy_homework').where('targetRoll', '==', roll).get().then(function(snap){ snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.homework.some(function(x){ return x.id === o.id; })) fbData.homework.push(o); }); if(currentParent) renderParentDash(); }).catch(function(){});
@@ -6035,7 +6115,7 @@ async function fbLoadFinance(){
      changed. No money maths touched. */
   if(!fb.db || (fb.role !== 'admin' && fb.role !== 'teacher')) return;
   if(fb._finLoading) return;
-  fb._finLoading = true;
+  fb._finLoading = true; fsccLoad.financeNeeded = true; if(typeof fsccUpdateLoading === 'function') fsccUpdateLoading();
   var _finFailed = [];
   async function _finGet(coll, fn){
     try{ return await fn(); }
@@ -6086,6 +6166,8 @@ async function fbLoadFinance(){
     }
   } finally {
     fb._finLoading = false;
+    if(_finFailed.length){ fsccMarkLoaded('finance'); fsccMarkLoadError('Some live data could not load (' + _finFailed.join(', ') + ').'); }
+    else fsccMarkLoaded('finance');
     try{
       if(isAdminSession()){ renderAdminFinance(); renderDashboard(); renderUsers(); renderActivityLog(); renderRoles(); renderRolesPermissions(); }
       else if(fb.role === 'teacher'){ renderTeacherPanel(); }
@@ -9484,12 +9566,12 @@ function applyTeacherFeePermission(){
   var tab = $('ttab-fee');
   var wasOn = !!(tab && tab.classList && tab.classList.contains('on'));
   if(btn){ btn.style.display = allowed ? '' : 'none'; if(!allowed && btn.classList) btn.classList.remove('on'); }
-  if(tab){ tab.style.display = allowed ? '' : 'none'; if(!allowed && tab.classList) tab.classList.remove('on'); }
+  if(tab && !allowed){ tab.style.display = 'none'; if(tab.classList) tab.classList.remove('on'); }
   if(!allowed && wasOn){
     var attBtn = null;
-    try{ attBtn = document.querySelector('#teacherTabs button[data-ttab="att"]'); }catch(e){ attBtn = null; }
+    try{ attBtn = document.querySelector('#teacherTabs button[data-ttab="dash"]'); }catch(e){ attBtn = null; }
     if(attBtn && attBtn.classList) attBtn.classList.add('on');
-    var attTab = $('ttab-att');
+    var attTab = $('ttab-dash');
     if(attTab && attTab.classList) attTab.classList.add('on');
   }
 }
@@ -9928,6 +10010,18 @@ function currentTeacherRecord(){
   });
   return byUid || byPhone || null;
 }
+/* v1.4.63: subject share % chips, read from the configured share rules
+   (shareRules, else defaults) - display only. */
+function teacherSubjectPctHTML(t){
+  var subs = (t.subjects && t.subjects.length ? t.subjects : [t.subject || t.course || '']).filter(Boolean);
+  if(!subs.length) return '';
+  var chips = subs.map(function(name){
+    var pct = estTeacherPct(name);
+    return '<div class="tc-pct-chip">' + esc(name) + ': <b>' + (pct > 0 ? pct + '%' : 'share not set') + '</b></div>';
+  }).join('');
+  return '<div class="portal-section"><h4>My Subject Share</h4><div class="tc-pct-row">' + chips + '</div>'
+    + '<p class="kv-hint">This is the percentage of your subject fees that you receive.</p></div>';
+}
 function renderTeacherPanel(){
   if(!currentTeacher) return;
   var t = currentTeacher;
@@ -9971,15 +10065,20 @@ function renderTeacherPanel(){
       html += '<div class="card slot"><div class="t">' + esc(fmtTime12(x.start)) + ' - ' + esc(fmtTime12(x.end)) + ' · ' + esc(x.subject) + '</div><div class="meta">' + esc(x.section) + (x.group ? ' · ' + esc(x.group) : '') + '</div></div>';
     });
     html += '</div>'
-      + '<div class="portal-section"><h3 style="margin-top:0;color:var(--blue)">My Pay - ' + FB_MONTH + '</h3>'
-      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Expected share this month (your subject fees on generated challans)</td><td>' + rs(expected) + '</td></tr><tr><td>Share due from collected fees</td><td>' + rs(due) + '</td></tr><tr><td>Share paid to you</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Balance to receive (collected)</td><td>' + rs(due - paid) + '</td></tr></tbody></table></div>'
-      + '<p class="kv-hint">Expected share is what you will earn when your students pay this month\'s challans. Share due grows as fees are collected. The admin pays you and records it here.</p></div>'
-      + '<div class="portal-section"><h4>My Fees</h4>' + teacherStudentFeesHTML(t) + '</div>'
+      + teacherSubjectPctHTML(t)
       + '<div class="portal-section"><button class="btn" type="button" onclick="openTeacherDetails()">My Details</button></div>'
       + '<div class="tt-modal" id="tcDetailsModal" style="display:none" onclick="if(event.target===this)closeTeacherDetails()"><div class="tt-modal-box wide" style="max-height:92vh;overflow:auto">'
       + '<div style="display:flex;justify-content:flex-end"><button class="btn small outline" type="button" onclick="closeTeacherDetails()">Close</button></div>'
       + teacherDetailsHTML(t) + '</div></div>';
     el.innerHTML = html;
+  }
+  var payEl = $('teacherPayBody');
+  if(payEl){
+    payEl.innerHTML = teacherSubjectPctHTML(t)
+      + '<div class="portal-section"><h3 style="margin-top:0;color:var(--blue)">My Pay - ' + FB_MONTH + '</h3>'
+      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Expected share this month (your subject fees on generated challans)</td><td>' + rs(expected) + '</td></tr><tr><td>Share due from collected fees</td><td>' + rs(due) + '</td></tr><tr><td>Share paid to you</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Balance to receive (collected)</td><td>' + rs(due - paid) + '</td></tr></tbody></table></div>'
+      + '<p class="kv-hint">Expected share is what you will earn when your students pay this month\'s challans. Share due grows as fees are collected. The admin pays you and records it here.</p></div>'
+      + '<div class="portal-section"><h4>My Fees</h4>' + teacherStudentFeesHTML(t) + '</div>';
   }
   bindPhotoUpload('myTcPhotoFile', 'myTcPhoto', 'myTcPhotoPrev', 'myTcPhotoNote');
   renderTeacherStudents();
@@ -11454,10 +11553,11 @@ function studentFeeHTML(st, pfx){
 /* ---------- v1.2 event bindings ---------- */
 function fbLoadStudentOwn(roll){
   if(!fb.db) return;
+  fsccOwnStart(2);
   fb.db.collection('academy_payments').where('student_roll_no', '==', roll).get().then(function(snap){
     snap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.payments.push(o); });
     if(currentStudent) renderStudentDash();
-  }).catch(function(){});
+  }).catch(function(e){ fsccMarkLoadError('Payments could not load. ' + fbErrText(e)); }).then(fsccOwnDone);
   fb.db.collection('academy_advances').where('student_roll_no', '==', roll).get().then(function(snap){
     snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.advances.some(function(x){ return x.id === o.id; })) fbData.advances.push(o); });
     if(currentStudent) renderStudentDash();
@@ -11487,7 +11587,7 @@ function fbLoadStudentOwn(roll){
   fb.db.collection('academy_challans').where('roll', '==', roll).get().then(function(snap){
     snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.challans.some(function(x){ return x.id === o.id; })) fbData.challans.push(o); });
     if(currentStudent) renderStudentDash();
-  }).catch(function(){});
+  }).catch(function(e){ fsccMarkLoadError('Challans could not load. ' + fbErrText(e)); }).then(fsccOwnDone);
   fb.db.collection('academy_daily_topics').where('roll', '==', roll).get().then(function(snap){
     snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(!fbData.topics.some(function(x){ return x.id === o.id; })) fbData.topics.push(o); });
     if(currentStudent) renderStudentDash();
@@ -11656,7 +11756,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.62)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.62)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.63)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.63)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -12075,8 +12175,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.62)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.62)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.63)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.63)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12216,7 +12316,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.62)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.63)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12227,26 +12327,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.62)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.63)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.62)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.63)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.62)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.63)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.62)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.63)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12259,7 +12359,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.62)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.63)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12291,7 +12391,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.62)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.63)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12303,7 +12403,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.62)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.63)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12322,19 +12422,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.62)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.63)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.62)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.63)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.62)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.63)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
