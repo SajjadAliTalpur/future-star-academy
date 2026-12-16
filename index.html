@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.61">
+<meta name="app-version" content="1.4.62">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -753,14 +753,18 @@ table{min-width:520px}
 .ch-copy .ch-logo img{width:52px;height:52px}
 .ch-copy .ch-school{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-style:italic;font-size:1.05rem;text-align:center;margin:4px 0 2px}
 .ch-copy .ch-cell{text-align:center;font-size:.78rem;color:#333;margin:0 0 6px}
-.ch-copy h3.ch-title{text-align:center;font-size:.9rem;margin:6px 0;border-top:1px solid #1a2a44;border-bottom:1px solid #1a2a44;padding:3px 0;overflow:hidden}
-.ch-copy h3.ch-title .copy-tag{float:right;font-size:.76rem;font-weight:600}
+.ch-copy h3.ch-title{display:flex;justify-content:space-between;align-items:center;gap:6px;text-align:left;font-size:.9rem;margin:6px 0;border-top:1px solid #1a2a44;border-bottom:1px solid #1a2a44;padding:3px 0;box-sizing:border-box}
+.ch-copy h3.ch-title .copy-tag{font-size:.72rem;font-weight:600;white-space:nowrap}
 .ch-dateboxes{display:flex;margin:6px 0}
 .ch-dateboxes>div{flex:1 1 0;min-width:0;border:1px solid #1a2a44;padding:3px 6px;text-align:center;font-size:.76rem;overflow-wrap:break-word}
 .ch-dateboxes b{display:block;font-size:.85rem}
 .ch-dateboxes .exp b{color:#c00}
-.ch-copy table{width:100%;border-collapse:collapse;margin:8px 0;table-layout:fixed}
-.ch-copy td:nth-child(2),.ch-copy th:nth-child(2){width:30%;white-space:nowrap;text-align:right}
+.ch-copy table{width:100%;max-width:100%;min-width:0 !important;border-collapse:collapse;margin:8px 0;table-layout:fixed;box-sizing:border-box}
+.ch-copy col.ch-col-fee{width:68%}
+.ch-copy col.ch-col-amt{width:32%}
+.ch-copy th,.ch-copy td{box-sizing:border-box;min-width:0}
+.ch-copy td:nth-child(2),.ch-copy th:nth-child(2){width:32%;white-space:nowrap;text-align:right}
+.ch-copy td:first-child,.ch-copy th:first-child{width:68%}
 .ch-copy td:first-child{overflow-wrap:break-word;word-break:break-word}
 .ch-family-note{margin:8px 0 0;padding:7px 9px;border:1px solid #b9cbe4;background:#eef4ff;border-radius:6px;font-size:.78rem;line-height:1.45;overflow-wrap:break-word}
 .ch-copy tr.ch-arrears td{background:#fdecec;color:#8a1f2d;font-weight:700}
@@ -780,15 +784,25 @@ table{min-width:520px}
 @page{size:A4;margin:10mm}
 #printArea.challan .challan-print{page-break-inside:avoid;break-inside:avoid}
 #printArea.challans-all .challan-print{height:auto;max-height:none;overflow:visible}
-#printArea.challans-all .ch-copy{font-size:.68rem;line-height:1.3;padding:7px 9px}
-#printArea.challans-all .ch-copy .ch-logo img{width:34px;height:34px}
+#printArea.challans-all .ch-copy{font-size:.64rem;line-height:1.25;padding:5px 8px}
+#printArea.challans-all .ch-family-note{font-size:.62rem;padding:4px 6px;margin-top:4px;line-height:1.3}
+#printArea.challans-all .ch-dateboxes{margin:3px 0}
+#printArea.challans-all .ch-student-info{margin:3px 0;line-height:1.35}
+#printArea.challans-all .ch-copy .ch-logo img{width:26px;height:26px}
+#printArea.challans-all .ch-copy .ch-logo-fallback{width:26px;height:26px;font-size:.55rem}
 #printArea.challans-all .ch-copy .ch-school{font-size:.85rem;margin:2px 0 0}
 #printArea.challans-all .ch-copy .ch-cell{margin:0 0 3px}
 #printArea.challans-all .ch-copy h3.ch-title{font-size:.8rem;margin:4px 0;padding:2px 0}
-#printArea.challans-all .ch-copy td,#printArea.challans-all .ch-copy th{padding:2px 5px;font-size:.68rem}
+#printArea.challans-all .ch-copy td,#printArea.challans-all .ch-copy th{padding:1px 5px;font-size:.64rem}
 #printArea.challans-all .ch-copy table{margin:5px 0}
-#printArea.challans-all .ch-copy .ch-instr{font-size:.66rem;margin:4px 0;line-height:1.35}
-#printArea.challans-all .ch-copy .ch-sign{margin-top:6px}
+#printArea.challans-all .ch-copy .ch-instr{font-size:.6rem;margin:3px 0;line-height:1.3;padding:4px 6px}
+#printArea.challans-all .ch-copy .ch-sign{margin-top:4px}
+#printArea.challans-all .ch-copy .sig-line{height:14px}
+#printArea.challans-all .ch-copy .ch-school{font-size:.78rem}
+#printArea.challans-all .ch-copy h3.ch-title{font-size:.72rem;margin:3px 0}
+#printArea.challans-all .ch-dateboxes>div{padding:2px 4px;font-size:.62rem}
+#printArea.challans-all .ch-dateboxes b{font-size:.68rem}
+#printArea.challans-all .ch-copy table{margin:4px 0}
 #printArea.challans-all .ch-copy .ch-barcode{margin-top:4px}
 #printArea.challans-all .ch-copy .ch-barcode span{height:20px !important}
 #printArea.challans-all .ch-copy .ch-printed{margin-top:2px;font-size:.64rem}
@@ -1210,7 +1224,7 @@ table{min-width:520px}
 <div id="adminCardMenu"></div>
 <div class="atab" id="atab-module">
 <div class="atab-title" id="edapModTitle">Student Management</div>
-<div class="edap-modpage" data-modpage="students" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="students"><span class="material-symbols-outlined">school</span>Student Information<span class="fav" data-fav="students" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="groups"><span class="material-symbols-outlined">group</span>Groups<span class="fav" data-fav="groups" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Activities</h4><button type="button" class="edap-modlink" data-atab="leaves"><span class="material-symbols-outlined">event_busy</span>Leaves<span class="fav" data-fav="leaves" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="academics" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="timetable"><span class="material-symbols-outlined">schedule</span>Timetable<span class="fav" data-fav="timetable" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="subjects"><span class="material-symbols-outlined">subject</span>Subjects<span class="fav" data-fav="subjects" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="attendance"><span class="material-symbols-outlined">fact_check</span>Attendance<span class="fav" data-fav="attendance" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Exams &amp; Results</h4><button type="button" class="edap-modlink" data-atab="homework"><span class="material-symbols-outlined">assignment</span>Homework<span class="fav" data-fav="homework" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="exams"><span class="material-symbols-outlined">quiz</span>Exams<span class="fav" data-fav="exams" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="results"><span class="material-symbols-outlined">grade</span>Results<span class="fav" data-fav="results" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="topics"><span class="material-symbols-outlined">edit_note</span>Daily Topics<span class="fav" data-fav="topics" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="finance" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="fees"><span class="material-symbols-outlined">payments</span>Finance<span class="fav" data-fav="fees" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="feecollect"><span class="material-symbols-outlined">point_of_sale</span>Fee Collection<span class="fav" data-fav="feecollect" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="challans"><span class="material-symbols-outlined">request_quote</span>Challans<span class="fav" data-fav="challans" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="receipts"><span class="material-symbols-outlined">receipt_long</span>Receipts<span class="fav" data-fav="receipts" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Staff Pay &amp; Expenses</h4><button type="button" class="edap-modlink" data-atab="teacherpay"><span class="material-symbols-outlined">account_balance_wallet</span>Teacher Pay<span class="fav" data-fav="teacherpay" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="expenses"><span class="material-symbols-outlined">receipt</span>Expenses<span class="fav" data-fav="expenses" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Reports</h4><button type="button" class="edap-modlink" data-atab="reports"><span class="material-symbols-outlined">bar_chart</span>Reports<span class="fav" data-fav="reports" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="staff" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="teachers"><span class="material-symbols-outlined">person</span>Teachers<span class="fav" data-fav="teachers" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="users"><span class="material-symbols-outlined">manage_accounts</span>Users &amp; IDs<span class="fav" data-fav="users" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="communication" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="announcements"><span class="material-symbols-outlined">campaign</span>Announcements<span class="fav" data-fav="announcements" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="notes"><span class="material-symbols-outlined">description</span>Notes<span class="fav" data-fav="notes" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="videos"><span class="material-symbols-outlined">play_circle</span>Videos<span class="fav" data-fav="videos" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="setup" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="settings"><span class="material-symbols-outlined">settings</span>Settings<span class="fav" data-fav="settings" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="activity"><span class="material-symbols-outlined">history</span>Activity Log<span class="fav" data-fav="activity" title="Favourite">&#9734;</span></button></div></div></div></div>
+<div class="edap-modpage" data-modpage="students" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="students"><span class="material-symbols-outlined">school</span>Student Information<span class="fav" data-fav="students" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="groups"><span class="material-symbols-outlined">group</span>Groups<span class="fav" data-fav="groups" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Activities</h4><button type="button" class="edap-modlink" data-atab="leaves"><span class="material-symbols-outlined">event_busy</span>Leaves<span class="fav" data-fav="leaves" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="academics" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="timetable"><span class="material-symbols-outlined">schedule</span>Timetable<span class="fav" data-fav="timetable" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="subjects"><span class="material-symbols-outlined">subject</span>Subjects<span class="fav" data-fav="subjects" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="attendance"><span class="material-symbols-outlined">fact_check</span>Attendance<span class="fav" data-fav="attendance" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Exams &amp; Results</h4><button type="button" class="edap-modlink" data-atab="homework"><span class="material-symbols-outlined">assignment</span>Homework<span class="fav" data-fav="homework" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="exams"><span class="material-symbols-outlined">quiz</span>Exams<span class="fav" data-fav="exams" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="results"><span class="material-symbols-outlined">grade</span>Results<span class="fav" data-fav="results" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="topics"><span class="material-symbols-outlined">edit_note</span>Daily Topics<span class="fav" data-fav="topics" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="finance" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="fees"><span class="material-symbols-outlined">payments</span>Finance<span class="fav" data-fav="fees" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="feecollect"><span class="material-symbols-outlined">point_of_sale</span>Fee Collection<span class="fav" data-fav="feecollect" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="challans"><span class="material-symbols-outlined">request_quote</span>Challans<span class="fav" data-fav="challans" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="challanlifecycle"><span class="material-symbols-outlined">history</span>Challan Lifecycle<span class="fav" data-fav="challanlifecycle" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="receipts"><span class="material-symbols-outlined">receipt_long</span>Receipts<span class="fav" data-fav="receipts" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Staff Pay &amp; Expenses</h4><button type="button" class="edap-modlink" data-atab="teacherpay"><span class="material-symbols-outlined">account_balance_wallet</span>Teacher Pay<span class="fav" data-fav="teacherpay" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="expenses"><span class="material-symbols-outlined">receipt</span>Expenses<span class="fav" data-fav="expenses" title="Favourite">&#9734;</span></button></div><div class="edap-modgroup"><h4>Reports</h4><button type="button" class="edap-modlink" data-atab="reports"><span class="material-symbols-outlined">bar_chart</span>Reports<span class="fav" data-fav="reports" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="staff" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="teachers"><span class="material-symbols-outlined">person</span>Teachers<span class="fav" data-fav="teachers" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="users"><span class="material-symbols-outlined">manage_accounts</span>Users &amp; IDs<span class="fav" data-fav="users" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="communication" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="announcements"><span class="material-symbols-outlined">campaign</span>Announcements<span class="fav" data-fav="announcements" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="notes"><span class="material-symbols-outlined">description</span>Notes<span class="fav" data-fav="notes" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="videos"><span class="material-symbols-outlined">play_circle</span>Videos<span class="fav" data-fav="videos" title="Favourite">&#9734;</span></button></div></div></div><div class="edap-modpage" data-modpage="setup" style="display:none"><div class="edap-modgroups"><div class="edap-modgroup"><h4>General</h4><button type="button" class="edap-modlink" data-atab="settings"><span class="material-symbols-outlined">settings</span>Settings<span class="fav" data-fav="settings" title="Favourite">&#9734;</span></button><button type="button" class="edap-modlink" data-atab="activity"><span class="material-symbols-outlined">history</span>Activity Log<span class="fav" data-fav="activity" title="Favourite">&#9734;</span></button></div></div></div></div>
 <div class="atab on" id="atab-dashboard">
 <div class="atab-title">Dashboard</div>
 <div id="dashBody"></div>
@@ -1977,6 +1991,17 @@ table{min-width:520px}
 <div class="msg" id="chMgrMsg"></div></details>
 </div>
 
+<div class="atab" id="atab-challanlifecycle">
+<div class="atab-title">Challan Lifecycle</div>
+<div class="set-card acc-blue">
+<h4 style="margin-top:0">Challan Lifecycle</h4>
+<p class="note" style="margin-top:0">Search one student to see every challan ever made for them, month by month. Print, Edit, Reverse or Void from here.</p>
+<input id="chHistSearch" type="text" placeholder="Search student name or roll..." style="width:100%" oninput="chHistQ=this.value;renderStudentChallanHistory()">
+<div id="chHistList" style="margin-top:10px"><p class="note">Type a name or roll to see that student challan lifecycle.</p></div>
+<div class="msg" id="chHistMsg"></div>
+</div>
+</div>
+
 <div class="atab" id="atab-homework">
 <div class="atab-title">Homework</div>
 <div class="set-card acc-blue">
@@ -2140,7 +2165,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.61 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.62 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2208,8 +2233,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.61" stamp. */
-var APP_VERSION = '1.4.61';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.62" stamp. */
+var APP_VERSION = '1.4.62';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -5468,7 +5493,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true;
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.61)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.61)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.62)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.62)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(){});
@@ -7559,6 +7584,7 @@ var ADMIN_SECTIONS = [
   ['fees', 'payments', 'Finance', 'Collect fees and see balances'],
   ['feecollect', 'point_of_sale', 'Fee Collection', 'Collect fees and see who owes'],
   ['challans', 'request_quote', 'Challans', 'Monthly fee challans'],
+  ['challanlifecycle', 'history', 'Challan Lifecycle', 'Every challan of one student'],
   ['receipts', 'receipt_long', 'Receipts', 'Reprint fee receipts'],
   ['teacherpay', 'account_balance_wallet', 'Teacher Pay', 'Pay teachers and check shares'],
   ['expenses', 'receipt', 'Expenses', 'Record academy expenses'],
@@ -7883,7 +7909,7 @@ function renderDashboard(){
   el.innerHTML = html;
   var q = function(id, fn){ var b = el.querySelector('#' + id); if(b) b.addEventListener('click', fn); };
   q('qaAddStu', function(){ goAtab('students'); setTimeout(addStu, 50); });
-  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.61: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
+  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.62: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
   q('qaAtt', function(){ goAtab('attendance'); });
   q('qaRep', function(){ goAtab('reports'); });
   q('qaExp', function(){ goAtab('expenses'); });
@@ -8232,6 +8258,7 @@ async function reverseChallan(id){
   setMsg('chMgrMsg', 'Challan reversed - its balance of ' + rs(effectiveChallanBalance(c)) + ' is due again.', 'ok');
   renderChallans();
   renderChallanManager();
+  try{ renderStudentChallanHistory(); }catch(e){}
   renderAdminFinance();
 }
 /* Task 3: one row-builder for every report (CSV, PDF and Excel all use it). */
@@ -9012,7 +9039,7 @@ async function attSave(p, viewer){
   }catch(e){ setMsg(p + 'Msg', 'Could not save: ' + fbErrText(e) + ' Your marks are still on this page - please try again.', 'err'); }
 }
 function attMonthlyReport(month, teacher){
-  /* v1.4.61: a teacher sees only his own students/groups/subjects here.
+  /* v1.4.62: a teacher sees only his own students/groups/subjects here.
      Before, every student's attendance showed in the teacher panel. */
   var allowed = null, myGroups = null, mySubs = null;
   if(teacher){
@@ -9383,7 +9410,7 @@ var ROLE_SECTIONS = [
   {key:'dashboard', label:'Dashboard'}, {key:'students', label:'Students'}, {key:'fees', label:'Finance'}, {key:'feecollect', label:'Fee Collection'},
   {key:'exams', label:'Exams'}, {key:'attendance', label:'Attendance'}, {key:'reports', label:'Reports'},
   {key:'users', label:'Users & IDs'}, {key:'groups', label:'Groups'}, {key:'timetable', label:'Timetable'}, {key:'subjects', label:'Subjects'},
-  {key:'settings', label:'Settings'}, {key:'challans', label:'Challans'},
+  {key:'settings', label:'Settings'}, {key:'challans', label:'Challans'}, {key:'challanlifecycle', label:'Challan Lifecycle'},
   {key:'teachers', label:'Teachers'}, {key:'leaves', label:'Leaves'}, {key:'topics', label:'Daily Topics'}, {key:'homework', label:'Homework'},
   {key:'results', label:'Results'}, {key:'announcements', label:'Announcements'}, {key:'notes', label:'Notes'}, {key:'videos', label:'Videos'},
   {key:'receipts', label:'Receipts'}, {key:'teacherpay', label:'Teacher Pay'}, {key:'expenses', label:'Expenses'}, {key:'activity', label:'Activity Log'}
@@ -9965,7 +9992,7 @@ function renderTeacherPanel(){
   if(typeof applyTeacherFeePermission === 'function') applyTeacherFeePermission();
   applyPortalView('teacherPanel');
 }
-/* v1.4.61: Expected share (display only). Share Due accrues only from
+/* v1.4.62: Expected share (display only). Share Due accrues only from
    collected fees, so with nothing collected it reads Rs 0 and confuses.
    Expected share = this teacher's subject fees on this month's generated
    challans x the subject share %. Money recording rules are unchanged. */
@@ -10948,7 +10975,7 @@ async function voidChallan(id){
     await fb.db.collection('academy_challans').doc(id).update({status:'void', voided:true, voidedBy:fb.userName || 'admin', voidedAt:firebase.firestore.FieldValue.serverTimestamp(), voidReason:reason || ''});
     c.status = 'void'; c.voided = true; c.voidReason = reason || '';
     auditLog('challan', 'Challan voided for ' + (c.studentName || c.roll) + ' (' + c.month + ')' + (reason ? ': ' + reason : '') + '.', 'challan', id);
-    renderChallans(); renderChallanManager(); renderAdminFinance();
+    renderChallans(); renderChallanManager(); try{ renderStudentChallanHistory(); }catch(e2){} renderAdminFinance();
   }catch(e){ setMsg('chMsg', 'Could not void: ' + fbErrText(e), 'err'); }
 }
 /* v1.4.53: principal signature - uploaded by the admin (Challans section),
@@ -10993,7 +11020,7 @@ function edapChallanCopyHTML(c, logoSrc, chNo, rows, tag, familyNote){
     + '<div class="ch-dateboxes"><div>Challan Date<b>' + d.challan + '</b></div><div>Due Date<b>' + d.due + '</b></div><div class="exp">Expiry Date<b>' + d.due + '</b></div></div>'
     + '<p class="ch-student-info">Challan #: <b>' + esc(chNo) + '</b> &nbsp; G.R No: -<br>Student ID: <b>' + esc(c.roll) + '</b> &nbsp; Student: <b>' + esc(c.studentName || (st ? st.name : '')) + '</b><br>Father: ' + esc(st ? (st.father_name || '') : '') + ' &nbsp; Class: ' + esc(st ? (st.course || st.className || '') : '') + ' &nbsp; Section: ' + esc(st ? (st.group || '') : '') + '</p>'
     + (familyNote ? '<div class="ch-family-note"><b>Family challan</b> - issued in the name of ' + esc(familyNote) + '. One bill for the whole family; payments settle the oldest dues first.</div>' : '')
-    + '<table><thead><tr><th>Fee Type</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
+    + '<table><colgroup><col class="ch-col-fee"><col class="ch-col-amt"></colgroup><thead><tr><th>Fee Type</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (c.note ? '<p>Note: ' + esc(c.note) + '</p>' : '')
     + '<p class="ch-instr"><b>Instructions for Parents:</b><br>' + instr + '</p>'
     + '<div class="ch-sign"><div class="sig-box"><span class="sig-line"></span><span>Accountant Sign / Stamp</span></div>' + principalSignatureBoxHTML() + '</div>'
@@ -11014,7 +11041,7 @@ function challanSlipHTML(c, logoSrc){
   var rows = '';
   var familyNote = '';
   if(c.family){
-    familyNote = (c.studentName || '') + fatherSuffix(st) + ' (' + (c.roll || '') + ')';
+    familyNote = (c.studentName || '') + ((st && st.father_name) ? ' - s/o ' + st.father_name : '') + ' (' + (c.roll || '') + ')';
     (c.members || []).forEach(function(m){
       rows += '<tr><td>' + esc(m.name) + ' (' + esc(m.roll) + ') - ' + esc(m.course || '') + ' fee</td><td><b>' + rs(m.monthlyFee) + '</b></td></tr>';
       (m.arrears || []).forEach(function(a){
@@ -11087,6 +11114,55 @@ function collectForChallan(id){
   var rollEl = $('feeRoll'); if(rollEl){ rollEl.value = c.roll; fillFeeForm('fee', c.roll); }
   var amtEl = $('feeAmount'); if(amtEl){ var bal = effectiveChallanBalance(c); if(bal > 0) amtEl.value = bal; }
   setMsg('feeMsg', 'Collecting against ' + (c.family ? 'family ' : '') + 'challan ' + c.month + ' - balance ' + rs(effectiveChallanBalance(c)) + '. Save the fee to apply it to this challan.', 'ok');
+}
+/* v1.4.62: Challan Lifecycle - every challan of one student,
+   newest first, with Print/Edit/Reverse/Void reusing existing actions.
+   Edit only when unpaid (openChallanEdit blocks paid), Reverse only when
+   payments exist (reverseChallan confirms), Void prompts for reason and
+   blocks when payments exist (voidChallan). Family challans where the
+   student is a member are included. Display only, no data model change. */
+var chHistQ = '';
+function challanCreatedText(c){
+  var t = c.createdAt;
+  try{
+    if(t && t.seconds) return new Date(t.seconds * 1000).toLocaleDateString('en-GB');
+    if(t && t.toDate) return t.toDate().toLocaleDateString('en-GB');
+    if(typeof t === 'string' && t) return t.slice(0, 10);
+  }catch(e){}
+  return '-';
+}
+function studentChallanHistory(roll){
+  var r = String(roll || '').toUpperCase();
+  return (fbData.challans || []).filter(function(c){
+    if(String(c.roll || '').toUpperCase() === r) return true;
+    return (c.members || []).some(function(m){ return String(m.roll || '').toUpperCase() === r; });
+  }).sort(function(a, b){ return (a.month < b.month ? 1 : (a.month > b.month ? -1 : 0)); });
+}
+function renderStudentChallanHistory(){
+  var el = $('chHistList'); if(!el) return;
+  var q = (chHistQ || '').trim().toLowerCase();
+  if(!q){ el.innerHTML = '<p class="note">Type a name or roll to see that student challan lifecycle.</p>'; return; }
+  var matches = (data.students || []).filter(function(st){
+    return (String(st.name || '') + ' ' + String(st.roll || '') + ' ' + String(st.father_name || '')).toLowerCase().indexOf(q) >= 0;
+  }).slice(0, 8);
+  if(!matches.length){ el.innerHTML = '<p class="note">No student matches this search.</p>'; return; }
+  var h = '';
+  matches.forEach(function(st){
+    var list = studentChallanHistory(st.roll);
+    h += '<h5 style="margin:12px 0 6px">' + esc(st.name) + fatherSuffix(st) + ' <small>(' + esc(st.roll) + ') - ' + list.length + ' challan(s)</small></h5>';
+    if(!list.length){ h += '<p class="note">No challans made for this student yet.</p>'; return; }
+    h += '<div class="table-scroll"><table><thead><tr><th>Month</th><th>Challan No</th><th>Date</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead><tbody>';
+    list.forEach(function(c){
+      var chNo = 'CH-' + c.month + '-' + String(c.id || '').slice(-6).toUpperCase();
+      var acts = '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> ';
+      if(!isChallanVoided(c) && c.status !== 'closed' && num(c.paid) <= 0) acts += '<button class="btn small outline" type="button" onclick="goAtab(\'challans\');openChallanEdit(\'' + c.id + '\')">Edit</button> ';
+      if(!isChallanVoided(c) && (num(c.paid) > 0 || num(c.discount) > 0)) acts += '<button class="btn small outline" type="button" onclick="reverseChallan(\'' + c.id + '\')">Reverse</button> ';
+      if(!isChallanVoided(c)) acts += '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>';
+      h += '<tr><td>' + esc(c.month) + (c.family ? ' <span class="badge sample">family</span>' : '') + (c.custom ? ' <span class="badge sample">custom</span>' : '') + '</td><td>' + esc(chNo) + '</td><td>' + esc(challanCreatedText(c)) + '</td><td>' + rs(c.total) + '</td><td>' + rs(c.paid) + '</td><td><b>' + rs(effectiveChallanBalance(c)) + '</b></td><td>' + esc(challanStatusLabel(c)) + '</td><td style="white-space:nowrap">' + acts + '</td></tr>';
+    });
+    h += '</tbody></table></div>';
+  });
+  el.innerHTML = h;
 }
 function renderChallans(){
   var el = $('chList'); if(!el) return;
@@ -11580,7 +11656,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.61)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.61)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.62)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.62)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -11999,8 +12075,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.61)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.61)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.62)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.62)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12140,7 +12216,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.61)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.62)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12151,26 +12227,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.61)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.62)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.61)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.62)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.61)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.62)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.61)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.62)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12183,7 +12259,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.61)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.62)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12215,7 +12291,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.61)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.62)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12227,7 +12303,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.61)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.62)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12246,19 +12322,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.61)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.62)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.61)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.62)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.61)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.62)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -13251,7 +13327,7 @@ async function migrateFeePeriod(){
 
 /* --- backup / restore (item H) --- */
 function buildFullBackup(){
-  return {app:'FSCC Academy', version:'v1.4.61', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
+  return {app:'FSCC Academy', version:'v1.4.62', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
     data:data,
     fbData:{payments:fbData.payments || [], teacherPayments:fbData.teacherPayments || [], drawings:fbData.drawings || [], expenses:fbData.expenses || [], attendance:fbData.attendance || [], homework:fbData.homework || [], challans:fbData.challans || [], exams:fbData.exams || [], marks:fbData.marks || [], audit:fbData.audit || [], profiles:fbData.profiles || [], leaves:fbData.leaves || [], topics:fbData.topics || [], teachers:fbData.teachers || [], settings:{feePeriod:fbData.feePeriod || '', feePeriods:fbData.feePeriods || [], feePeriodStudents:fbData.feePeriodStudents || {}, morningPartnerPct:num(fbData.morningPartnerPct || 0)}}};
 }
@@ -13597,8 +13673,8 @@ function todayTopicsHTML(){
 })();
 
 /* ---------- v1.4.54: EDAP navigation (look only - every tab keeps its v1.4.53 working) ---------- */
-var EDAP_TAB_MODULE = {dashboard:'dashboard', students:'students', groups:'students', leaves:'students', timetable:'academics', subjects:'academics', attendance:'academics', homework:'academics', exams:'academics', results:'academics', topics:'academics', fees:'finance', feecollect:'finance', challans:'finance', receipts:'finance', teacherpay:'finance', expenses:'finance', reports:'finance', teachers:'staff', users:'staff', announcements:'communication', notes:'communication', videos:'communication', settings:'setup', activity:'setup'};
-var EDAP_MODULE_TABS = {dashboard:['dashboard'], students:['students','groups','leaves'], academics:['timetable','subjects','attendance','homework','exams','results','topics'], finance:['fees','feecollect','challans','receipts','teacherpay','expenses','reports'], staff:['teachers','users'], communication:['announcements','notes','videos'], setup:['settings','activity']};
+var EDAP_TAB_MODULE = {dashboard:'dashboard', students:'students', groups:'students', leaves:'students', timetable:'academics', subjects:'academics', attendance:'academics', homework:'academics', exams:'academics', results:'academics', topics:'academics', fees:'finance', feecollect:'finance', challans:'finance', challanlifecycle:'finance', receipts:'finance', teacherpay:'finance', expenses:'finance', reports:'finance', teachers:'staff', users:'staff', announcements:'communication', notes:'communication', videos:'communication', settings:'setup', activity:'setup'};
+var EDAP_MODULE_TABS = {dashboard:['dashboard'], students:['students','groups','leaves'], academics:['timetable','subjects','attendance','homework','exams','results','topics'], finance:['fees','feecollect','challans','challanlifecycle','receipts','teacherpay','expenses','reports'], staff:['teachers','users'], communication:['announcements','notes','videos'], setup:['settings','activity']};
 var EDAP_MODULE_NAME = {dashboard:'Dashboard', students:'Student Management', academics:'Academic Management', finance:'Finance', staff:'Staff', communication:'Communication', setup:'Setup'};
 function edapTabLabel(name){ var f = name; try{ (ADMIN_SECTIONS || []).forEach(function(s){ if(s[0] === name) f = s[2]; }); }catch(e){} return f; }
 function syncEdapNav(name){
@@ -13609,7 +13685,7 @@ function syncEdapNav(name){
   });
   document.querySelectorAll('#edapModules button[data-module]').forEach(function(b){
     var mk = b.getAttribute('data-module');
-    /* v1.4.61: dashboard + reports have no module - never leave a stale module highlighted */
+    /* v1.4.62: dashboard + reports have no module - never leave a stale module highlighted */
     b.classList.toggle('on', name !== 'dashboard' && name !== 'reports' && mk === mod);
     var tabs = EDAP_MODULE_TABS[mk] || [];
     var anyVisible = tabs.some(function(t){ var p = $('atab-' + t); return p && p.style.display !== 'none'; });
