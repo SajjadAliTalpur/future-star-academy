@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.74">
+<meta name="app-version" content="1.4.75">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2220,13 +2220,14 @@ table{min-width:520px}
 <p class="note" id="rollCountersNote" style="margin-top:0"></p>
 </div>
 <div class="set-card acc-blue" id="correctRollsCard">
-<h4 style="margin-top:0">Correct Rolls - Renumber Students A-Z</h4>
-<p class="note">Renumbering gives every ACTIVE student a fresh roll in Name A-Z order, per shift - Evening FSCC-01, FSCC-02&hellip;, Morning FSCC-M-01, FSCC-M-02&hellip; Left students keep their old roll forever, and it is never given to anyone else. All payments, challans, attendance, marks and family links move with the student.</p>
-<div style="margin-top:10px"><button class="btn small" id="btnCorrectRolls" type="button">Correct Rolls (Name A-Z)</button></div>
+<h4 style="margin-top:0">Correct Rolls - One Student, One Permanent Roll</h4>
+<p class="note">Every student keeps the roll number they were given, forever - rolls are never renumbered A-Z and never handed to another student. This button only gives a fresh unused roll to a student whose roll is missing, invalid or duplicated. Everyone else keeps their roll exactly as it is.</p>
+<div style="margin-top:10px"><button class="btn small" id="btnCorrectRolls" type="button">Correct Rolls (missing / duplicate only)</button> <button class="btn small outline" type="button" onclick="repairFamilyPaymentCredits()">Repair Family Payment Credits</button></div>
+<p class="note" style="margin-top:6px">Repair Family Payment Credits fixes old family payments whose split still points at a roll number from before a renumbering, so a payment can never show on the wrong student. It asks first and changes nothing until you confirm.</p>
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.74 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.75 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2305,8 +2306,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.74" stamp. */
-var APP_VERSION = '1.4.74';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.75" stamp. */
+var APP_VERSION = '1.4.75';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -4429,6 +4430,18 @@ function importStudentsCSV(text){
     if(phone && seenPhones[phone] && String(seenPhones[phone]).toUpperCase() !== String(r.roll).toUpperCase()){ warnings.push('Line ' + r.line + ': phone ' + phone + ' is already used by roll ' + seenPhones[phone] + ' - check if they are siblings.'); }
     var found = null;
     data.students.forEach(function(s){ if(String(s.roll || '').toUpperCase() === String(r.roll).toUpperCase()) found = s; });
+    /* v1.4.75: permanent rolls on import too. A row whose roll belongs
+       to a DIFFERENT student is skipped, never overwritten onto them;
+       a retired roll is never reused for a new student; a new student
+       must carry a valid FSCC roll. */
+    if(found && payNameKey(found.name) !== payNameKey(r.name)){
+      skippedRows.push({line:r.line, reason:'Roll ' + String(r.roll).toUpperCase() + ' already belongs to ' + found.name + ' - row for ' + r.name + ' skipped, one roll belongs to one student only'});
+      return;
+    }
+    if(!found){
+      var _impErr = rollAssignmentError(String(r.roll).toUpperCase(), null);
+      if(_impErr){ skippedRows.push({line:r.line, reason:_impErr}); return; }
+    }
     /* v1.4.53: match by roll ONLY. Never match by phone - siblings share one phone (DIT16/DIT17),
        and a phone match would overwrite one sibling with the other's row. A new roll is always a new student. */
     if(r.dob && !parseAdmDate(r.dob)){ warnings.push('Line ' + r.line + ': date of birth "' + r.dob + '" is not a valid date - left blank.'); }
@@ -6278,14 +6291,104 @@ function paymentAllocToChallan(p, challanId){
   if(p && p.challanId && p.challanId === challanId) return num(p.amount_received);
   return 0;
 }
+/* v1.4.75: a roll number is not an identity. Correct Rolls renumbers
+   students A-Z, so a roll held by Hadia yesterday can belong to Fatima
+   today. Family split entries written before v1.4.75 carry only a roll,
+   and roll migration never moved them, so receipt FSCC-2026-12-007
+   (Hadia, old FSCC-36) showed as Fatima Zahra's payment after Fatima
+   became FSCC-36. Credit lookup now resolves each split entry to the
+   real student: by the name snapshot new payments store, or for older
+   payments by the members of the challan the payment was allocated to
+   (challan members WERE migrated). An entry that cannot be resolved
+   safely credits nobody - never the wrong student. */
+function payNameKey(n){ return String(n || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim(); }
+function studentByNameFather(name, father){
+  var nk = payNameKey(name); if(!nk) return null;
+  var fk = payNameKey(father);
+  var matches = (data.students || []).filter(function(st){ return payNameKey(st.name) === nk; });
+  if(fk){
+    var byFather = matches.filter(function(st){ return payNameKey(st.father_name) === fk; });
+    if(byFather.length) matches = byFather;
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+function paymentPayerRoll(p){
+  if(p && p.student_name){
+    var st = studentByNameFather(p.student_name, p.father_name);
+    if(st) return String(st.roll).toUpperCase();
+  }
+  return String((p && p.student_roll_no) || '').toUpperCase();
+}
+function resolvedFamilySplit(p){
+  var split = (p && p.familySplit) || [];
+  if(!split.length) return [];
+  var entries = split.map(function(x){
+    return {roll:String(x.roll || '').toUpperCase(), amount:num(x.amount),
+      name:x.name || '', father_name:x.father_name || '', resolvedRoll:'', stale:false};
+  });
+  entries.forEach(function(e){
+    if(e.name){
+      var st = studentByNameFather(e.name, e.father_name);
+      if(st){ e.resolvedRoll = String(st.roll).toUpperCase(); e.name = st.name; e.father_name = st.father_name || e.father_name; }
+    }
+  });
+  var need = entries.filter(function(e){ return !e.resolvedRoll; });
+  if(need.length){
+    var ids = {};
+    ((p && p.challanAlloc) || []).forEach(function(r){ if(r && r.challanId) ids[r.challanId] = true; });
+    if(p && p.challanId) ids[p.challanId] = true;
+    var members = [];
+    (fbData.challans || []).forEach(function(c){
+      if(!c || !ids[c.id]) return;
+      if(c.family && (c.members || []).length){
+        c.members.forEach(function(m){ members.push({roll:String(m.roll || '').toUpperCase(), name:m.name || ''}); });
+      } else if(c.roll){
+        members.push({roll:String(c.roll).toUpperCase(), name:c.studentName || ''});
+      }
+    });
+    if(members.length){
+      var memberRolls = {};
+      members.forEach(function(m){ memberRolls[m.roll] = true; });
+      var unmatchedMembers = members.filter(function(m){
+        return !entries.some(function(e){ return e.resolvedRoll === m.roll; });
+      });
+      var stale = need.filter(function(e){ return !memberRolls[e.roll]; });
+      if(entries.length === members.length){
+        /* Split order is member order (family challan) or allocation
+           row order (separate challans), so pair by position. This is
+           the receipt 007 case: both entries stale, both members new. */
+        entries.forEach(function(e, i){
+          if(!e.resolvedRoll){
+            e.resolvedRoll = members[i].roll;
+            if(!e.name) e.name = members[i].name;
+            var st2 = studentByRoll(members[i].roll);
+            if(st2 && !e.father_name) e.father_name = st2.father_name || '';
+          }
+        });
+      } else if(stale.length === 1 && unmatchedMembers.length === 1){
+        stale[0].resolvedRoll = unmatchedMembers[0].roll;
+        if(!stale[0].name) stale[0].name = unmatchedMembers[0].name;
+        var st3 = studentByRoll(unmatchedMembers[0].roll);
+        if(st3 && !stale[0].father_name) stale[0].father_name = st3.father_name || '';
+      } else {
+        stale.forEach(function(e){ e.stale = true; });
+      }
+      need.forEach(function(e){ if(!e.resolvedRoll && !e.stale) e.resolvedRoll = e.roll; });
+    } else {
+      need.forEach(function(e){ e.resolvedRoll = e.roll; });
+    }
+  }
+  entries.forEach(function(e){ e.roll = e.resolvedRoll || e.roll; });
+  return entries;
+}
 function paymentCreditFor(p, roll){
   if(!p || p.reversed || !roll) return null;
   var r = String(roll).toUpperCase();
-  var own = String(p.student_roll_no || '').toUpperCase() === r;
+  var own = paymentPayerRoll(p) === r;
   var adm = own ? num(p.admission_fee) : 0;
   if(p.familySplit && p.familySplit.length){
     var fs = null;
-    p.familySplit.forEach(function(x){ if(String(x.roll).toUpperCase() === r) fs = x; });
+    resolvedFamilySplit(p).forEach(function(x){ if(!x.stale && x.roll === r) fs = x; });
     if(fs) return {amount:num(fs.amount) + adm, admission:adm, family:true, viaRoll:p.student_roll_no};
     if(own) return {amount:adm, admission:adm, family:true, viaRoll:p.student_roll_no};
     return null;
@@ -6318,7 +6421,7 @@ function studentPaymentCredits(roll){
   var out = [];
   (fbData.payments || []).forEach(function(p){
     var cr = paymentCreditFor(p, roll);
-    if(cr && (cr.amount > 0 || String(p.student_roll_no || '').toUpperCase() === String(roll || '').toUpperCase())) out.push({p:p, credit:cr});
+    if(cr && (cr.amount > 0 || paymentPayerRoll(p) === String(roll || '').toUpperCase())) out.push({p:p, credit:cr});
   });
   out.sort(function(a, b){
     if(String(a.p.date || '') !== String(b.p.date || '')) return String(a.p.date || '') < String(b.p.date || '') ? 1 : -1;
@@ -6503,7 +6606,7 @@ function discountsThisMonth(roll, month){
     if(p.reversed || p.month !== month || num(p.discount) <= 0) return;
     if(p.familySplit && p.familySplit.length){
       var sum = 0, mine = 0;
-      p.familySplit.forEach(function(fs){ sum += num(fs.amount); if(String(fs.roll).toUpperCase() === String(roll).toUpperCase()) mine += num(fs.amount); });
+      resolvedFamilySplit(p).forEach(function(fs){ sum += num(fs.amount); if(!fs.stale && fs.roll === String(roll).toUpperCase()) mine += num(fs.amount); });
       if(sum > 0 && mine > 0) total += num(p.discount) * mine / sum;
       return;
     }
@@ -6654,7 +6757,8 @@ function shiftSplitFor(month){
     }
     var entries = [];
     if(p.familySplit && p.familySplit.length){
-      p.familySplit.forEach(function(fs){
+      resolvedFamilySplit(p).forEach(function(fs){
+        if(fs.stale) return;
         var mst = studentByRoll(fs.roll);
         entries.push({student_roll_no:fs.roll, course:mst ? (mst.course || mst.className || '') : (p.course || ''), amount_received:num(fs.amount), admission_fee:0});
       });
@@ -6923,7 +7027,13 @@ function feeFamilySplitForRows(rows, payerRoll){
   function add(roll, amount){
     if(!roll || num(amount) <= 0) return;
     var key = String(roll).toUpperCase();
-    if(credits[key] == null){ credits[key] = {roll:roll, amount:0}; order.push(key); }
+    if(credits[key] == null){
+      /* v1.4.75: name snapshot, so the credit survives a renumbering
+         even if a roll is later handed to another student. */
+      var _st = studentByRoll(roll);
+      credits[key] = {roll:roll, amount:0, name:_st ? _st.name : '', father_name:_st ? (_st.father_name || '') : ''};
+      order.push(key);
+    }
     credits[key].amount += num(amount);
   }
   (rows || []).forEach(function(r){
@@ -7362,7 +7472,7 @@ async function savePayment(p){
     var oldDues = num(st.old_dues);
     var balanceAfter = (month === FB_MONTH) ? (feeCollectionDue(st) - amount - admFee - discount) : (effectiveFee(st) + oldDues - receivedThisMonth(st.roll, month) - discountsThisMonth(st.roll, month) - amount - admFee - discount);
     var over = advanceForPayment(st, amount, admFee, discount);
-    var rec = {receipt_no:receiptNo, date:date, student_roll_no:st.roll, month:month, period:fbData.feePeriod || currentFeePeriod(), challanId:(pendingChallanId || ''), monthly_fee:effectiveFee(st),
+    var rec = {receipt_no:receiptNo, date:date, student_roll_no:st.roll, student_name:st.name, father_name:st.father_name || '', month:month, period:fbData.feePeriod || currentFeePeriod(), challanId:(pendingChallanId || ''), monthly_fee:effectiveFee(st),
       admission_fee:admFee, discount:discount, amount_received:amount, old_dues_at_time:oldDues, balance_after:balanceAfter, advance:over, received_by:by, course:st.course || st.className || ''};
     rec.subjectSettle = subjectSettlementFor(st, amount).rows;
     var _payRef = await fb.db.collection('academy_payments').add(rec);
@@ -7446,7 +7556,7 @@ async function savePayment(p){
       feeAllocSel[p] = {};
     }
     if(over > 0){
-      var _adv = {student_roll_no:st.roll, amount:over, remaining:over, date:date, receipt_no:receiptNo, paymentId:rec.id, month:month, period:fbData.feePeriod || currentFeePeriod(), settlements:[], createdAt:firebase.firestore.FieldValue.serverTimestamp()};
+      var _adv = {student_roll_no:st.roll, student_name:st.name, father_name:st.father_name || '', amount:over, remaining:over, date:date, receipt_no:receiptNo, paymentId:rec.id, month:month, period:fbData.feePeriod || currentFeePeriod(), settlements:[], createdAt:firebase.firestore.FieldValue.serverTimestamp()};
       try{
         var _advRef = await fb.db.collection('academy_advances').add(_adv);
         _adv.id = _advRef.id; (fbData.advances = fbData.advances || []).push(_adv);
@@ -12431,15 +12541,37 @@ function initRollCounters(){
   return c;
 }
 function peekNextRoll(shift){ var c = displayRollCounters(); return formatRoll(shift, c[rollShiftKey(shift)] + 1); }
+/* v1.4.75: one student = one permanent roll. A roll that belongs to a
+   student, or was retired (Left / deleted / changed away from), can
+   never be assigned to anyone else. Every save/import path checks
+   this before writing. */
+function rollAssignmentError(roll, selfStudent){
+  var R = String(roll || '').trim().toUpperCase();
+  if(!R) return 'Roll number is required.';
+  if(!isValidRoll(R)) return 'Roll number must look like FSCC-05 (Evening) or FSCC-M-05 (Morning).';
+  var holder = null;
+  (data.students || []).forEach(function(x){ if(x !== selfStudent && String(x.roll || '').toUpperCase() === R) holder = x; });
+  if(holder) return 'Roll number ' + R + ' already belongs to ' + holder.name + '. One roll belongs to one student only - please use a different roll number.';
+  var own = selfStudent && String(selfStudent.roll || '').toUpperCase() === R;
+  if(!own && retiredRolls().indexOf(R) >= 0) return 'Roll number ' + R + ' was retired and is never reused. Please use a fresh roll number.';
+  return '';
+}
 function assignNextRoll(shift){
   var c = displayRollCounters(); var k = rollShiftKey(shift);
-  c[k] = c[k] + 1;
+  var r = '';
+  do {
+    c[k] = c[k] + 1;
+    r = formatRoll(shift, c[k]);
+  } while(rollAssignmentError(r, null));
   var sc = rollCounters(); sc[k] = c[k];
-  var r = formatRoll(shift, c[k]);
   saveData(); fbPushSite();
   return r;
 }
 function suggestRoll(){
+  /* v1.4.75: never overwrite a roll already on the form - an existing
+     student's roll is permanent, a shift/group change does not
+     renumber them. */
+  if($('seRoll') && $('seRoll').value.trim()) return;
   var shift = ($('seShift') && $('seShift').value === 'Morning') ? 'Morning' : 'Evening';
   $('seRoll').value = peekNextRoll(shift);
 }
@@ -12520,7 +12652,12 @@ function swapRollLocally(oldRoll, newRoll){
   function _swap(arr, get, set){ (arr || []).forEach(function(x){ if(_rollEq(get(x), O)){ set(x, N); n++; } }); }
   _swap(data.results, function(r){ return r.roll; }, function(r, v){ r.roll = v; });
   _swap(fbData.payments, function(p){ return p.student_roll_no; }, function(p, v){ p.student_roll_no = v; });
+  /* v1.4.75: family split entries hold rolls too - leaving them behind
+     credited the next holder of the old roll (Fatima got Hadia's
+     payment). They move with the student like everything else. */
+  (fbData.payments || []).forEach(function(p){ (p.familySplit || []).forEach(function(fs){ if(_rollEq(fs.roll, O)){ fs.roll = N; n++; } }); });
   _swap(fbData.challans, function(c){ return c.roll; }, function(c, v){ c.roll = v; });
+  _swap(fbData.challans, function(c){ return c.headRoll; }, function(c, v){ c.headRoll = v; });
   (fbData.challans || []).forEach(function(c){ (c.members || []).forEach(function(m){ if(_rollEq(m.roll, O)){ m.roll = N; n++; } }); });
   _swap(fbData.attendance, function(a){ return a.student_roll_no; }, function(a, v){ a.student_roll_no = v; });
   _swap(fbData.marks, function(m){ return m.roll; }, function(m, v){ m.roll = v; });
@@ -12529,7 +12666,7 @@ function swapRollLocally(oldRoll, newRoll){
   _swap(fbData.topics, function(t){ return t.roll; }, function(t, v){ t.roll = v; });
   _swap(fbData.homework, function(h){ return h.targetRoll; }, function(h, v){ h.targetRoll = v; });
   (fbData.exams || []).forEach(function(ex){ (ex.publishedRolls || []).forEach(function(r, i){ if(_rollEq(r, O)){ ex.publishedRolls[i] = N; n++; } }); });
-  (data.manualFamilies || []).forEach(function(mf){ (mf.members || []).forEach(function(r, i){ if(_rollEq(r, O)){ mf.members[i] = N; n++; } }); });
+  (data.manualFamilies || []).forEach(function(mf){ (mf.members || []).forEach(function(r, i){ if(_rollEq(r, O)){ mf.members[i] = N; n++; } }); if(_rollEq(mf.headRoll, O)){ mf.headRoll = N; n++; } });
   Object.keys(data.familyOverrides || {}).forEach(function(k){ var fo = data.familyOverrides[k]; (fo.members || []).forEach(function(r, i){ if(_rollEq(r, O)){ fo.members[i] = N; n++; } }); if(_rollEq(fo.headRoll, O)){ fo.headRoll = N; n++; } });
   Object.keys(fbData.feePeriodStudents || {}).forEach(function(p){ (fbData.feePeriodStudents[p] || []).forEach(function(r, i){ if(_rollEq(r, O)){ fbData.feePeriodStudents[p][i] = N; n++; } }); });
   return n;
@@ -12563,16 +12700,22 @@ async function bulkMigrateRolls(moves, onProgress, opts){
     function _upd(ref, patch){ ops.push({t:'update', ref:ref, patch:patch}); }
     function _set(ref, d){ ops.push({t:'set', ref:ref, data:d}); }
     function _del(ref){ ops.push({t:'delete', ref:ref}); }
-    var _colls = [['academy_payments','student_roll_no'],['academy_attendance','student_roll_no'],['academy_marks','roll'],['academy_advances','student_roll_no'],['academy_leaves','roll'],['academy_daily_topics','roll'],['academy_homework','targetRoll']];
-    var _totalSteps = _colls.length + 4;
+    var _colls = [['academy_attendance','student_roll_no'],['academy_marks','roll'],['academy_advances','student_roll_no'],['academy_leaves','roll'],['academy_daily_topics','roll'],['academy_homework','targetRoll']];
+    var _totalSteps = _colls.length + 5;
     var _step = 0;
     for(var _ci = 0; _ci < _colls.length; _ci++){
       var _snap = await fbWithTimeout(fb.db.collection(_colls[_ci][0]).get(), ROLL_READ_TIMEOUT_MS, 'reading ' + _colls[_ci][0]);
       _snap.forEach(function(d){ var _dd = d.data() || {}; var _v = _dd[_colls[_ci][1]]; var _nv = map[String(_v || '').toUpperCase()]; if(_nv){ var _p = {}; _p[_colls[_ci][1]] = _nv; _upd(d.ref, _p); } });
       _step++; _tick(_step, _totalSteps, 'Reading live records');
     }
+    /* v1.4.75: payments need their familySplit rolls moved as well as
+       the payer roll - a split-only sibling (Hadia) is not the payer,
+       so the old field-only update never touched her credit. */
+    var _ps = await fbWithTimeout(fb.db.collection('academy_payments').get(), ROLL_READ_TIMEOUT_MS, 'reading academy_payments');
+    _ps.forEach(function(d){ var _pd = d.data() || {}; var _pp = null; var _pr = map[String(_pd.student_roll_no || '').toUpperCase()]; if(_pr){ _pp = _pp || {}; _pp.student_roll_no = _pr; } if((_pd.familySplit || []).some(function(fs){ return map[String(fs.roll || '').toUpperCase()]; })){ _pp = _pp || {}; _pp.familySplit = (_pd.familySplit || []).map(function(fs){ var _fr = map[String(fs.roll || '').toUpperCase()]; return _fr ? Object.assign({}, fs, {roll:_fr}) : fs; }); } if(_pp) _upd(d.ref, _pp); });
+    _step++; _tick(_step, _totalSteps, 'Reading live records');
     var _cs = await fbWithTimeout(fb.db.collection('academy_challans').get(), ROLL_READ_TIMEOUT_MS, 'reading academy_challans');
-    _cs.forEach(function(d){ var _cd = d.data() || {}; var _patch = null; var _nr = map[String(_cd.roll || '').toUpperCase()]; if(_nr){ _patch = _patch || {}; _patch.roll = _nr; } if((_cd.members || []).some(function(m){ return map[String(m.roll || '').toUpperCase()]; })){ _patch = _patch || {}; _patch.members = (_cd.members || []).map(function(m){ var _nm = map[String(m.roll || '').toUpperCase()]; return _nm ? Object.assign({}, m, {roll:_nm}) : m; }); } if(_patch) _upd(d.ref, _patch); });
+    _cs.forEach(function(d){ var _cd = d.data() || {}; var _patch = null; var _nr = map[String(_cd.roll || '').toUpperCase()]; if(_nr){ _patch = _patch || {}; _patch.roll = _nr; } var _nh = map[String(_cd.headRoll || '').toUpperCase()]; if(_nh){ _patch = _patch || {}; _patch.headRoll = _nh; } if((_cd.members || []).some(function(m){ return map[String(m.roll || '').toUpperCase()]; })){ _patch = _patch || {}; _patch.members = (_cd.members || []).map(function(m){ var _nm = map[String(m.roll || '').toUpperCase()]; return _nm ? Object.assign({}, m, {roll:_nm}) : m; }); } if(_patch) _upd(d.ref, _patch); });
     _step++; _tick(_step, _totalSteps, 'Reading live records');
     var _es = await fbWithTimeout(fb.db.collection('academy_exams').get(), ROLL_READ_TIMEOUT_MS, 'reading academy_exams');
     _es.forEach(function(d){ var _ed = d.data() || {}; if((_ed.publishedRolls || []).some(function(r){ return map[String(r || '').toUpperCase()]; })){ _upd(d.ref, {publishedRolls:(_ed.publishedRolls || []).map(function(r){ var _nm = map[String(r || '').toUpperCase()]; return _nm || r; })}); } });
@@ -12648,7 +12791,7 @@ function setRollProgress(text, done, total){
   var btn = $('btnCorrectRolls');
   if(btn){
     if(rollCorrectionRunning){ btn.disabled = true; btn.textContent = 'Correcting… ' + (typeof done === 'number' && typeof total === 'number' && total > 0 ? done + '/' + total : ''); }
-    else { btn.disabled = false; btn.textContent = 'Correct Rolls (Name A-Z)'; }
+    else { btn.disabled = false; btn.textContent = 'Correct Rolls (missing / duplicate only)'; }
   }
 }
 /* v1.4.53: the last attempt's outcome stays visible on the Roll Numbers
@@ -12709,10 +12852,13 @@ async function recoverInterruptedRollCorrection(){
      ready yet does NOT count as an attempt, so a later trigger retries.
      Returns {recovered:n}. */
   if(rollRecoveryRunning || rollRecoveryAttempted) return {recovered:0, deferred:true};
-  var _need = false;
-  var _plan = correctRollsPlan();
-  var _i;
-  for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
+  /* v1.4.75: PERMANENT ROLLS - loading the page must never renumber
+     students. The old recovery ran the full A-Z rebuild on load
+     whenever any roll differed from A-Z order, so one new admission
+     silently shifted rolls (Hadia FSCC-36 -> FSCC-37, Fatima became
+     FSCC-36). Recovery now finishes ONLY a genuinely interrupted run:
+     a student left sitting on a temporary roll. */
+  var _need = data.students.some(function(st){ return isTmpRoll(st.roll); });
   if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.70)'); return {recovered:0}; }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.70)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
@@ -12745,13 +12891,28 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
       function _fbUpd(ref, patch){ ops.push({t:'update', ref:ref, patch:patch}); }
       function _fbSet(ref, d){ ops.push({t:'set', ref:ref, data:d}); }
       function _fbDel(ref){ ops.push({t:'delete', ref:ref}); }
-      var _colls = [['academy_payments','student_roll_no'],['academy_attendance','student_roll_no'],['academy_marks','roll'],['academy_advances','student_roll_no'],['academy_leaves','roll'],['academy_daily_topics','roll'],['academy_homework','targetRoll']];
+      var _colls = [['academy_attendance','student_roll_no'],['academy_marks','roll'],['academy_advances','student_roll_no'],['academy_leaves','roll'],['academy_daily_topics','roll'],['academy_homework','targetRoll']];
       for(var _ci = 0; _ci < _colls.length; _ci++){
         try{
           var _snap = await fb.db.collection(_colls[_ci][0]).where(_colls[_ci][1], '==', O).get();
           _snap.forEach(function(d){ var _p = {}; _p[_colls[_ci][1]] = N; _fbUpd(d.ref, _p); });
         }catch(e){}
       }
+      /* v1.4.75: scan every payment - the student may appear only inside
+         familySplit (a sibling paid under the head's roll), where a
+         where(student_roll_no) query never finds them. */
+      try{
+        var _psnap = await fb.db.collection('academy_payments').get();
+        _psnap.forEach(function(d){
+          var _pd = d.data() || {}; var _pp = null;
+          if(_rollEq(_pd.student_roll_no, O)){ _pp = _pp || {}; _pp.student_roll_no = N; }
+          if((_pd.familySplit || []).some(function(fs){ return _rollEq(fs.roll, O); })){
+            _pp = _pp || {};
+            _pp.familySplit = (_pd.familySplit || []).map(function(fs){ return _rollEq(fs.roll, O) ? Object.assign({}, fs, {roll:N}) : fs; });
+          }
+          if(_pp) _fbUpd(d.ref, _pp);
+        });
+      }catch(e){}
       /* Challans: the head roll AND the members array (a family challan's
          members hold rolls too, and its head roll is a different student). */
       try{
@@ -12759,6 +12920,7 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
         _cs.forEach(function(d){
           var _cd = d.data() || {}; var _patch = null;
           if(_rollEq(_cd.roll, O)){ _patch = _patch || {}; _patch.roll = N; }
+          if(_rollEq(_cd.headRoll, O)){ _patch = _patch || {}; _patch.headRoll = N; }
           if((_cd.members || []).some(function(m){ return _rollEq(m.roll, O); })){ _patch = _patch || {}; _patch.members = (_cd.members || []).map(function(m){ return _rollEq(m.roll, O) ? Object.assign({}, m, {roll:N}) : m; }); }
           if(_patch) _fbUpd(d.ref, _patch);
         });
@@ -12805,11 +12967,63 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
    moves via migrateRollReferences. */
 async function changeStudentRoll(oldRoll, newRoll){
   if(!isValidRoll(newRoll)){ showToast('Roll number must look like FSCC-05 or FSCC-M-05 - the roll was not changed.', 'err', 8000); return {moved:0, error:'bad-roll'}; }
+  var _holder = null;
+  data.students.forEach(function(x){ if(String(x.roll || '').toUpperCase() === String(newRoll).toUpperCase() && String(x.roll || '').toUpperCase() !== String(oldRoll || '').toUpperCase()) _holder = x; });
+  if(_holder){ showToast('Roll number ' + newRoll + ' already belongs to ' + _holder.name + ' - the roll was not changed. One roll belongs to one student only.', 'err', 8000); return {moved:0, error:'duplicate-roll'}; }
+  if(retiredRolls().indexOf(String(newRoll).toUpperCase()) >= 0){ showToast('Roll number ' + newRoll + ' was retired and is never reused - the roll was not changed.', 'err', 8000); return {moved:0, error:'retired-roll'}; }
   retireRoll(oldRoll);
   var r = await migrateRollReferences(oldRoll, newRoll, {skipStudentDoc:true});
   auditLog('roll-change', 'Roll number changed: ' + oldRoll + ' → ' + newRoll + ' (' + r.local + ' local records moved).', 'student', newRoll);
   fbPushSite();
   showToast('Roll number changed: ' + oldRoll + ' → ' + newRoll + ' (payments, challans, attendance, marks, homework and family links moved).', 'ok');
+}
+/* v1.4.75: one-time repair for family payments written before split
+   rolls moved with a renumbering. Display already resolves these
+   safely (resolvedFamilySplit), so this only rewrites the stored
+   split rolls to the students they belong to, with name snapshots.
+   Admin-triggered with a confirm - never automatic. */
+function familySplitRepairPlan(){
+  var plan = [];
+  (fbData.payments || []).forEach(function(p){
+    if(!p || !p.familySplit || !p.familySplit.length) return;
+    var resolved = resolvedFamilySplit(p);
+    var changed = resolved.some(function(e, i){
+      var orig = p.familySplit[i] || {};
+      return e.stale || String(orig.roll || '').toUpperCase() !== e.roll || !orig.name;
+    });
+    var fixable = resolved.every(function(e){ return !e.stale; });
+    if(changed) plan.push({p:p, resolved:resolved, fixable:fixable});
+  });
+  return plan;
+}
+async function repairFamilyPaymentCredits(){
+  if(typeof isAdminSession === 'function' && !isAdminSession()){ showToast('Only an admin can repair payment credits.', 'err', 8000); return; }
+  if(!fb.ready || fb.offline || !fb.db){ showToast('Live data is unavailable - please try again when the connection returns.', 'err', 8000); return; }
+  var plan = familySplitRepairPlan();
+  var fixable = plan.filter(function(x){ return x.fixable; });
+  var stuck = plan.length - fixable.length;
+  if(!plan.length){ showToast('No family payment credits need repair - every split already points at the right student.', 'ok', 8000); return; }
+  var lines = fixable.slice(0, 8).map(function(x){
+    return 'Receipt ' + (x.p.receipt_no || x.p.id || '') + ': ' + x.resolved.map(function(e){ return (e.name || e.roll) + ' ' + e.roll + ' ' + rs(e.amount); }).join(', ');
+  });
+  var msg = 'Repair ' + fixable.length + ' family payment(s) whose split still uses an old roll number?\n\n' + lines.join('\n')
+    + (fixable.length > 8 ? '\n...and ' + (fixable.length - 8) + ' more.' : '')
+    + (stuck ? '\n\n' + stuck + ' payment(s) cannot be matched safely and will be left untouched - they already credit nobody rather than the wrong student.' : '')
+    + '\n\nAmounts, receipts and challans do not change. Only the student each split amount belongs to is corrected.';
+  if(!confirm(msg)) return;
+  var done = 0, failed = 0;
+  for(var i = 0; i < fixable.length; i++){
+    var item = fixable[i];
+    var newSplit = item.resolved.map(function(e){ return {roll:e.roll, amount:e.amount, name:e.name || '', father_name:e.father_name || ''}; });
+    try{
+      await fb.db.collection('academy_payments').doc(item.p.id).update({familySplit:newSplit});
+      item.p.familySplit = newSplit;
+      done++;
+    }catch(e){ failed++; }
+  }
+  auditLog('payment-credit-repair', 'Family payment credits repaired: ' + done + ' payment(s) re-pointed to the correct students' + (failed ? ', ' + failed + ' failed' : '') + (stuck ? ', ' + stuck + ' left untouched (unsafe to match)' : '') + '.', 'payment', '');
+  if(typeof renderAdminFinance === 'function') renderAdminFinance();
+  showToast('Family payment credits repaired: ' + done + ' payment(s) fixed' + (failed ? ', ' + failed + ' could not be saved - please retry' : '') + (stuck ? '. ' + stuck + ' left untouched (unsafe to match).' : '.'), failed ? 'err' : 'ok', 8000);
 }
 function renderRollCountersNote(){
   var el = $('rollCountersNote'); if(!el) return;
@@ -12825,20 +13039,50 @@ function renderRollCountersNote(){
    on the same roll mid-run. Left students are never touched. Running it
    twice changes nothing the second time. */
 function correctRollsPlan(){
-  var retired = {};
+  /* v1.4.75: PERMANENT ROLLS. The old plan renumbered every active
+     student A-Z, so adding one student shifted everyone else's roll
+     and old records pointed at the wrong child. Now a valid unique
+     roll never changes. Only a student with a missing, invalid,
+     temporary or duplicated roll gets a fresh UNUSED number above
+     every held and retired number. Left students keep their roll and
+     it stays unavailable. */
+  var held = {}, retired = {};
   retiredRolls().forEach(function(r){ retired[String(r).toUpperCase()] = true; });
-  data.students.forEach(function(s){ if((s.status || 'Active') === 'Left') retired[String(s.roll || '').toUpperCase()] = true; });
+  var keepers = {};
+  var problem = [];
+  var sorted = data.students.slice().sort(function(a, b){
+    var aa = String(a.admission_date || '9999'), bb = String(b.admission_date || '9999');
+    if(aa !== bb) return aa < bb ? -1 : 1;
+    return String(a.name || '').toLowerCase() < String(b.name || '').toLowerCase() ? -1 : 1;
+  });
+  var leftRolls = {};
+  data.students.forEach(function(st){
+    var r0 = String(st.roll || '').trim().toUpperCase();
+    if(r0) held[r0] = true;
+    if((st.status || 'Active') === 'Left' && r0){ leftRolls[r0] = true; retired[r0] = true; }
+  });
+  sorted.forEach(function(st){
+    var r = String(st.roll || '').trim().toUpperCase();
+    if((st.status || 'Active') === 'Left') return;
+    /* A student reactivated after Left keeps their own roll even
+       though it sits in retiredRolls - retired only blocks giving
+       that roll to somebody else. */
+    if(isValidRoll(r) && !keepers[r] && !leftRolls[r]){ keepers[r] = st; return; }
+    problem.push(st);
+  });
+  var counters = displayRollCounters();
+  var assigned = {};
   var plan = [];
-  ['Evening', 'Morning'].forEach(function(shift){
-    var list = data.students.filter(function(s){ return effectiveStudentShift(s) === shift && (s.status || 'Active') !== 'Left'; });
-    list.sort(function(a, b){ var an = String(a.name || '').toLowerCase(), bn = String(b.name || '').toLowerCase(); if(an < bn) return -1; if(an > bn) return 1; var ar = String(a.roll || ''), br = String(b.roll || ''); if(ar < br) return -1; if(ar > br) return 1; return 0; });
-    var n = 0;
-    list.forEach(function(s){
-      n++;
-      while(retired[formatRoll(shift, n)]) n++;
-      var target = formatRoll(shift, n);
-      plan.push({student:s, from:String(s.roll || '').toUpperCase(), to:target});
-    });
+  problem.forEach(function(st){
+    var shift = effectiveStudentShift(st);
+    var k = rollShiftKey(shift);
+    var target = '';
+    do {
+      counters[k] = counters[k] + 1;
+      target = formatRoll(shift, counters[k]);
+    } while(held[target] || retired[target] || assigned[target]);
+    assigned[target] = true;
+    plan.push({student:st, from:String(st.roll || '').trim().toUpperCase(), to:target});
   });
   return plan;
 }
@@ -12870,7 +13114,7 @@ async function correctRollsCore(auto){
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
-    if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
+    if(!auto) showToast('Rolls are already correct - every student has their own permanent roll, nothing to change.', 'ok');
     rollDiag('Rolls already correct - nothing to do. (tool v1.4.70)');
     return {moved:0};
   }
@@ -12884,7 +13128,8 @@ async function correctRollsCore(auto){
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.70)'); return {moved:0, cancelled:true}; }
+    var _moveLines = moves.slice(0, 10).map(function(m){ return m.student.name + ': ' + (m.from || '(no roll)') + ' -> ' + m.to; }).join('\n');
+    if(!confirm('Give a fresh permanent roll to ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' whose roll is missing, invalid or duplicated?\n\n' + _moveLines + (moves.length > 10 ? '\n...and ' + (moves.length - 10) + ' more.' : '') + '\n\nEvery other student keeps their roll exactly as it is. Payments, challans, attendance, marks and family links move with each changed student, and the old roll is retired, never reused.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.70)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12893,8 +13138,12 @@ async function correctRollsCore(auto){
      from the live student list (Name A-Z per shift). */
   var _stalePlan = readRollCorrectionPlan();
   clearRollCorrectionPlan();
+  var _rollCounts = {};
+  data.students.forEach(function(st){ var _r = String(st.roll || '').trim().toUpperCase(); if(_r) _rollCounts[_r] = (_rollCounts[_r] || 0) + 1; });
+  var _migratable = moves.filter(function(m){ return m.from && _rollCounts[m.from] === 1; });
+  var _assignOnly = moves.filter(function(m){ return !(m.from && _rollCounts[m.from] === 1); });
   var tmpMoves;
-  try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
+  try{ tmpMoves = tmpRollsFor(_migratable); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
     rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.70)');
@@ -12907,35 +13156,24 @@ async function correctRollsCore(auto){
   var _ok = false;
   try{
     var total = moves.length;
-    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.from, to:m.tmp}; }), function(d, t, label){ setRollProgress((auto ? 'Finishing an interrupted roll correction (step 1 of 2) - ' : 'Renumbering (step 1 of 2) - ') + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
-    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.tmp, to:m.to}; }), function(d, t, label){ setRollProgress((auto ? 'Finishing an interrupted roll correction (step 2 of 2) - ' : 'Renumbering (step 2 of 2) - ') + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
-    /* v1.4.53: sweep references still pointing at the STALE plan's old
-       rolls (a hung run can leave live references on an old roll that no
-       student holds any more, so the fresh plan never mentions it). Only
-       sweep to a final roll that is currently held - never guess. */
-    if(_stalePlan && _stalePlan.moves){
-      try{
-        var _sweep = [];
-        _stalePlan.moves.forEach(function(mm){
-          var _to = String(mm.to || '').toUpperCase();
-          var _f = String(mm.from || '').toUpperCase();
-          var _heldTo = false, _heldFrom = false;
-          data.students.forEach(function(s){ var _r = String(s.roll || '').toUpperCase(); if(_r === _to) _heldTo = true; if(_r === _f) _heldFrom = true; });
-          if(_f && _f !== _to && _heldTo && !_heldFrom) _sweep.push({from:_f, to:_to});
-        });
-        if(_sweep.length) await bulkMigrateRolls(_sweep, function(){}, {requireLive:true});
-      }catch(e2){ showToast('Rolls are corrected, but some old references could not be swept: ' + fbErrText(e2), 'err', 8000); }
+    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.from, to:m.tmp}; }), function(d, t, label){ setRollProgress((auto ? 'Finishing an interrupted roll correction (step 1 of 2) - ' : 'Assigning permanent rolls (step 1 of 2) - ') + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
+    await bulkMigrateRolls(tmpMoves.map(function(m){ return {from:m.tmp, to:m.to}; }), function(d, t, label){ setRollProgress((auto ? 'Finishing an interrupted roll correction (step 2 of 2) - ' : 'Assigning permanent rolls (step 2 of 2) - ') + label + ' ' + d + '/' + t, d, total); }, {requireLive:true});
+    for(var _ai2 = 0; _ai2 < _assignOnly.length; _ai2++){
+      var _am = _assignOnly[_ai2];
+      _am.student.roll = _am.to;
+      await saveStudentToFb(_am.student);
     }
+    moves.forEach(function(m){ if(m.from && isValidRoll(m.from) && !data.students.some(function(st){ return String(st.roll || '').toUpperCase() === m.from; })) retireRoll(m.from); });
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.70)');
-    auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' given a permanent roll (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.70)');
+    auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' student(s) with missing/invalid/duplicate rolls given a fresh permanent roll (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
-    else setRollProgress('Done - ' + moves.length + ' students renumbered.');
+    else setRollProgress('Done - ' + moves.length + ' students given a permanent roll.');
     if(auto) showToast('Finished an interrupted roll correction: ' + moves.length + ' student roll' + (moves.length === 1 ? '' : 's') + ' completed (' + evN + ' Evening, ' + moN + ' Morning). Please check the Students tab.', 'ok', 8000);
-    else showToast('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). Left students were not touched.', 'ok', 8000);
+    else showToast('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' given a permanent roll (' + evN + ' Evening, ' + moN + ' Morning). All other students kept their roll.', 'ok', 8000);
     if(typeof renderAdminStudents === 'function') renderAdminStudents();
     _ok = true;
     return {moved:moves.length};
@@ -12948,7 +13186,7 @@ async function correctRollsCore(auto){
   }finally{
     rollCorrectionRunning = false;
     if(_ok){
-      var _b2 = $('btnCorrectRolls'); if(_b2){ _b2.disabled = false; _b2.textContent = 'Correct Rolls (Name A-Z)'; }
+      var _b2 = $('btnCorrectRolls'); if(_b2){ _b2.disabled = false; _b2.textContent = 'Correct Rolls (missing / duplicate only)'; }
     }else{
       setRollProgress('');
     }
@@ -12988,7 +13226,24 @@ function saveStuEdit(){
   var oldFatherPhone = isNew ? '' : (s.father_phone || '');
   var _typedRoll = $('seRoll').value.trim().toUpperCase();
   var _oldRoll = isNew ? '' : String(s.roll || '').toUpperCase();
-  if(_typedRoll && !isValidRoll(_typedRoll) && _typedRoll !== _oldRoll && !/^[A-Z]{2,}-?\d+$/i.test(_typedRoll)){ setMsg('stCsvMsg', 'Roll number must look like FSCC-05 (Evening) or FSCC-M-05 (Morning). Please fix the roll or leave it blank for an automatic roll.', 'err'); showToast('Roll number must look like FSCC-05 or FSCC-M-05 - nothing was saved.', 'err', 8000); return; }
+  /* v1.4.75: permanent roll checks run BEFORE anything on the student
+     record is touched, so a blocked save changes nothing at all. */
+  if(!$('seName').value.trim()){ setMsg('stCsvMsg', 'Please enter the student name - nothing was saved.', 'err'); return; }
+  var _formShift = ($('seShift').value === 'Morning') ? 'Morning' : 'Evening';
+  if(isNew){
+    if(_typedRoll){
+      var _rollErr = rollAssignmentError(_typedRoll, null);
+      if(_rollErr){ setMsg('stCsvMsg', _rollErr + ' Nothing was saved.', 'err'); showToast(_rollErr, 'err', 8000); return; }
+      if(rollShiftOf(_typedRoll) !== _formShift){ setMsg('stCsvMsg', 'Roll ' + _typedRoll + ' is a ' + rollShiftOf(_typedRoll) + ' roll but the shift is ' + _formShift + '. Fix the roll, or leave it blank for an automatic roll. Nothing was saved.', 'err'); return; }
+    }
+  } else {
+    if(!_typedRoll) _typedRoll = _oldRoll; /* blank keeps the permanent roll */
+    if(_typedRoll !== _oldRoll){
+      var _rollErr2 = rollAssignmentError(_typedRoll, s);
+      if(_rollErr2){ setMsg('stCsvMsg', _rollErr2 + ' Nothing was saved.', 'err'); showToast(_rollErr2, 'err', 8000); return; }
+      if(!confirm('Change ' + s.name + ' roll number from ' + _oldRoll + ' to ' + _typedRoll + '?\n\nA roll number is permanent - change it only if it was typed wrong. All challans, payments, attendance, marks and family links will move to the new roll, and ' + _oldRoll + ' will be retired and never given to another student.')){ setMsg('stCsvMsg', 'Roll change cancelled - nothing was saved.', 'err'); return; }
+    }
+  }
   s.name = $('seName').value.trim(); s.phone = $('sePhone').value.trim();
   s.roll = _typedRoll; s.className = $('seClass').value.trim();
   s.group = ($('seGroup').value === '__new__') ? $('seGroupNew').value.trim() : $('seGroup').value; if(isNew) s.course = ''; /* v1.4.53: no Course input any more - course comes from the ticked subjects below */
@@ -13600,7 +13855,7 @@ function allocateFamilySettled(c, amount){
 function allocateFamilyPaid(c, amount){
   var settled = allocateFamilySettled(c, amount);
   var out = [];
-  (c.members || []).forEach(function(m){ var a = settled[String(m.roll).toUpperCase()] || 0; if(a > 0) out.push({roll:m.roll, amount:a}); });
+  (c.members || []).forEach(function(m){ var a = settled[String(m.roll).toUpperCase()] || 0; if(a > 0){ var _st = studentByRoll(m.roll); out.push({roll:m.roll, amount:a, name:m.name || (_st ? _st.name : ''), father_name:_st ? (_st.father_name || '') : ''}); } });
   return out;
 }
 function familyMemberShare(c, roll, map){
@@ -13674,8 +13929,12 @@ function suggestedSiblings(){
   var byFA = {};
   data.students.forEach(function(st){
     if((st.status || 'Active') === 'Left') return;
-    var fn = String(st.father_name || '').trim().toLowerCase();
-    var ad = String(st.address || '').trim().toLowerCase();
+    /* v1.4.75: compare father name and address ignoring punctuation
+       and extra spaces, so "Muhammad  Israr" and "Muhammad Israr."
+       still suggest the pair (Fatima + Barira case). The admin still
+       confirms before anything links. */
+    var fn = payNameKey(st.father_name);
+    var ad = payNameKey(st.address);
     if(!fn || !ad) return;
     (byFA[fn + '|' + ad] = byFA[fn + '|' + ad] || []).push(st);
   });
