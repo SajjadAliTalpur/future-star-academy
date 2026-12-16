@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.58">
+<meta name="app-version" content="1.4.59">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -250,11 +250,11 @@ nav.main a:last-child{border-bottom:0}
 .stat{background:#eef4ff;border:1px solid var(--line);border-radius:10px;padding:12px}
 .stat b{font-size:1.15rem;color:var(--blue)}
 @media print{
-body *{visibility:hidden}
-#printArea,#printArea *{visibility:visible}
-#printArea{display:block !important;position:absolute;inset:0;padding:20px}
+body>*:not(#printArea){display:none !important}
+#printArea{display:block !important;position:static;width:100%;padding:0;margin:0}
 #printArea .receipt{border:0}
 #printArea .no-print{display:none !important}
+#printArea .material-symbols-outlined{display:none !important}
 }
 .material-symbols-outlined{font-family:'Material Symbols Outlined';font-weight:normal;font-style:normal;font-size:1.35em;line-height:1;letter-spacing:normal;text-transform:none;display:inline-block;white-space:nowrap;word-wrap:normal;direction:ltr;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;visibility:hidden;font-variation-settings:'FILL' 0,'wght' 500,'GRAD' 0,'opsz' 24;vertical-align:-6px}
 html.icons-ready .material-symbols-outlined{visibility:visible}
@@ -400,7 +400,7 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .sig-box .sig-line{display:block;border-bottom:1px solid #111;height:26px;margin-bottom:4px}
 .sig-box span{font-size:.85rem;color:#333}
 /* v1.4.53: print ALL challans - two per A4 page, never split across pages. */
-#printArea.challans-all .challan-print{height:132mm;overflow:hidden;page-break-inside:avoid;break-inside:avoid;margin:0 0 4mm}
+#printArea.challans-all .challan-print{height:auto;max-height:none;overflow:visible;page-break-inside:avoid;break-inside:avoid;margin:0 0 5mm}
 #printArea.challans-all .challan-print:nth-child(2n){page-break-after:always;break-after:page}
 #printArea.challans-all .challan-print .ch-head{padding:10px 14px}
 #printArea.challans-all .challan-print .ch-head img{width:44px;height:44px}
@@ -736,12 +736,21 @@ table{min-width:520px}
 .edap-sumcard .num{font-size:1.25rem;font-weight:800;color:#1a2a44}
 @media(max-width:700px){.edap-sumcards{grid-template-columns:repeat(2,1fr)}}
 .edap-progress{height:14px;background:#e8edf5;border-radius:999px;overflow:hidden;margin-top:10px}
-.edap-progress>div{height:100%;background:#22c55e;border-radius:999px}
+.edap-progress>div{height:100%;background:#22c55e;border-radius:999px;transition:width .25s ease}
+.ch-gen-status{display:none;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:2px solid #2169a3;border-radius:8px;background:#eef4ff;font-weight:700;color:#1a2a44}
+.ch-spinner{width:20px;height:20px;flex:0 0 auto;border:3px solid #c9dcf2;border-top-color:#2169a3;border-radius:50%;animation:chSpin .8s linear infinite}
+@keyframes chSpin{to{transform:rotate(360deg)}}
+.ch-notgen{margin-top:14px}
+.ch-notgen table{width:100%;border-collapse:collapse;font-size:.88rem}
+.ch-notgen th{background:#fdecec;color:#8a1f2d;text-align:left;padding:6px 8px;border:1px solid #f0c9cd}
+.ch-notgen td{padding:6px 8px;border:1px solid #e3e3e3;vertical-align:top}
 /* EDAP challan print: 2 copies side by side (Account's Copy | Parent's Copy) */
-.ch-2copy{display:flex;border:1px solid #1a2a44}
-.ch-copy{flex:1;padding:10px 12px;font-size:.82rem;color:#111;min-width:0}
+.ch-2copy{display:flex;width:100%;border:1px solid #1a2a44;box-sizing:border-box}
+.ch-copy{flex:1 1 0;width:50%;padding:10px 12px;font-size:.82rem;color:#111;min-width:0;box-sizing:border-box;overflow-wrap:break-word}
 .ch-copy+.ch-copy{border-left:1px dashed #1a2a44}
 .ch-copy .ch-logo{text-align:center}
+.ch-copy .ch-logo img{display:block;margin:0 auto;object-fit:contain}
+.ch-copy .ch-logo-fallback{display:inline-flex;width:44px;height:44px;border:2px solid #0b3d91;border-radius:50%;align-items:center;justify-content:center;font-weight:800;color:#0b3d91;font-size:.8rem}
 .ch-copy .ch-logo img{width:52px;height:52px}
 .ch-copy .ch-school{font-family:Georgia,'Times New Roman',serif;font-weight:700;font-style:italic;font-size:1.05rem;text-align:center;margin:4px 0 2px}
 .ch-copy .ch-cell{text-align:center;font-size:.78rem;color:#333;margin:0 0 6px}
@@ -751,7 +760,8 @@ table{min-width:520px}
 .ch-dateboxes>div{flex:1;border:1px solid #1a2a44;padding:3px 6px;text-align:center;font-size:.76rem}
 .ch-dateboxes b{display:block;font-size:.85rem}
 .ch-dateboxes .exp b{color:#c00}
-.ch-copy table{width:100%;border-collapse:collapse;margin:8px 0}
+.ch-copy table{width:100%;border-collapse:collapse;margin:8px 0;table-layout:fixed}
+.ch-copy td:nth-child(2),.ch-copy th:nth-child(2){width:30%;white-space:nowrap}
 .ch-copy th{background:#eee;color:#111;text-align:left;padding:4px 6px;border:1px solid #999;font-size:.78rem}
 .ch-copy td{padding:4px 6px;border:1px solid #ccc;font-size:.82rem}
 .ch-copy td:nth-child(2){text-align:right}
@@ -761,13 +771,23 @@ table{min-width:520px}
 .ch-copy .ch-barcode{text-align:center;margin-top:8px}
 .ch-copy .ch-printed{text-align:center;font-size:.72rem;color:#555;margin-top:4px}
 @media print{
-#printArea.challan .challan-print{page-break-inside:avoid}
-#printArea.challans-all .challan-print{height:132mm}
-#printArea.challans-all .ch-copy{font-size:.72rem}
-#printArea.challans-all .ch-copy .ch-logo img{width:38px;height:38px}
-#printArea.challans-all .ch-copy .ch-school{font-size:.9rem}
-#printArea.challans-all .ch-copy td,#printArea.challans-all .ch-copy th{padding:2px 5px}
-#printArea.challans-all .ch-copy .ch-sign{margin-top:8px}
+@page{size:A4;margin:10mm}
+#printArea.challan .challan-print{page-break-inside:avoid;break-inside:avoid}
+#printArea.challans-all .challan-print{height:auto;max-height:none;overflow:visible}
+#printArea.challans-all .ch-copy{font-size:.68rem;line-height:1.3;padding:7px 9px}
+#printArea.challans-all .ch-copy .ch-logo img{width:34px;height:34px}
+#printArea.challans-all .ch-copy .ch-school{font-size:.85rem;margin:2px 0 0}
+#printArea.challans-all .ch-copy .ch-cell{margin:0 0 3px}
+#printArea.challans-all .ch-copy h3.ch-title{font-size:.8rem;margin:4px 0;padding:2px 0}
+#printArea.challans-all .ch-copy td,#printArea.challans-all .ch-copy th{padding:2px 5px;font-size:.68rem}
+#printArea.challans-all .ch-copy table{margin:5px 0}
+#printArea.challans-all .ch-copy .ch-instr{font-size:.66rem;margin:4px 0;line-height:1.35}
+#printArea.challans-all .ch-copy .ch-sign{margin-top:6px}
+#printArea.challans-all .ch-copy .ch-barcode{margin-top:4px}
+#printArea.challans-all .ch-copy .ch-barcode span{height:20px !important}
+#printArea.challans-all .ch-copy .ch-printed{margin-top:2px;font-size:.64rem}
+.ch-2copy,.ch-copy,.challan-print{box-sizing:border-box}
+.ch-copy img{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 /* Report Viewer chrome (Criteria | Preview | Data) */
 .rv-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
@@ -1877,6 +1897,8 @@ table{min-width:520px}
 <div class="msg" id="chMsg"></div>
 <div class="edap-progress" id="chProgressWrap" style="display:none"><div id="chProgressBar" style="width:0%"></div></div>
 <div class="edap-sumcards" id="chSummaryCards" style="display:none"></div>
+<div class="ch-gen-status" id="chGenStatus"><span class="ch-spinner"></span><span id="chGenStatusText">Generating challans...</span></div>
+<div class="ch-notgen" id="chNotGenList"></div>
 </div>
 <div class="set-card acc-gold">
 <h4 style="margin-top:0">Challan for One Student</h4>
@@ -2111,7 +2133,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.58 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.59 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2179,8 +2201,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.58" stamp. */
-var APP_VERSION = '1.4.58';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.59" stamp. */
+var APP_VERSION = '1.4.59';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -5439,7 +5461,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true;
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.58)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.58)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.59)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.59)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(){});
@@ -7854,7 +7876,7 @@ function renderDashboard(){
   el.innerHTML = html;
   var q = function(id, fn){ var b = el.querySelector('#' + id); if(b) b.addEventListener('click', fn); };
   q('qaAddStu', function(){ goAtab('students'); setTimeout(addStu, 50); });
-  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.58: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
+  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.59: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
   q('qaAtt', function(){ goAtab('attendance'); });
   q('qaRep', function(){ goAtab('reports'); });
   q('qaExp', function(){ goAtab('expenses'); });
@@ -10677,57 +10699,95 @@ function buildChallan(st, month, monthlyFee, extraLines, custom, note){
   return {month:month, period:fbData.feePeriod || currentFeePeriod(), roll:st.roll, studentName:st.name, monthlyFee:num(monthlyFee), arrears:extraLines || [], arrearsTotal:arrTotal, total:num(monthlyFee) + arrTotal, paid:0, status:'unpaid', custom:!!custom, note:note || '', scholarship:null, createdAt:firebase.firestore.FieldValue.serverTimestamp(), createdBy:fb.userName || 'admin'};
 }
 /* Admission fee is charged only once per student, in the first (custom) challan. Monthly challans created here never add an admission-fee line. */
-async function createChallansFor(month, rollOrNull){
+var chGenerating = false;
+function setChallanGenerating(on, done, total, label){
+  chGenerating = !!on;
+  var bulk = $('chCreateBtn'), one = $('chOneBtn'), cu = $('chCuBtn');
+  if(bulk){ bulk.disabled = !!on; bulk.textContent = on ? 'Generating...' : 'Generate'; }
+  if(one){ one.disabled = !!on; if(on) one.textContent = 'Please wait...'; else one.textContent = 'Generate Challan'; }
+  if(cu){ cu.disabled = !!on; if(on) cu.textContent = 'Please wait...'; else cu.textContent = 'Create Custom Challan'; }
+  var st = $('chGenStatus'), txt = $('chGenStatusText');
+  var pw = $('chProgressWrap'), pb = $('chProgressBar');
+  if(on){
+    if(st) st.style.display = 'flex';
+    if(txt) txt.textContent = label || ('Generating challans... ' + (done || 0) + ' / ' + (total || 0) + ' students done. Please wait, do not close this page.');
+    if(pw && pb){ pw.style.display = ''; pb.style.width = (total ? Math.min(100, Math.round((done || 0) / total * 100)) : 5) + '%'; }
+  } else {
+    if(st) st.style.display = 'none';
+    if(txt) txt.textContent = '';
+  }
+}
+function chProgressTick(done, total){
+  if(!chGenerating) return;
+  var txt = $('chGenStatusText'), pb = $('chProgressBar'), pw = $('chProgressWrap');
+  if(txt) txt.textContent = 'Generating challans... ' + done + ' / ' + total + ' students done. Please wait, do not close this page.';
+  if(pw && pb){ pw.style.display = ''; pb.style.width = (total ? Math.min(100, Math.round(done / total * 100)) : 0) + '%'; }
+}
+async function createChallansFor(month, rollOrNull, onProgress){
   if(!fbNeedLive()){ setMsg('chMsg', 'Live data is unavailable. Challans need the live database.', 'err'); return 0; }
   var made = 0, skipped = 0, famMade = 0;
   var targets = data.students.filter(function(st){ if((st.status || 'Active') === 'Left') return false; return !rollOrNull || st.roll === rollOrNull; });
+  var progTotal = targets.length, progDone = 0;
+  var tick = function(n){ progDone = Math.min(progTotal, progDone + (n || 1)); if(onProgress) onProgress(progDone, progTotal); };
   var covered = {};
   var fams = getFamilies();
   for(var fi = 0; fi < fams.length; fi++){
     var fam = fams[fi];
     if(rollOrNull && !fam.members.some(function(m){ return String(m.roll).toUpperCase() === String(rollOrNull).toUpperCase(); })) continue;
-    if(familyChallanForMonth(fam.headRoll, month)){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; continue; }
+    if(familyChallanForMonth(fam.headRoll, month)){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; tick(fam.members.length); continue; }
     var frec = buildFamilyChallan(fam, month);
-    if(frec.total <= 0){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; continue; }
+    if(frec.total <= 0){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; tick(fam.members.length); continue; }
     try{
       var fref = await fb.db.collection('academy_challans').add(frec);
       frec.id = fref.id; fbData.challans.push(frec); made++; famMade++;
-      fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; });
+      fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); tick(fam.members.length);
     }catch(e){ setMsg('chMsg', 'Could not create family challan for ' + fam.headRoll + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade}; }
   }
   for(var i = 0; i < targets.length; i++){
     var st = targets[i];
     if(covered[String(st.roll).toUpperCase()]) continue;
+    if(i % 5 === 4) await new Promise(function(r){ setTimeout(r, 0); });
     var exists = fbData.challans.some(function(c){ return c.roll === st.roll && c.month === month && c.status !== 'void' && c.status !== 'closed'; });
-    if(exists){ skipped++; continue; }
+    if(exists){ skipped++; tick(1); continue; }
     var arrears = challanArrearsFor(st, month);
     var fee = effectiveFee(st);
-    if(fee <= 0 && !arrears.length){ skipped++; continue; }
+    if(fee <= 0 && !arrears.length){ skipped++; tick(1); continue; }
     var rec = buildChallan(st, month, fee, arrears, false, '');
     try{
       var ref = await fb.db.collection('academy_challans').add(rec);
       rec.id = ref.id; fbData.challans.push(rec); made++;
+      tick(1);
       var _st = settleAdvanceForChallan(rec);
       if(_st.applied) await persistAdvanceSettlement(rec, _st);
     }catch(e){ setMsg('chMsg', 'Could not create challan for ' + st.name + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade}; }
   }
+  if(onProgress) onProgress(progTotal, progTotal);
   return {made:made, skipped:skipped, families:famMade};
 }
 async function createChallans(){
+  if(chGenerating) return;
   var month = $('chMonth').value || FB_MONTH;
   if(!confirm('Create challans for ' + month + ' for all students? Students who already have one will be skipped.')) return;
-  var res = await createChallansFor(month, null);
+  var totalStudents = data.students.filter(function(st){ return (st.status || 'Active') !== 'Left'; }).length;
+  setChallanGenerating(true, 0, totalStudents);
+  var res;
+  try{ res = await createChallansFor(month, null, chProgressTick); }
+  finally{ setChallanGenerating(false); }
   if(!res) return;
   auditLog('challan', 'Challans created for ' + month + ': ' + res.made + ' new' + (res.families ? ' (' + res.families + ' family)' : '') + ', ' + res.skipped + ' skipped (already exists).', 'challan', month);
   setMsg('chMsg', 'Challans created for ' + month + ': ' + res.made + ' new' + (res.families ? ' (' + res.families + ' family)' : '') + ', ' + res.skipped + ' skipped - already exists.', 'ok');
   renderChallans(); renderAdminFinance(); try{ renderChallanSummary(month); }catch(e){}
 }
 async function createSingleChallan(){
+  if(chGenerating) return;
   var roll = $('chOneRoll').value.trim().toUpperCase();
   var month = $('chOneMonth').value || FB_MONTH;
   var st = studentByRoll(roll);
   if(!st){ setMsg('chMsg', 'No student found with roll ' + roll + '.', 'err'); return; }
-  var res = await createChallansFor(month, roll);
+  setChallanGenerating(true, 0, 1, 'Generating challan for ' + st.name + '... Please wait.');
+  var res;
+  try{ res = await createChallansFor(month, roll, function(d, t){ chProgressTick(d, Math.max(t, 1)); }); }
+  finally{ setChallanGenerating(false); }
   if(!res) return;
   if(!res.made){ setMsg('chMsg', st.name + ' already has a challan for ' + month + ' (or owes nothing).', 'err'); return; }
   auditLog('challan', (res.families ? 'Family challan' : 'Challan') + ' created for ' + st.name + ' (' + roll + '), ' + month + '.', 'challan', month);
@@ -10791,6 +10851,7 @@ async function createCustomChallan(){
   if(!exists && familyChallanForMonth(st.roll, month)) exists = true;
   if(exists){ setMsg('chCuMsg', st.name + ' already has a challan for ' + month + ' (a family challan covers this student). Void it first if you want to replace it.', 'err'); return; }
   var rec = buildChallan(st, month, fee, lines, true, $('chCuNote').value.trim());
+  setChallanGenerating(true, 0, 1, 'Creating custom challan for ' + st.name + '... Please wait.');
   try{
     var ref = await fb.db.collection('academy_challans').add(rec);
     rec.id = ref.id; fbData.challans.push(rec);
@@ -10802,6 +10863,7 @@ async function createCustomChallan(){
     if(newStudentChallanFlow){ var _pr = newStudentChallanFlow; newStudentChallanFlow = null; askNewStudentPayment(rec.id, _pr); }
     renderChallans(); renderAdminFinance();
   }catch(e){ setMsg('chCuMsg', 'Could not create: ' + fbErrText(e), 'err'); }
+  finally{ setChallanGenerating(false); }
 }
 async function voidChallan(id){
   var c = fbData.challans.find(function(x){ return x.id === id; }); if(!c) return;
@@ -10852,7 +10914,7 @@ function edapChallanCopyHTML(c, logoSrc, chNo, rows, tag){
   var d = edapChallanDates(c.month);
   var instr = (typeof data !== 'undefined' && data && data.challanInstructions) ? esc(data.challanInstructions).replace(/\n/g, '<br>') : '1. Ensuring the timely receiving of fee voucher is the responsibility of parents.<br>2. Please clear your dues within Due Date.<br>3. Must bring this copy on fees counter.';
   return '<div class="ch-copy">'
-    + '<div class="ch-logo">' + (logoSrc ? '<img src="' + esc(logoSrc) + '" alt="FSCC logo">' : '') + '</div>'
+    + '<div class="ch-logo">' + (logoSrc ? '<img src="' + esc(logoSrc) + '" alt="FSCC logo">' : '<span class="ch-logo-fallback">FSCC</span>') + '</div>'
     + '<div class="ch-school">Future Star Computer &amp; Tuition Center</div>'
     + '<p class="ch-cell">Cell: 0307-0158381</p>'
     + '<h3 class="ch-title">Fee Challan - ' + esc(c.month) + '<span class="copy-tag">(' + tag + ')</span></h3>'
@@ -10895,7 +10957,10 @@ function challanSlipHTML(c, logoSrc){
     + edapChallanCopyHTML(c, logoSrc, chNo, rows, "Parent's Copy")
     + '</div></div>';
 }
-function challanLogoSrc(){ var im = document.querySelector('header.site .logo'); return im ? im.src : ''; }
+function challanLogoSrc(){
+  var im = document.querySelector('header.site .logo') || document.querySelector('img.logo') || document.querySelector('.portal-logo') || document.querySelector('header img');
+  return im ? (im.currentSrc || im.src || '') : '';
+}
 function saveChallanInstructions(){
   data.challanInstructions = ($('chInstr') ? $('chInstr').value.trim() : '');
   saveData(); fbPushSite();
@@ -11434,7 +11499,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.58)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.58)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.59)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.59)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -11853,8 +11918,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.58)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.58)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.59)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.59)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -11994,7 +12059,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.58)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.59)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12005,26 +12070,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.58)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.59)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.58)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.59)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.58)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.59)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.58)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.59)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12037,7 +12102,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.58)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.59)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12069,7 +12134,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.58)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.59)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12081,7 +12146,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.58)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.59)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12100,19 +12165,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.58)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.59)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.58)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.59)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.58)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.59)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -13105,7 +13170,7 @@ async function migrateFeePeriod(){
 
 /* --- backup / restore (item H) --- */
 function buildFullBackup(){
-  return {app:'FSCC Academy', version:'v1.4.58', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
+  return {app:'FSCC Academy', version:'v1.4.59', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
     data:data,
     fbData:{payments:fbData.payments || [], teacherPayments:fbData.teacherPayments || [], drawings:fbData.drawings || [], expenses:fbData.expenses || [], attendance:fbData.attendance || [], homework:fbData.homework || [], challans:fbData.challans || [], exams:fbData.exams || [], marks:fbData.marks || [], audit:fbData.audit || [], profiles:fbData.profiles || [], leaves:fbData.leaves || [], topics:fbData.topics || [], teachers:fbData.teachers || [], settings:{feePeriod:fbData.feePeriod || '', feePeriods:fbData.feePeriods || [], feePeriodStudents:fbData.feePeriodStudents || {}, morningPartnerPct:num(fbData.morningPartnerPct || 0)}}};
 }
@@ -13463,7 +13528,7 @@ function syncEdapNav(name){
   });
   document.querySelectorAll('#edapModules button[data-module]').forEach(function(b){
     var mk = b.getAttribute('data-module');
-    /* v1.4.58: dashboard + reports have no module - never leave a stale module highlighted */
+    /* v1.4.59: dashboard + reports have no module - never leave a stale module highlighted */
     b.classList.toggle('on', name !== 'dashboard' && name !== 'reports' && mk === mod);
     var tabs = EDAP_MODULE_TABS[mk] || [];
     var anyVisible = tabs.some(function(t){ var p = $('atab-' + t); return p && p.style.display !== 'none'; });
@@ -13578,12 +13643,67 @@ function renderFeeDetailGrid(st){
 }
 
 /* ---------- v1.4.54: Bulk Challan summary cards + progress (DISPLAY ONLY - generation unchanged) ---------- */
+function challanCoveredRolls(month, challans){
+  var covered = {};
+  (challans || []).forEach(function(c){
+    if(!c || c.month !== month || c.status === 'void' || c.status === 'closed') return;
+    if(c.roll) covered[String(c.roll).toUpperCase()] = c;
+    (c.members || []).forEach(function(m){ if(m && m.roll) covered[String(m.roll).toUpperCase()] = c; });
+  });
+  return covered;
+}
+function challanNotGeneratedFor(month, challans, students){
+  var covered = challanCoveredRolls(month, challans);
+  var fams = [];
+  try{ if(typeof getFamilies === 'function') fams = getFamilies() || []; }catch(e){ fams = []; }
+  var famOf = {};
+  fams.forEach(function(f){ (f.members || []).forEach(function(m){ famOf[String(m.roll).toUpperCase()] = f; }); });
+  var out = [];
+  (students || []).forEach(function(st){
+    if(!st || (st.status || 'Active') === 'Left') return;
+    var key = String(st.roll || '').toUpperCase();
+    if(covered[key]) return;
+    var reason = 'Not generated yet - press Generate above.';
+    var fee = 0;
+    try{ fee = (typeof effectiveFee === 'function') ? effectiveFee(st) : num(st.monthly_fee); }catch(e){ fee = num(st.monthly_fee); }
+    var fam = famOf[key];
+    if(fam){
+      reason = 'Family challan not generated yet (family head: ' + (fam.head ? fam.head.name : fam.headRoll) + ' ' + fam.headRoll + ').';
+      if(fee <= 0) reason += ' No fee set for this student either.';
+    } else if(fee <= 0 && num(st.old_dues) <= 0){
+      reason = 'No fee set for this student - set the monthly fee / subjects first, then Generate.';
+    } else if(fee <= 0){
+      reason = 'No monthly fee set (old dues only) - check the fee, then Generate.';
+    }
+    out.push({student:st, reason:reason});
+  });
+  out.sort(function(a, b){ var ra = String(a.student.roll || '').toUpperCase(), rb = String(b.student.roll || '').toUpperCase(); return ra < rb ? -1 : (ra > rb ? 1 : 0); });
+  return out;
+}
 function challanSummaryFor(month, challans, students){
   var list = (challans || []).filter(function(c){ return c.month === month && c.status !== 'void' && c.status !== 'closed'; });
-  var total = (students || []).filter(function(st){ return (st.status || 'Active') !== 'Left'; }).length;
-  var gen = list.length, fees = 0, disc = 0;
+  var active = (students || []).filter(function(st){ return (st.status || 'Active') !== 'Left'; });
+  var covered = challanCoveredRolls(month, challans);
+  var gen = active.filter(function(st){ return !!covered[String(st.roll || '').toUpperCase()]; }).length;
+  var fees = 0, disc = 0;
   list.forEach(function(c){ fees += num(c.total); disc += num(c.discount); });
-  return {total:total, generated:gen, notGenerated:Math.max(0, total - gen), totalFees:fees, discount:disc, generatedAmount:Math.max(0, fees - disc)};
+  return {total:active.length, generated:gen, notGenerated:Math.max(0, active.length - gen), totalFees:fees, discount:disc, generatedAmount:Math.max(0, fees - disc)};
+}
+function renderChallanNotGenerated(month){
+  var el = $('chNotGenList'); if(!el) return;
+  var rows = challanNotGeneratedFor(month, fbData.challans, data.students);
+  if(!rows.length){
+    el.innerHTML = '<p class="note" style="color:#14663a;font-weight:700">All active students have a challan for ' + esc(month) + '.</p>';
+    return;
+  }
+  var h = '<h4 style="margin:0 0 6px;color:#8a1f2d">Not-Generated Challans for ' + esc(month) + ' (' + rows.length + ' student' + (rows.length === 1 ? '' : 's') + ')</h4>'
+    + '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Father</th><th>Class / Group</th><th>Why no challan?</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var st = r.student;
+    var cls = [st.course || st.className || '', st.group || '', st.shift || ''].filter(Boolean).join(' / ') || '-';
+    h += '<tr><td><b>' + esc(st.name || '') + '</b></td><td>' + esc(st.roll || '') + '</td><td>' + esc(st.father_name || '-') + '</td><td>' + esc(cls) + '</td><td>' + esc(r.reason) + '</td></tr>';
+  });
+  el.innerHTML = h + '</tbody></table></div>';
 }
 function renderChallanSummary(month){
   var wrap = $('chSummaryCards'); if(!wrap) return;
@@ -13596,8 +13716,11 @@ function renderChallanSummary(month){
     + card('local_offer', '#e07b00', 'Discount Amount', rs(s.discount))
     + card('request_quote', '#2e9e6b', 'Generated Challan Amount', rs(s.generatedAmount));
   wrap.style.display = '';
-  var pw = $('chProgressWrap'), pb = $('chProgressBar');
-  if(pw && pb){ pw.style.display = ''; pb.style.width = (s.total ? Math.round(s.generated / s.total * 100) : 0) + '%'; }
+  if(!chGenerating){
+    var pw = $('chProgressWrap'), pb = $('chProgressBar');
+    if(pw && pb){ pw.style.display = ''; pb.style.width = (s.total ? Math.round(s.generated / s.total * 100) : 0) + '%'; }
+  }
+  try{ renderChallanNotGenerated(month); }catch(e){}
 }
 function clearChallanForm(){ var m = $('chMonth'); if(m) m.value = FB_MONTH; var g = $('chMsg'); if(g){ g.textContent = ''; g.className = 'msg'; } renderChallanSummary(FB_MONTH); }
 
