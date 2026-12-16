@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.73">
+<meta name="app-version" content="1.4.74">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2226,7 +2226,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.73 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.74 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2305,8 +2305,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.73" stamp. */
-var APP_VERSION = '1.4.73';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.74" stamp. */
+var APP_VERSION = '1.4.74';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -6803,15 +6803,20 @@ function monthName(ym){
   return names[mi - 1] + ' ' + y;
 }
 /* v1.4.53: what each tick row IS, in words the admin can read at a glance. */
-function allocRowLabel(c){
+function allocRowLabel(c, st){
   var mn = monthName(c.month);
   if(c.family) return 'Monthly fee - ' + mn + ' (Family)';
-  if(c.autoOldDues) return 'Previous dues (' + mn + ')';
+  var who = '';
+  if(st && c.roll && String(c.roll).toUpperCase() !== String(st.roll).toUpperCase()){
+    var sib = studentByRoll(c.roll);
+    who = ' - ' + (sib ? sib.name : c.roll) + ' (' + c.roll + ')';
+  }
+  if(c.autoOldDues) return 'Previous dues (' + mn + ')' + who;
   if(c.custom){
     var labs = (c.arrears || []).map(function(a){ return a.label || ''; }).filter(function(x){ return !!x; });
-    return (labs.length ? labs.join(', ') : 'Custom challan') + ' - ' + mn;
+    return (labs.length ? labs.join(', ') : 'Custom challan') + ' - ' + mn + who;
   }
-  return 'Monthly fee - ' + mn;
+  return 'Monthly fee - ' + mn + who;
 }
 /* v1.4.53: create (or return) the auto previous-dues challan for a student whose
    old_dues have no challan yet - the same shape ensureOldDuesChallan builds,
@@ -6835,12 +6840,29 @@ async function createAutoPrevDuesChallan(st){
 }
 /* v1.4.70: every open challan this collection form can settle for a
    student - their own challans plus any family challan they belong to
-   (head or not), de-duplicated. A family challan settles as one bill. */
+   (head or not), de-duplicated. A family challan settles as one bill.
+   v1.4.74: siblings linked AFTER their challans were generated still
+   have separate challans (Jaan Muhammad + Zain) - those separate
+   challans of every linked family member join this collection too, so
+   searching one sibling collects the whole family together. A separate
+   monthly challan for a month that already has a family challan
+   covering that member is a duplicate of the same bill and is left
+   out, so nobody is charged twice. Custom challans always stay. */
 function feeCollectChallans(st){
   if(!st) return [];
+  var fam = (typeof familyOf === 'function') ? familyOf(st.roll) : null;
+  var members = fam ? fam.members : [st];
+  var famChallans = familyChallansFor(st.roll);
+  var coveredMonth = {};
+  famChallans.forEach(function(c){
+    (c.members || []).forEach(function(m){ coveredMonth[String(m.roll).toUpperCase() + '|' + c.month] = true; });
+  });
   var seen = {}, out = [];
-  studentChallans(st.roll).concat(familyChallansFor(st.roll)).forEach(function(c){
+  var all = famChallans.slice();
+  members.forEach(function(m){ all = all.concat(studentChallans(m.roll)); });
+  all.forEach(function(c){
     if(!c || seen[c.id]) return;
+    if(!c.family && !c.custom && coveredMonth[String(c.roll || '').toUpperCase() + '|' + c.month]) return;
     seen[c.id] = true; out.push(c);
   });
   return out;
@@ -6852,41 +6874,91 @@ function feeCollectChallans(st){
 function feeCollectionDue(st){
   return feeAllocMonths(st).reduce(function(a, m){ return a + m.balance; }, 0);
 }
-/* v1.4.70: say plainly that this is a family bill and who is on it. */
+/* v1.4.70: say plainly that this is a family bill and who is on it.
+   v1.4.74: also when the family still has separate challans - list
+   every member balance and the combined total being collected. */
 function feeFamilyInfoHTML(st){
   if(!st) return '';
+  var fam = (typeof familyOf === 'function') ? familyOf(st.roll) : null;
+  if(!fam) return '';
   var map = carriedOutMap();
-  var open = familyChallansFor(st.roll).filter(function(c){ return effectiveChallanBalance(c, map) > 0; });
-  if(!open.length) return '';
-  return open.map(function(c){
-    var parts = (c.members || []).map(function(m){
-      var sh = familyMemberShare(c, m.roll, map);
-      return esc(m.name) + ' (' + esc(m.roll) + ') ' + rs(sh ? sh.balance : 0);
-    }).join(' + ');
-    return '<p class="note" style="margin:8px 0 0"><b>Family challan - ' + esc(monthName(c.month)) + ':</b> ' + parts
-      + ' = <b>' + rs(effectiveChallanBalance(c, map)) + '</b> total. Paying here settles the whole family challan.</p>';
-  }).join('');
+  var memberBal = {}, memberName = {}, hasFamilyChallan = false, hasSeparate = false;
+  feeCollectChallans(st).forEach(function(c){
+    if(effectiveChallanBalance(c, map) <= 0) return;
+    if(c.family){
+      hasFamilyChallan = true;
+      (c.members || []).forEach(function(m){
+        var sh = familyMemberShare(c, m.roll, map);
+        var key = String(m.roll).toUpperCase();
+        memberBal[key] = (memberBal[key] || 0) + (sh ? sh.balance : 0);
+        memberName[key] = m.name + ' (' + m.roll + ')';
+      });
+    } else {
+      hasSeparate = true;
+      var key2 = String(c.roll || '').toUpperCase();
+      var sib = studentByRoll(c.roll);
+      memberBal[key2] = (memberBal[key2] || 0) + effectiveChallanBalance(c, map);
+      memberName[key2] = (sib ? sib.name : c.roll) + ' (' + c.roll + ')';
+    }
+  });
+  var keys = Object.keys(memberBal).filter(function(k){ return memberBal[k] > 0; });
+  if(keys.length < 2) return '';
+  var total = 0;
+  var parts = keys.map(function(k){ total += memberBal[k]; return esc(memberName[k]) + ' ' + rs(memberBal[k]); }).join(' + ');
+  var kind = hasFamilyChallan && hasSeparate ? 'Family (family + separate challans)' : (hasFamilyChallan ? 'Family challan' : 'Family (separate challans)');
+  return '<p class="note" style="margin:8px 0 0"><b>' + kind + ':</b> ' + parts
+    + ' = <b>' + rs(total) + '</b> total. Paying here settles the whole family together'
+    + (hasSeparate && !hasFamilyChallan ? ' - no Refresh or regenerate needed' : '') + '.</p>';
 }
 /* v1.4.70: split allocated family-challan cash between the members, so
    received-this-month and teacher/partner shares credit each sibling.
    Difference of settled-before/settled-after, so a second part-payment
    credits the next member, not the first one again. Call BEFORE
-   applyFeeAllocRows mutates paid. */
-function feeFamilySplitForRows(rows){
-  var out = [];
+   applyFeeAllocRows mutates paid.
+   v1.4.74: separate challans of linked siblings credit their own
+   student the same way. When every rupee belongs to the payer alone
+   no split is recorded, so single-student payments are unchanged. */
+function feeFamilySplitForRows(rows, payerRoll){
+  var credits = {}, order = [];
+  function add(roll, amount){
+    if(!roll || num(amount) <= 0) return;
+    var key = String(roll).toUpperCase();
+    if(credits[key] == null){ credits[key] = {roll:roll, amount:0}; order.push(key); }
+    credits[key].amount += num(amount);
+  }
   (rows || []).forEach(function(r){
     var c = fbData.challans.find(function(x){ return x.id === r.challanId; });
-    if(!c || !c.family || num(r.amount) <= 0) return;
+    if(!c || num(r.amount) <= 0) return;
+    if(!c.family){ add(c.roll, r.amount); return; }
     var base = (r.paidBefore != null ? num(r.paidBefore) : num(c.paid));
     var before = allocateFamilySettled(c, base);
     var after = allocateFamilySettled(c, base + num(r.amount));
     (c.members || []).forEach(function(m){
       var key = String(m.roll).toUpperCase();
-      var a = (after[key] || 0) - (before[key] || 0);
-      if(a > 0) out.push({roll:m.roll, amount:a});
+      add(m.roll, (after[key] || 0) - (before[key] || 0));
     });
   });
+  var out = order.map(function(k){ return credits[k]; });
+  if(payerRoll && out.length === 1 && String(out[0].roll).toUpperCase() === String(payerRoll).toUpperCase()) return [];
   return out;
+}
+/* v1.4.74: receipt lines for a combined family payment made against
+   separate challans - each line says whose fee it is. */
+function feeReceiptLinesForRows(rows){
+  var list = (rows || []).filter(function(r){ return num(r.amount) > 0 || (r.discount || 0) > 0; });
+  var lines = [];
+  list.forEach(function(r){
+    var c = fbData.challans.find(function(x){ return x.id === r.challanId; });
+    if(!c) return;
+    var cl = challanLinesForReceipt(c);
+    if(!c.family && list.length > 1){
+      var sib = studentByRoll(c.roll);
+      var who = (sib ? sib.name : c.roll) + ' (' + c.roll + ')';
+      cl = cl.map(function(l){ return {label:who + ' - ' + l.label, amount:l.amount}; });
+    }
+    lines = lines.concat(cl);
+  });
+  return lines;
 }
 /* v1.4.70: Received By starts as whoever is signed in (admin or teacher),
    editable if someone else actually took the cash. */
@@ -6901,7 +6973,7 @@ function feeAllocMonths(st){
   if(!st) return [];
   var map = carriedOutMap();
   var rows = feeCollectChallans(st).map(function(c){
-    return {challanId:c.id, month:c.month, family:!!c.family, balance:effectiveChallanBalance(c, map), label:allocRowLabel(c)};
+    return {challanId:c.id, month:c.month, family:!!c.family, roll:c.roll || '', balance:effectiveChallanBalance(c, map), label:allocRowLabel(c, st)};
   }).filter(function(m){ return m.balance > 0; });
   /* v1.4.53: old dues with no challan tracking them yet - the admin must still be
      able to collect them. One tickable "Previous dues" row for the amount;
@@ -6915,7 +6987,13 @@ function feeAllocMonths(st){
     var pm = prevMonthOf(FB_MONTH);
     rows.push({challanId:'PREVDUES', month:pm, family:false, balance:num(st.old_dues), label:'Previous dues (' + monthName(pm) + ')', synthetic:true});
   }
-  rows.sort(function(a, b){ return (a.month < b.month ? -1 : (a.month > b.month ? 1 : 0)); });
+  rows.sort(function(a, b){
+    if(a.month !== b.month) return (a.month < b.month ? -1 : 1);
+    var aOwn = String(a.roll || '').toUpperCase() === String(st.roll).toUpperCase() ? 0 : 1;
+    var bOwn = String(b.roll || '').toUpperCase() === String(st.roll).toUpperCase() ? 0 : 1;
+    if(aOwn !== bOwn) return aOwn - bOwn;
+    return String(a.roll || '') < String(b.roll || '') ? -1 : 1;
+  });
   return rows;
 }
 function feeAllocCompute(p, st){
@@ -6926,12 +7004,22 @@ function feeAllocCompute(p, st){
   var sel = feeAllocSel[p] || {};
   var ticked = months.filter(function(m){ return sel[m.challanId]; });
   var left = cash, adjusted = 0, rows = [];
-  ticked.forEach(function(m){
-    var take = Math.max(0, Math.min(left, m.balance));
-    rows.push({challanId:m.challanId, month:m.month, family:m.family, balance:m.balance, amount:take, discount:0});
+  var discBase = ticked.reduce(function(a, m){ return a + m.balance; }, 0);
+  var discLeft = discount;
+  ticked.forEach(function(m, i){
+    /* v1.4.74: spread a family discount over every ticked challan in
+       proportion to its balance, so no sibling challan is left owing
+       the discount amount. One row keeps the whole discount. */
+    var disc = 0;
+    if(discount > 0){
+      disc = (i === ticked.length - 1 || discBase <= 0) ? discLeft : Math.round(discount * m.balance / discBase);
+      disc = Math.max(0, Math.min(disc, discLeft));
+      discLeft -= disc;
+    }
+    var take = Math.max(0, Math.min(left, m.balance - disc));
+    rows.push({challanId:m.challanId, month:m.month, family:m.family, balance:m.balance, amount:take, discount:disc});
     adjusted += take; left -= take;
   });
-  if(rows.length && discount > 0) rows[0].discount = discount;
   var totalPending = months.reduce(function(a, m){ return a + m.balance; }, 0);
   var stillDue = Math.max(0, totalPending - adjusted - discount);
   return {cash:cash, discount:discount, adjusted:adjusted, remaining:left, stillDue:stillDue, totalPending:totalPending, rows:rows, months:months};
@@ -7056,7 +7144,7 @@ function updateFeePreview(p){
   var discount = num(g('Discount') ? g('Discount').value : 0);
   var paying = amount + admFee;
   var left = bal - paying - discount;
-  var _famSplit = feeFamilySplitForRows(feeAllocCompute(p, st).rows);
+  var _famSplit = feeFamilySplitForRows(feeAllocCompute(p, st).rows, st.roll);
   var settleTxt = _famSplit.length
     ? 'Settles family: ' + _famSplit.map(function(fs){ var mst = studentByRoll(fs.roll); return esc(mst ? mst.name : fs.roll) + ' ' + rs(fs.amount); }).join(' + ')
     : subjectSettlementText(st, amount);
@@ -7108,11 +7196,19 @@ function allocatePaymentToChallans(st, amount, discount){
     if(b > 0) entries.push({c:c, balance:b});
   });
   entries.sort(function(a, b){ return (a.c.month < b.c.month ? -1 : (a.c.month > b.c.month ? 1 : 0)); });
-  entries.forEach(function(e){
+  var discBase = entries.reduce(function(a, e){ return a + e.balance; }, 0);
+  entries.forEach(function(e, ei){
     if(left <= 0 && discLeft <= 0) return;
-    var take = Math.min(left, e.balance);
     var disc = 0;
-    if(out.length === 0 && discLeft > 0){ disc = discLeft; discLeft = 0; }
+    if(discLeft > 0){
+      /* v1.4.74: same proportional discount spread as the tick list,
+         worked out before the cash so cash + discount never overfills
+         one challan while a sibling challan stays owing. */
+      disc = (ei === entries.length - 1 || discBase <= 0) ? discLeft : Math.round(num(discount) * e.balance / discBase);
+      disc = Math.max(0, Math.min(disc, discLeft));
+      discLeft -= disc;
+    }
+    var take = Math.max(0, Math.min(left, e.balance - disc));
     if(take <= 0 && disc <= 0) return;
     e.c.paid = num(e.c.paid) + take;
     e.c.discount = num(e.c.discount) + disc;
@@ -7274,7 +7370,7 @@ async function savePayment(p){
     fbData.payments.push(rec);
     if(pendingChallanId){
       var _pc = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
-      if(_pc && _pc.family){ var _pSplit = feeFamilySplitForRows([{challanId:_pc.id, amount:amount}]); if(_pSplit.length) rec.familySplit = _pSplit; }
+      if(_pc && _pc.family){ var _pSplit = feeFamilySplitForRows([{challanId:_pc.id, amount:amount}], st.roll); if(_pSplit.length) rec.familySplit = _pSplit; }
       if(_pc) rec.lines = challanLinesForReceipt(_pc);
     }
     var _ticks = feeAllocSel[p] || {};
@@ -7296,10 +7392,10 @@ async function savePayment(p){
       if(_rows.length){
         rec.challanId = _rows[0].challanId;
         rec.challanAlloc = _rows;
-        var _famSplit = feeFamilySplitForRows(_rows);
+        var _famSplit = feeFamilySplitForRows(_rows, st.roll);
         if(_famSplit.length) rec.familySplit = _famSplit; else delete rec.familySplit;
-        var _famCh = fbData.challans.find(function(x){ return x.id === _rows[0].challanId; });
-        if(_famCh && _famCh.family) rec.lines = challanLinesForReceipt(_famCh); else delete rec.lines;
+        var _lines = feeReceiptLinesForRows(_rows);
+        if(_lines.length && (_rows.length > 1 || _famSplit.length)) rec.lines = _lines; else delete rec.lines;
         var _upd = applyFeeAllocRows(_rows);
         for(var _ai = 0; _ai < _upd.length; _ai++){
           var _ac2 = _upd[_ai];
@@ -7333,11 +7429,11 @@ async function savePayment(p){
         rec.challanId = _alloc[0].challanId;
         rec.challanAlloc = _alloc;
         _alloc.forEach(function(r){ var _cc = fbData.challans.find(function(x){ return x.id === r.challanId; }); if(_cc) r.paidBefore = num(_cc.paid) - num(r.amount); });
-        var _famSplit2 = feeFamilySplitForRows(_alloc);
+        var _famSplit2 = feeFamilySplitForRows(_alloc, st.roll);
         _alloc.forEach(function(r){ delete r.paidBefore; });
         if(_famSplit2.length) rec.familySplit = _famSplit2; else delete rec.familySplit;
-        var _famCh2 = fbData.challans.find(function(x){ return x.id === _alloc[0].challanId; });
-        if(_famCh2 && _famCh2.family) rec.lines = challanLinesForReceipt(_famCh2); else delete rec.lines;
+        var _lines2 = feeReceiptLinesForRows(_alloc);
+        if(_lines2.length && (_alloc.length > 1 || _famSplit2.length)) rec.lines = _lines2; else delete rec.lines;
         for(var _ai = 0; _ai < _alloc.length; _ai++){
           var _ac = fbData.challans.find(function(x){ return x.id === _alloc[_ai].challanId; });
           if(_ac){ try{ await fb.db.collection('academy_challans').doc(_ac.id).update({paid:num(_ac.paid), discount:num(_ac.discount), status:_ac.status}); }catch(e){} }
@@ -11250,7 +11346,7 @@ function chProgressTick(done, total){
 }
 async function createChallansFor(month, rollOrNull, onProgress){
   if(!fbNeedLive()){ setMsg('chMsg', 'Live data is unavailable. Challans need the live database.', 'err'); return 0; }
-  var made = 0, skipped = 0, famMade = 0;
+  var made = 0, skipped = 0, famMade = 0, separateFams = 0;
   var targets = data.students.filter(function(st){ if((st.status || 'Active') === 'Left') return false; return !rollOrNull || st.roll === rollOrNull; });
   var progTotal = targets.length, progDone = 0;
   var tick = function(n){ progDone = Math.min(progTotal, progDone + (n || 1)); if(onProgress) onProgress(progDone, progTotal); };
@@ -11260,13 +11356,27 @@ async function createChallansFor(month, rollOrNull, onProgress){
     var fam = fams[fi];
     if(rollOrNull && !fam.members.some(function(m){ return String(m.roll).toUpperCase() === String(rollOrNull).toUpperCase(); })) continue;
     if(familyChallanForMonth(fam.headRoll, month)){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; tick(fam.members.length); continue; }
+    /* v1.4.74: siblings linked after separate challans were made for
+       this month - do NOT add a family challan on top (that would bill
+       the same month twice). Members with a challan are covered, the
+       rest get their own below, and Fee Collection collects the
+       separate challans together as one family payment. */
+    var _separate = fam.members.filter(function(m){
+      return fbData.challans.some(function(c){ return c.roll === m.roll && c.month === month && !c.family && !isChallanVoided(c) && c.status !== 'closed'; });
+    });
+    if(_separate.length){
+      separateFams++;
+      _separate.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; });
+      skipped += _separate.length; tick(_separate.length);
+      continue;
+    }
     var frec = buildFamilyChallan(fam, month);
     if(frec.total <= 0){ fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); skipped += fam.members.length; tick(fam.members.length); continue; }
     try{
       var fref = await fb.db.collection('academy_challans').add(frec);
       frec.id = fref.id; fbData.challans.push(frec); made++; famMade++;
       fam.members.forEach(function(m){ covered[String(m.roll).toUpperCase()] = true; }); tick(fam.members.length);
-    }catch(e){ setMsg('chMsg', 'Could not create family challan for ' + fam.headRoll + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade}; }
+    }catch(e){ setMsg('chMsg', 'Could not create family challan for ' + fam.headRoll + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade, separateFamilies:separateFams}; }
   }
   for(var i = 0; i < targets.length; i++){
     var st = targets[i];
@@ -11284,10 +11394,10 @@ async function createChallansFor(month, rollOrNull, onProgress){
       tick(1);
       var _st = settleAdvanceForChallan(rec);
       if(_st.applied) await persistAdvanceSettlement(rec, _st);
-    }catch(e){ setMsg('chMsg', 'Could not create challan for ' + st.name + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade}; }
+    }catch(e){ setMsg('chMsg', 'Could not create challan for ' + st.name + ': ' + fbErrText(e), 'err'); return {made:made, skipped:skipped, families:famMade, separateFamilies:separateFams}; }
   }
   if(onProgress) onProgress(progTotal, progTotal);
-  return {made:made, skipped:skipped, families:famMade};
+  return {made:made, skipped:skipped, families:famMade, separateFamilies:separateFams};
 }
 async function createChallans(){
   if(chGenerating) return;
@@ -11300,7 +11410,7 @@ async function createChallans(){
   finally{ setChallanGenerating(false); }
   if(!res) return;
   auditLog('challan', 'Challans created for ' + month + ': ' + res.made + ' new' + (res.families ? ' (' + res.families + ' family)' : '') + ', ' + res.skipped + ' skipped (already exists).', 'challan', month);
-  setMsg('chMsg', 'Challans created for ' + month + ': ' + res.made + ' new' + (res.families ? ' (' + res.families + ' family)' : '') + ', ' + res.skipped + ' skipped - already exists.', 'ok');
+  setMsg('chMsg', 'Challans created for ' + month + ': ' + res.made + ' new' + (res.families ? ' (' + res.families + ' family)' : '') + ', ' + res.skipped + ' skipped - already exists.' + (res.separateFamilies ? ' ' + res.separateFamilies + ' linked famil' + (res.separateFamilies === 1 ? 'y already has' : 'ies already have') + ' separate challans for this month, so no duplicate family challan was made - Fee Collection collects them together.' : ''), 'ok');
   renderChallans(); renderAdminFinance(); try{ renderChallanSummary(month); }catch(e){}
 }
 async function createSingleChallan(){
@@ -13918,6 +14028,21 @@ function challanRefreshPlan(c){
       var at2 = 0; arr2.forEach(function(a){ at2 += num(a.amount); });
       rec = {family:false, headRoll:'', roll:st.roll, studentName:st.name, members:[], monthlyFee:effectiveFee(st), arrears:arr2, arrearsTotal:at2, total:effectiveFee(st) + at2};
     }
+    if(rec.family){
+      /* v1.4.74: refreshing one separate challan into a family challan
+         while a sibling still has their own challan for the same month
+         would bill that sibling twice. Fee Collection already collects
+         the separate challans together; to merge on paper, void the
+         other separate challan first, then Refresh. */
+      var _dup = (fbData.challans || []).filter(function(x){
+        return x.id !== c.id && !x.family && !x.custom && x.month === c.month && !isChallanVoided(x) && x.status !== 'closed'
+          && rec.members.some(function(m){ return String(m.roll).toUpperCase() === String(x.roll || '').toUpperCase(); });
+      });
+      if(_dup.length){
+        var _dupNames = _dup.map(function(x){ var s2 = studentByRoll(x.roll); return (s2 ? s2.name : x.roll) + ' (' + x.roll + ')'; }).join(', ');
+        return {ok:false, msg:'This family already has separate challan(s) for ' + monthName(c.month) + ': ' + _dupNames + '. Refreshing into a family challan would bill them twice. Fee Collection already collects the separate challans together as one family payment - no Refresh needed. To merge them into one family challan on paper, void the other separate challan first, then Refresh this one.'};
+      }
+    }
     var newRolls = rec.family ? rec.members.map(function(m){ return m.roll; }) : [rec.roll];
     var changes = [];
     oldRolls.forEach(function(r){ if(newRolls.indexOf(r) < 0) changes.push('Removed ' + r + ' (Left or no longer in this family)'); });
@@ -14490,7 +14615,7 @@ function feeDetailRowsFor(st){
   var map = (typeof carriedOutMap === 'function') ? carriedOutMap() : {};
   return feeCollectChallans(st).filter(function(c){ return effectiveChallanBalance(c, map) > 0; }).map(function(c){
     return {id:c.id, no:'CH-' + c.month + '-' + String(c.id || '').slice(-6).toUpperCase(), month:c.month,
-      group:c.family ? 'Family' : (c.custom ? 'Custom' : 'Monthly Fee'),
+      group:c.family ? 'Family' : (String(c.roll || '').toUpperCase() !== String(st.roll).toUpperCase() ? ('Family - ' + ((studentByRoll(c.roll) || {}).name || c.roll)) : (c.custom ? 'Custom' : 'Monthly Fee')),
       amount:num(c.total), paid:num(c.paid), disc:num(c.discount),
       net:Math.max(0, num(c.total) - num(c.discount)), bal:effectiveChallanBalance(c, map)};
   });
