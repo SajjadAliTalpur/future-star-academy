@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.69">
+<meta name="app-version" content="1.4.70">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -223,7 +223,7 @@ footer b{color:#fff}
 .form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus{border-color:var(--blue);outline:2px solid rgba(11,61,145,.18);outline-offset:1px}
 .form-grid input[type=file]{padding:10px 12px;background:#f4f7fb;border-style:dashed;cursor:pointer}
 .form-grid select{box-sizing:border-box}
-/* v1.4.69: teacher My Details popup - clean modal matching panel theme */
+/* v1.4.70: teacher My Details popup - clean modal matching panel theme */
 #tcDetailsModal{padding:24px 12px;overflow-y:auto;align-items:flex-start}
 #tcDetailsModal .tt-modal-box{max-width:640px;width:100%;padding:22px 24px;border-radius:16px;box-shadow:0 18px 50px rgba(11,61,145,.28)}
 #tcDetailsModal .portal-section{border:0;box-shadow:none;padding:0;margin:0}
@@ -2199,7 +2199,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.69 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.70 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2278,8 +2278,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.69" stamp. */
-var APP_VERSION = '1.4.69';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.70" stamp. */
+var APP_VERSION = '1.4.70';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -2745,7 +2745,7 @@ function resetAdminTransient(){
     attSearchQ.att = ''; clearVal('attSearch');
     clearVal('grMemberSearch'); clearVal('tsGroupSearch');
     /* fee form */
-    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); feeAllocSel = {fee:{}, tFee:{}};
+    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('fee');
     /* custom challan */
     clearVal('chCuSearchQ'); clearHtml('chCuSearchList'); clearVal('chCuRoll'); clearVal('chCuMonth'); clearVal('chCuFee'); clearVal('chCuNote');
     arrFilterQ = ''; clearVal('arrFilterQ');
@@ -2800,7 +2800,7 @@ function resetTeacherTransient(){
   try{
     var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
     var clearHtml = function(id){ var el = $(id); if(el) el.innerHTML = ''; };
-    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); feeAllocSel = {fee:{}, tFee:{}};
+    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('tFee');
     attSearchQ.tAtt = ''; clearVal('tAttSearch');
     clearVal('hwTitle'); clearVal('hwDetail'); clearVal('hwDate'); editingHw = null;
     var _hw = $('hwSaveBtn'); if(_hw) _hw.textContent = 'Save Homework / Test';
@@ -5191,7 +5191,7 @@ function isAdminSession(){
   if(fb.role === 'admin') return true;
   return !!(fb.role === 'teacher' && fb.customRole && typeof teacherLoginOpensAdmin === 'function' && teacherLoginOpensAdmin(fb.customRole));
 }
-/* v1.4.69: a granted Admin (e.g. Ahmed) manages teachers like the Main
+/* v1.4.70: a granted Admin (e.g. Ahmed) manages teachers like the Main
    Admin: edit details/subjects/share %, can-collect-fee, add and remove
    ordinary teachers. Only the Main Admin grants/revokes admin itself,
    changes roles/permissions, partners and other money settings, and the
@@ -5628,7 +5628,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true; fsccMarkLoaded('students');
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.69)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.69)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.70)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.70)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(e){ fsccMarkLoaded('students'); fsccMarkLoadError('Students could not load. ' + fbErrText(e)); });
@@ -6713,18 +6713,85 @@ async function createAutoPrevDuesChallan(st){
     return rec;
   }catch(e){ return null; }
 }
+/* v1.4.70: every open challan this collection form can settle for a
+   student - their own challans plus any family challan they belong to
+   (head or not), de-duplicated. A family challan settles as one bill. */
+function feeCollectChallans(st){
+  if(!st) return [];
+  var seen = {}, out = [];
+  studentChallans(st.roll).concat(familyChallansFor(st.roll)).forEach(function(c){
+    if(!c || seen[c.id]) return;
+    seen[c.id] = true; out.push(c);
+  });
+  return out;
+}
+/* v1.4.70: what Fee Collection must collect against - the full balance of
+   the open challans above (family challan in full, e.g. Jagarti +
+   Mahadev = Rs 5,500), NOT studentDue(), which is only one member's
+   share and made a full family payment look like an advance. */
+function feeCollectionDue(st){
+  return feeAllocMonths(st).reduce(function(a, m){ return a + m.balance; }, 0);
+}
+/* v1.4.70: say plainly that this is a family bill and who is on it. */
+function feeFamilyInfoHTML(st){
+  if(!st) return '';
+  var map = carriedOutMap();
+  var open = familyChallansFor(st.roll).filter(function(c){ return effectiveChallanBalance(c, map) > 0; });
+  if(!open.length) return '';
+  return open.map(function(c){
+    var parts = (c.members || []).map(function(m){
+      var sh = familyMemberShare(c, m.roll, map);
+      return esc(m.name) + ' (' + esc(m.roll) + ') ' + rs(sh ? sh.balance : 0);
+    }).join(' + ');
+    return '<p class="note" style="margin:8px 0 0"><b>Family challan - ' + esc(monthName(c.month)) + ':</b> ' + parts
+      + ' = <b>' + rs(effectiveChallanBalance(c, map)) + '</b> total. Paying here settles the whole family challan.</p>';
+  }).join('');
+}
+/* v1.4.70: split allocated family-challan cash between the members, so
+   received-this-month and teacher/partner shares credit each sibling.
+   Difference of settled-before/settled-after, so a second part-payment
+   credits the next member, not the first one again. Call BEFORE
+   applyFeeAllocRows mutates paid. */
+function feeFamilySplitForRows(rows){
+  var out = [];
+  (rows || []).forEach(function(r){
+    var c = fbData.challans.find(function(x){ return x.id === r.challanId; });
+    if(!c || !c.family || num(r.amount) <= 0) return;
+    var base = (r.paidBefore != null ? num(r.paidBefore) : num(c.paid));
+    var before = allocateFamilySettled(c, base);
+    var after = allocateFamilySettled(c, base + num(r.amount));
+    (c.members || []).forEach(function(m){
+      var key = String(m.roll).toUpperCase();
+      var a = (after[key] || 0) - (before[key] || 0);
+      if(a > 0) out.push({roll:m.roll, amount:a});
+    });
+  });
+  return out;
+}
+/* v1.4.70: Received By starts as whoever is signed in (admin or teacher),
+   editable if someone else actually took the cash. */
+function loggedCollectorName(){
+  return (typeof fb !== 'undefined' && fb.userName) ? fb.userName : defaultCollectorName();
+}
+function fillReceivedBy(p){
+  var el = $(p + 'By');
+  if(el && !el.value.trim()) el.value = loggedCollectorName();
+}
 function feeAllocMonths(st){
   if(!st) return [];
   var map = carriedOutMap();
-  var rows = studentChallans(st.roll).map(function(c){
+  var rows = feeCollectChallans(st).map(function(c){
     return {challanId:c.id, month:c.month, family:!!c.family, balance:effectiveChallanBalance(c, map), label:allocRowLabel(c)};
   }).filter(function(m){ return m.balance > 0; });
   /* v1.4.53: old dues with no challan tracking them yet - the admin must still be
      able to collect them. One tickable "Previous dues" row for the amount;
      saving against it creates the underlying auto previous-dues challan first
      (see savePayment). Never show "paid up" while old dues sit untracked. */
-  var hasAuto = (fbData.challans || []).some(function(c){ return c.roll === st.roll && c.autoOldDues; }); /* voided auto challan still counts: old dues were cancelled, do not re-add */
-  if(!hasAuto && num(st.old_dues) > 0){
+  /* v1.4.70: ANY challan ever (own, family member, even voided) means
+     old_dues are already tracked inside a challan or were cancelled -
+     never add a synthetic Previous dues row on top of a family challan. */
+  var hasAnyChallan = (fbData.challans || []).some(function(c){ return c.roll === st.roll || (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === String(st.roll).toUpperCase(); }); });
+  if(!hasAnyChallan && num(st.old_dues) > 0){
     var pm = prevMonthOf(FB_MONTH);
     rows.push({challanId:'PREVDUES', month:pm, family:false, balance:num(st.old_dues), label:'Previous dues (' + monthName(pm) + ')', synthetic:true});
   }
@@ -6752,7 +6819,7 @@ function feeAllocCompute(p, st){
 function feeAllocListHTML(p, st){
   var months = feeAllocMonths(st);
   if(!months.length){
-    if(studentDue(st) > 0) return '<p class="note" style="margin:8px 0 0">Balance due exists but no monthly rows are open for this student - the dues sit on a family challan; collect it from the family head, or create a challan first.</p>';
+    if(studentDue(st) > 0) return '<p class="note" style="margin:8px 0 0">Balance due exists but no monthly rows are open for this student - create a challan first, then collect against it.</p>';
     return '<p class="note" style="margin:8px 0 0">No pending months - this student is paid up.</p>';
   }
   var sel = feeAllocSel[p] || {};
@@ -6805,13 +6872,19 @@ function fillFeeForm(p, roll){
   if(p === 'tFee' && !teacherCanCollectFee()){ if(g('Name')) g('Name').textContent = 'Fee collection is not allowed for your login - the admin can allow it from the Teachers tab.'; return null; }
   if(!st){ if(g('Name')) g('Name').textContent = 'No student found with this roll number.'; return null; }
   feeAllocSel[p] = {};
+  /* v1.4.70: pending months start ticked, so the amount typed adjusts
+     against them straight away (family challan included). Unticking a
+     month by hand still leaves that month due. */
+  feeAllocMonths(st).forEach(function(m){ feeAllocSel[p][m.challanId] = true; });
+  fillReceivedBy(p);
   var rec = receivedThisMonth(st.roll, FB_MONTH);
-  var bal = studentDue(st);
+  var bal = feeCollectionDue(st);
   var lastPay = null;
   fbData.payments.forEach(function(p){ if(p.student_roll_no === st.roll && !p.reversed && (!lastPay || p.date > lastPay.date)) lastPay = p; });
   if(g('Name')) g('Name').innerHTML = personAvatarHTML(st, 44) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b> · ' + esc(st.course || st.className || '') + ' · ' + esc(st.group || '')
     + '<div class="table-scroll"><table class="fee-summary"><thead><tr><th>Monthly fee</th><th>Old dues</th><th>Received this month</th><th>Balance due</th><th>Last payment</th></tr></thead>'
     + '<tbody><tr><td>' + rs(effectiveFee(st)) + '</td><td>' + rs(st.old_dues) + '</td><td>' + rs(rec) + '</td><td class="total">' + rs(bal) + '</td><td>' + (lastPay ? esc(lastPay.date) + ' - ' + rs(num(lastPay.amount_received) + num(lastPay.admission_fee)) + ' (Receipt ' + esc(lastPay.receipt_no || '') + ')' : 'None yet') + '</td></tr></tbody></table></div>'
+    + feeFamilyInfoHTML(st)
     + '<div id="' + p + 'Preview" class="fee-preview"></div>'
     + '<div id="' + p + 'AllocWrap">' + feeAllocListHTML(p, st) + '</div>'
     + '<div id="' + p + 'AllocPreview" class="fee-preview"></div>';
@@ -6855,13 +6928,16 @@ function updateFeePreview(p){
   var rollEl = g('Roll'); if(!rollEl || !rollEl.value){ pv.innerHTML = ''; return; }
   var st = studentByRoll(rollEl.value.trim().toUpperCase());
   if(!st){ pv.innerHTML = ''; return; }
-  var bal = studentDue(st);
+  var bal = feeCollectionDue(st);
   var amount = num(g('Amount') ? g('Amount').value : 0);
   var admFee = num(g('AdmFee') ? g('AdmFee').value : 0);
   var discount = num(g('Discount') ? g('Discount').value : 0);
   var paying = amount + admFee;
   var left = bal - paying - discount;
-  var settleTxt = subjectSettlementText(st, amount);
+  var _famSplit = feeFamilySplitForRows(feeAllocCompute(p, st).rows);
+  var settleTxt = _famSplit.length
+    ? 'Settles family: ' + _famSplit.map(function(fs){ var mst = studentByRoll(fs.roll); return esc(mst ? mst.name : fs.roll) + ' ' + rs(fs.amount); }).join(' + ')
+    : subjectSettlementText(st, amount);
   pv.innerHTML = '<span>Total dues: <b>' + rs(bal) + '</b></span>'
     + '<span>Paying now: <b>' + rs(paying) + '</b>' + (discount > 0 ? ' <span style="color:var(--muted)">(incl. ' + rs(discount) + ' discount)</span>' : '') + '</span>'
     + '<span>Balance left after this payment: <b>' + rs(left < 0 ? 0 : left) + '</b>' + (left < 0 ? ' <span style="color:#b00020">(overpaid ' + rs(-left) + ' - will be saved as advance)</span>' : '') + '</span>' + (settleTxt ? '<span>' + settleTxt + '</span>' : '');
@@ -6897,17 +6973,15 @@ function challanLinesForReceipt(c){
 /* When a fee is saved without a challan selected (the Fees tab on its own), apply the money to
    the student's own open challans, oldest first, so the amount due drops by exactly the amount
    paid. Returns [{challanId, amount, discount}] and updates each challan's paid/discount/status
-   in memory (the caller persists them). Family challans are NOT auto-allocated here: a family
-   settles oldest-first as one bill, so a per-member direct payment cannot be attributed to the
-   right member - collect the family challan itself for family payments. */
+   in memory (the caller persists them). Family challans settle oldest-first
+   as one bill; the caller records the per-member split on the payment. */
 function allocatePaymentToChallans(st, amount, discount){
   var map = carriedOutMap();
   var out = [];
   var left = num(amount);
   var discLeft = num(discount);
   var entries = [];
-  studentChallans(st.roll).forEach(function(c){
-    if(c.family) return;
+  feeCollectChallans(st).forEach(function(c){
     var b = effectiveChallanBalance(c, map);
     if(b > 0) entries.push({c:c, balance:b});
   });
@@ -6966,7 +7040,9 @@ function advanceBalanceFor(roll){
    payment). Zero when the student still owes anything: a partly-ticked
    payment leaves cash on unticked months, and that is NOT an advance. */
 function advanceForPayment(st, amount, admFee, discount){
-  return Math.max(0, num(amount) + num(admFee) + num(discount) - studentDue(st));
+  /* v1.4.70: against the collectable total, so paying a full family
+     challan is never recorded as an advance. */
+  return Math.max(0, num(amount) + num(admFee) + num(discount) - feeCollectionDue(st));
 }
 /* Apply a student's advance balance against ONE new individual challan
    (in-memory only - the caller persists the challan + the changed advance
@@ -7021,6 +7097,7 @@ function clearFeeForm(p){
   feeAllocSel[p] = {};
   var g = function(id){ return $(p + id); };
   ['Roll','Date','Amount','AdmFee','Discount','By'].forEach(function(id){ var el = g(id); if(el) el.value = ''; });
+  fillReceivedBy(p);
   if(g('Name')) g('Name').innerHTML = '';
   if(g('Preview')) g('Preview').innerHTML = '';
   if(g('AllocWrap')) g('AllocWrap').innerHTML = '';
@@ -7045,7 +7122,7 @@ async function savePayment(p){
   var admFee = num(g('AdmFee') ? g('AdmFee').value : 0);
   var discount = num(g('Discount') ? g('Discount').value : 0);
   var date = (g('Date') && g('Date').value) || todayStr();
-  var by = (g('By') && g('By').value.trim()) || fb.userName || defaultCollectorName();
+  var by = (g('By') && g('By').value.trim()) || loggedCollectorName();
   var month = monthOf(date);
   var _saveKey = p + ':' + roll + ':' + amount;
   if(feeSaving[_saveKey]){ setMsg(p + 'Msg', 'This fee is already saving - please wait for it to finish.', 'err'); return; }
@@ -7054,7 +7131,7 @@ async function savePayment(p){
   try{
     var receiptNo = await nextReceiptNo(month);
     var oldDues = num(st.old_dues);
-    var balanceAfter = (month === FB_MONTH) ? (studentDue(st) - amount - admFee - discount) : (effectiveFee(st) + oldDues - receivedThisMonth(st.roll, month) - discountsThisMonth(st.roll, month) - amount - admFee - discount);
+    var balanceAfter = (month === FB_MONTH) ? (feeCollectionDue(st) - amount - admFee - discount) : (effectiveFee(st) + oldDues - receivedThisMonth(st.roll, month) - discountsThisMonth(st.roll, month) - amount - admFee - discount);
     var over = advanceForPayment(st, amount, admFee, discount);
     var rec = {receipt_no:receiptNo, date:date, student_roll_no:st.roll, month:month, period:fbData.feePeriod || currentFeePeriod(), challanId:(pendingChallanId || ''), monthly_fee:effectiveFee(st),
       admission_fee:admFee, discount:discount, amount_received:amount, old_dues_at_time:oldDues, balance_after:balanceAfter, advance:over, received_by:by, course:st.course || st.className || ''};
@@ -7064,12 +7141,8 @@ async function savePayment(p){
     fbData.payments.push(rec);
     if(pendingChallanId){
       var _pc = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
-      if(_pc && _pc.family) rec.familySplit = allocateFamilyPaid(_pc, amount);
+      if(_pc && _pc.family){ var _pSplit = feeFamilySplitForRows([{challanId:_pc.id, amount:amount}]); if(_pSplit.length) rec.familySplit = _pSplit; }
       if(_pc) rec.lines = challanLinesForReceipt(_pc);
-    }
-    if(pendingChallanId){
-      var _pc = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
-      if(_pc && _pc.family) rec.familySplit = allocateFamilyPaid(_pc, amount);
     }
     var _ticks = feeAllocSel[p] || {};
     /* v1.4.53: a ticked "Previous dues" row with no challan yet - create the
@@ -7090,12 +7163,19 @@ async function savePayment(p){
       if(_rows.length){
         rec.challanId = _rows[0].challanId;
         rec.challanAlloc = _rows;
+        var _famSplit = feeFamilySplitForRows(_rows);
+        if(_famSplit.length) rec.familySplit = _famSplit; else delete rec.familySplit;
+        var _famCh = fbData.challans.find(function(x){ return x.id === _rows[0].challanId; });
+        if(_famCh && _famCh.family) rec.lines = challanLinesForReceipt(_famCh); else delete rec.lines;
         var _upd = applyFeeAllocRows(_rows);
         for(var _ai = 0; _ai < _upd.length; _ai++){
           var _ac2 = _upd[_ai];
           try{ await fb.db.collection('academy_challans').doc(_ac2.id).update({paid:num(_ac2.paid), discount:num(_ac2.discount), status:_ac2.status}); }catch(e){}
         }
-        try{ await fb.db.collection('academy_payments').doc(rec.id).update({challanId:rec.challanId, challanAlloc:rec.challanAlloc}); }catch(e){}
+        var _payPatch = {challanId:rec.challanId, challanAlloc:rec.challanAlloc};
+        if(rec.familySplit) _payPatch.familySplit = rec.familySplit;
+        if(rec.lines) _payPatch.lines = rec.lines;
+        try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch); }catch(e){}
       }
       pendingChallanId = null;
       feeAllocSel[p] = {};
@@ -7106,6 +7186,10 @@ async function savePayment(p){
         _ch.discount = num(_ch.discount) + discount;
         _ch.status = (effectiveChallanBalance(_ch) <= 0) ? 'paid' : 'partial';
         try{ await fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status}); }catch(e){}
+        var _payPatch3 = {};
+        if(rec.familySplit) _payPatch3.familySplit = rec.familySplit;
+        if(rec.lines) _payPatch3.lines = rec.lines;
+        if(Object.keys(_payPatch3).length){ try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch3); }catch(e){} }
       }
       pendingChallanId = null;
       feeAllocSel[p] = {};
@@ -7115,11 +7199,20 @@ async function savePayment(p){
       if(_alloc.length){
         rec.challanId = _alloc[0].challanId;
         rec.challanAlloc = _alloc;
+        _alloc.forEach(function(r){ var _cc = fbData.challans.find(function(x){ return x.id === r.challanId; }); if(_cc) r.paidBefore = num(_cc.paid) - num(r.amount); });
+        var _famSplit2 = feeFamilySplitForRows(_alloc);
+        _alloc.forEach(function(r){ delete r.paidBefore; });
+        if(_famSplit2.length) rec.familySplit = _famSplit2; else delete rec.familySplit;
+        var _famCh2 = fbData.challans.find(function(x){ return x.id === _alloc[0].challanId; });
+        if(_famCh2 && _famCh2.family) rec.lines = challanLinesForReceipt(_famCh2); else delete rec.lines;
         for(var _ai = 0; _ai < _alloc.length; _ai++){
           var _ac = fbData.challans.find(function(x){ return x.id === _alloc[_ai].challanId; });
           if(_ac){ try{ await fb.db.collection('academy_challans').doc(_ac.id).update({paid:num(_ac.paid), discount:num(_ac.discount), status:_ac.status}); }catch(e){} }
         }
-        try{ await fb.db.collection('academy_payments').doc(rec.id).update({challanId:rec.challanId, challanAlloc:rec.challanAlloc}); }catch(e){}
+        var _payPatch2 = {challanId:rec.challanId, challanAlloc:rec.challanAlloc};
+        if(rec.familySplit) _payPatch2.familySplit = rec.familySplit;
+        if(rec.lines) _payPatch2.lines = rec.lines;
+        try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch2); }catch(e){}
       }
       feeAllocSel[p] = {};
     }
@@ -10917,7 +11010,7 @@ function challanArrearsFor(st, month){
       if(sh && sh.balance > 0) lines.push({month:c.month, amount:sh.balance, label:'Family challan balance of ' + c.month});
     }
   });
-  /* v1.4.69: ANY challan ever (even voided) means old_dues were already tracked.
+  /* v1.4.70: ANY challan ever (even voided) means old_dues were already tracked.
      A voided previous-dues challan must never resurrect old_dues as arrears. */
   var hasAny = fbData.challans.some(function(c){ return c.roll === st.roll || (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === String(st.roll).toUpperCase(); }); });
   if(!hasAny && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
@@ -11160,7 +11253,7 @@ async function voidChallan(id){
 /* v1.4.53: principal signature - uploaded by the admin (Challans section),
    stored in the site doc. Until a signature is set, challans and receipts
    show an empty signature box (a line to sign on), never a broken image. */
-/* v1.4.69: challan/receipt header phone numbers, set by admin in
+/* v1.4.70: challan/receipt header phone numbers, set by admin in
    Settings > Challan & Receipt Setup (1 to 3 numbers). Stored in
    data.contact.challanPhones, which already persists with the site doc.
    Empty boxes are omitted; none set falls back to 0307-0158381. */
@@ -11184,7 +11277,7 @@ function renderChallanPhonesSetting(){
     if(el && document.activeElement !== el) el.value = list[i] || '';
   });
 }
-/* v1.4.69: refill every Settings field from saved data whenever the admin
+/* v1.4.70: refill every Settings field from saved data whenever the admin
    panel renders, so saved values are always visible in Settings. A field
    being typed in is never overwritten. Receipt Note and Receipt
    Instructions each exist once in the markup; the duplicate sweep below
@@ -11388,6 +11481,7 @@ function collectForChallan(id){
   goAtab('fees');
   var rollEl = $('feeRoll'); if(rollEl){ rollEl.value = c.roll; fillFeeForm('fee', c.roll); }
   var amtEl = $('feeAmount'); if(amtEl){ var bal = effectiveChallanBalance(c); if(bal > 0) amtEl.value = bal; }
+  updateFeePreview('fee');
   setMsg('feeMsg', 'Collecting against ' + (c.family ? 'family ' : '') + 'challan ' + c.month + ' - balance ' + rs(effectiveChallanBalance(c)) + '. Save the fee to apply it to this challan.', 'ok');
 }
 /* v1.4.62: Challan Lifecycle - every challan of one student,
@@ -11936,7 +12030,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.69)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.69)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.70)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.70)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -12355,8 +12449,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.69)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.69)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.70)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.70)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12496,7 +12590,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.69)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.70)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12507,26 +12601,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.69)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.70)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.69)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.70)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.69)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.70)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.69)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.70)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12539,7 +12633,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.69)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.70)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12571,7 +12665,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.69)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.70)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12583,7 +12677,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.69)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.70)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12602,19 +12696,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.69)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.70)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.69)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.70)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.69)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.70)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -13519,7 +13613,7 @@ async function saveChallanEdit(){
   setMsg('chMsg', 'Challan updated - new total ' + rs(c.total) + '.', 'ok');
 }
 function cancelChallanEdit(){ editingChallanId = null; $('chEditForm').style.display = 'none'; }
-/* v1.4.69: per-challan Refresh / Recalculate. Senses current students, fees,
+/* v1.4.70: per-challan Refresh / Recalculate. Senses current students, fees,
    family members and arrears (voided challans never count) and updates an
    UNPAID challan in place, keeping its number and month. */
 function challanRefreshPlan(c){
@@ -14134,7 +14228,7 @@ function edapMonthEnd(ym){
 function feeDetailRowsFor(st){
   if(!st) return [];
   var map = (typeof carriedOutMap === 'function') ? carriedOutMap() : {};
-  return studentChallans(st.roll).filter(function(c){ return effectiveChallanBalance(c, map) > 0; }).map(function(c){
+  return feeCollectChallans(st).filter(function(c){ return effectiveChallanBalance(c, map) > 0; }).map(function(c){
     return {id:c.id, no:'CH-' + c.month + '-' + String(c.id || '').slice(-6).toUpperCase(), month:c.month,
       group:c.family ? 'Family' : (c.custom ? 'Custom' : 'Monthly Fee'),
       amount:num(c.total), paid:num(c.paid), disc:num(c.discount),
