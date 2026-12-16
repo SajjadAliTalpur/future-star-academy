@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.77">
+<meta name="app-version" content="1.4.78">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1586,7 +1586,7 @@ table{min-width:520px}
 <div class="msg" id="moneyMsg"></div>
 <div id="expFundCard">
 <h4 style="margin:18px 0 6px">Expenses Funding</h4>
-<p class="note" style="margin-top:0">Tick the subjects whose fee income should pay the expenses. Expenses are paid ONLY from the ticked subjects' income - unticked subjects' income never funds expenses. Default: DIT + CIT only.</p>
+<p class="note" style="margin-top:0">Tick the subjects whose share goes into the expense pool (default: DIT + CIT). The academy commission from teacher subjects (English, Maths, Biology and the rest) also goes into the same pool. Expenses are paid from this combined pool, and what remains is split equally between the owners. Programming stays 100% with its owner unless you tick it here.</p>
 <div id="expFundList" style="display:flex;gap:8px;flex-wrap:wrap"></div>
 <div style="margin-top:10px"><button class="btn small" type="button" onclick="saveExpenseFundingBtn(this)">Save Funding</button></div>
 <div class="msg" id="expFundMsg"></div>
@@ -2229,7 +2229,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.77 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.78 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2308,8 +2308,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.77" stamp. */
-var APP_VERSION = '1.4.77';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.78" stamp. */
+var APP_VERSION = '1.4.78';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -6808,20 +6808,29 @@ function shiftSplitFor(month){
   var morningAhmed = lead ? (morningByKey[partnerKey(lead.name)] || 0) : 0;
   var expense = 0, expenseByCat = {};
   fbData.expenses.forEach(function(x){ expense += num(x.amount); expenseByCat[x.category || 'Other'] = (expenseByCat[x.category || 'Other'] || 0) + num(x.amount); });
-  /* v1.4.53: the expenses pool is ONLY the ticked subjects' income - the
-     common pool (DIT/CIT by default) + the academy shares of ticked teacher
-     subjects + Programming if ticked. Uncovered expenses are NEVER silently
-     taken from unticked subjects; they are reported as uncovered. */
+  /* v1.4.78: Sajjad's model - the expense pool is the ticked subjects'
+     share (DIT/CIT by default, in commonIncome) PLUS the academy
+     commission from ALL teacher subjects (academyShareTotal: English,
+     Maths, Biology, Chemistry, Physics and the rest), plus Programming
+     only if ticked (otherwise Programming stays 100% with its owner).
+     Expenses are paid from this combined pool; what remains of the
+     ticked + commission pool is split equally between the owners.
+     Uncovered is only what is left when the whole pool is too small. */
   var tickedAcademyShare = 0;
   Object.keys(academyShareBySubject).forEach(function(sn){ if(isFundingTicked(sn)) tickedAcademyShare += academyShareBySubject[sn]; });
   var progTicked = isFundingTicked('Programming');
-  var fundingPool = commonIncome + tickedAcademyShare + (progTicked ? programmingTotal : 0);
+  var tickedSubjectsShare = commonIncome;
+  var teacherCommission = academyShareTotal;
+  var programmingInPool = progTicked ? programmingTotal : 0;
+  var basePool = tickedSubjectsShare + teacherCommission;
+  var fundingPool = basePool + programmingInPool;
   var expenseCovered = Math.min(expense, fundingPool);
   var expenseUncovered = expense - expenseCovered;
-  var coveredFromCommon = Math.min(expenseCovered, commonIncome + tickedAcademyShare);
+  var coveredFromCommon = Math.min(expenseCovered, basePool);
   var coveredFromProgramming = expenseCovered - coveredFromCommon;
-  var commonRemaining = commonIncome + tickedAcademyShare - coveredFromCommon;
-  var distributable = commonRemaining + (academyShareTotal - tickedAcademyShare);
+  var commonRemaining = basePool - coveredFromCommon;
+  var expensePoolRemaining = fundingPool - expenseCovered;
+  var distributable = commonRemaining;
   var programmingNet = programmingTotal - coveredFromProgramming;
   var remaining = income - expense;
   var ownerShare = owners.length ? distributable / owners.length : 0;
@@ -6872,10 +6881,29 @@ function shiftSplitFor(month){
     toGive:toGive, toGiveTotal:toGiveTotal,
     ownerTotals:ownerTotals, partnerTotals:partnerTotals, owners:owners, morningLeadName:lead ? lead.name : '', morningOtherNames:morningOthers.map(function(p){ return p.name; }), morningLeadTotal:morningLeadTotal, morningOtherTotal:morningOtherTotal, programmingOwnerName:progOwner ? progOwner.name : '', morningShares:partners.map(function(p){ return {name:p.name, amount:morningByKey[partnerKey(p.name)] || 0}; }),
     partnerSubjectIncome:partnerSubjectIncome, partnerSubjectByName:partnerSubjectByName, unassignedIncome:unassignedIncome,
-    expenseFundingSubjects:expenseFundingSubjects(), expenseFundingPool:fundingPool, expenseCovered:expenseCovered, expenseUncovered:expenseUncovered, tickedAcademyShare:tickedAcademyShare, commonPoolLabel:expenseFundingSubjects().join(' / ')};
+    expenseFundingSubjects:expenseFundingSubjects(), expenseFundingPool:fundingPool, expenseCovered:expenseCovered, expenseUncovered:expenseUncovered, tickedAcademyShare:tickedAcademyShare, tickedSubjectsShare:tickedSubjectsShare, teacherCommission:teacherCommission, programmingInPool:programmingInPool, expensePoolRemaining:expensePoolRemaining, commonPoolLabel:expenseFundingSubjects().join(' / ')};
 }
 
 function financeSummary(month){ return shiftSplitFor(month); }
+/* v1.4.78: one clear expense-pool breakdown everywhere it is shown:
+   ticked subjects share + teacher commission = pool, minus expenses,
+   remaining split equally between the owners. */
+function expensePoolBreakdownHTML(s){
+  if(!s) return '';
+  var ticked = num(s.tickedSubjectsShare != null ? s.tickedSubjectsShare : s.commonIncome);
+  var commission = num(s.teacherCommission != null ? s.teacherCommission : s.academyShareTotal);
+  var prog = num(s.programmingInPool);
+  var pool = num(s.expenseFundingPool != null ? s.expenseFundingPool : (ticked + commission + prog));
+  var html = '<p style="margin:6px 0">Expense pool: ticked subjects (' + esc(s.commonPoolLabel || 'DIT / CIT') + ') <b>' + rs(ticked) + '</b>'
+    + ' + teacher commission (academy share) <b>' + rs(commission) + '</b>'
+    + (prog ? ' + Programming (ticked) <b>' + rs(prog) + '</b>' : '')
+    + ' = <b>' + rs(pool) + '</b><br>'
+    + 'Expenses: <b>' + rs(s.expense) + '</b> - covered from the pool: <b>' + rs(s.expenseCovered) + '</b><br>'
+    + 'Remaining for owners: <b>' + rs(s.distributable) + '</b>'
+    + ' - each owner share (equal split): <b>' + rs(s.ownerShare) + '</b></p>';
+  if(num(s.expenseUncovered) > 0) html += '<p style="color:#b03a2e;margin:6px 0"><b>Uncovered expenses: ' + rs(s.expenseUncovered) + '</b> - the expense pool (' + rs(pool) + ') is smaller than the expenses (' + rs(s.expense) + ').</p>';
+  return html;
+}
 async function nextReceiptNo(month){
   var ref = fb.db.collection('academy_settings').doc('receipts');
   var y = month.slice(0, 4), m = month.slice(5, 7);
@@ -7956,19 +7984,21 @@ function renderTeacherPay(){
     html = '<p class="note">No teachers yet.</p>';
   }
   var _takenRows = (s.ownerTotals && s.ownerTotals.length ? s.ownerTotals.map(function(o){ return [o.name + ' taken', o.taken]; }) : Object.keys(s.taken || {}).map(function(k){ return [k + ' taken', s.taken[k]]; }));
-  /* v1.4.53: common pool = ONLY the ticked funding subjects (DIT / CIT by
-     default). Expenses show what the pool actually covered; anything the pool
-     could not cover is shown as Uncovered, never silently taken elsewhere. */
-  var ownRowsArr = [['Common pool income (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.commonIncome], ['Expenses (paid from the common pool only)', s.expenseCovered], ['Common pool balance', s.commonRemaining], ['Distributable to owners', s.distributable], ['Each owner share (equal split)', s.ownerShare]].concat(_takenRows);
-  if(s.expenseUncovered) ownRowsArr.push(['Uncovered expenses - no ticked subject covers these', s.expenseUncovered]);
+  /* v1.4.78: expense pool = ticked subjects share + teacher commission
+     (+ Programming only if ticked). Expenses come out of that pool and
+     the remainder is split equally between the owners. */
+  var ownRowsArr = [['Ticked subjects share (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.tickedSubjectsShare], ['Teacher commission (academy share)', s.teacherCommission]];
+  if(s.programmingInPool) ownRowsArr.push(['Programming (ticked, in the pool)', s.programmingInPool]);
+  ownRowsArr = ownRowsArr.concat([['Expense pool total', s.expenseFundingPool], ['Expenses (paid from the expense pool)', s.expenseCovered], ['Remaining for owners', s.distributable], ['Each owner share (equal split)', s.ownerShare]]).concat(_takenRows);
+  if(s.expenseUncovered) ownRowsArr.push(['Uncovered expenses (pool is smaller than expenses)', s.expenseUncovered]);
   ownRowsArr.push(['In-hand cash', s.inHand]);
   var ownRows = ownRowsArr.map(function(r){ return '<tr><td>' + r[0] + '</td><td><b>' + rs(r[1]) + '</b></td></tr>'; }).join('');
-  var _acLabel = (s.tickedAcademyShare && s.tickedAcademyShare > 0) ? ('Academy share (Rs ' + s.tickedAcademyShare + ' of this funds expenses - ticked subjects)') : 'Academy share (academy account - expenses never touch this)';
+  var _acLabel = 'Academy share / teacher commission (goes into the expense pool)';
   var subjRowsArr = [['Teacher-subject income (Eng / Maths / Bio / Chem / Phy)', s.teacherSubjectIncome], ['Teacher shares set aside', s.teacherTotal], [_acLabel, s.academyShareTotal]];
   if(s.partnerSubjectIncome) subjRowsArr.push(['Partner-subject income (Office / Graphics - goes to its teacher, not the pool)', s.partnerSubjectIncome]);
   if(s.unassignedIncome) subjRowsArr.push(['Unassigned income (not in any pool)', s.unassignedIncome]);
   var subjRows = subjRowsArr.map(function(r){ return '<tr><td>' + r[0] + '</td><td><b>' + rs(r[1]) + '</b></td></tr>'; }).join('');
-  html += '<div class="portal-section" style="margin-top:14px"><h4 style="margin-top:0;color:var(--blue)">Owners - Common Pool</h4>'
+  html += '<div class="portal-section" style="margin-top:14px"><h4 style="margin-top:0;color:var(--blue)">Owners - Expense Pool</h4>'
     + '<div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + ownRows + '</tbody></table></div>'
     + '<h4 style="color:var(--blue)">Teacher Subjects</h4><div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + subjRows + '</tbody></table></div>'
     + '<h4 style="color:var(--blue)">Still To Give - Total ' + rs(s.toGiveTotal) + '</h4>'
@@ -8151,7 +8181,7 @@ function renderExpenses(){
   fbData.expenses.forEach(function(x){ total += num(x.amount); });
   var html = '<p><b>Total expenses this month (' + FB_MONTH + '): ' + rs(total) + '</b></p>';
   var _fs = financeSummary(FB_MONTH);
-  if(_fs.expenseUncovered) html += '<p style="color:#b03a2e"><b>Uncovered expenses: ' + rs(_fs.expenseUncovered) + '</b> - the ticked subjects (' + esc((_fs.expenseFundingSubjects || []).join(', ')) + ') do not cover all expenses. Tick more subjects in Finance &rarr; Money Settings.</p>';
+  html += expensePoolBreakdownHTML(_fs);
   html += '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Amount</th><th>Paid By</th><th>Given?</th></tr></thead><tbody>';
   fbData.expenses.slice().sort(function(a, b){ return (a.date < b.date ? 1 : -1); }).forEach(function(x){
     html += '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.item) + '</td><td>' + esc(x.category) + '</td><td>' + rs(x.amount) + '</td><td>' + esc(x.paid_by) + '</td><td>' + (x.is_given ? 'Yes' : 'No') + '</td></tr>';
@@ -9061,7 +9091,8 @@ function whoGetsWhatRows(s){
   });
   teacherNamesAll().forEach(function(t){ if(rows.every(function(r){ return r[0] !== t; })) rows.push([t, (s.teacherDue || {})[t] || 0]); });
   if(!rows.length) rows.push(['__EMPTY__', 'No teachers or partners added yet - add teachers in the Teachers tab, partners in Users & IDs.']);
-  rows.push(['Expenses', s.expenseCovered != null ? s.expenseCovered : (s.expense || 0)]);
+  rows.push(['Expenses (covered from the expense pool)', s.expenseCovered != null ? s.expenseCovered : (s.expense || 0)]);
+  if(s.expenseUncovered) rows.push(['Uncovered expenses (pool is smaller than expenses)', s.expenseUncovered]);
   if(s.unassignedIncome) rows.push(['Unassigned income (not in any pool)', s.unassignedIncome]);
   return rows;
 }
@@ -9281,9 +9312,8 @@ function renderReports(){
       + '<p class="note">Morning income share is set in Finance &rarr; Money Settings (Main Admin only).</p>'
       + '<p class="note">0% means all morning income goes to ' + esc(s.morningLeadName || 'the morning lead') + '. Set a % when the other partner(s) should also get a share of morning income (for example, to cover shared costs like electricity).</p></div>'
       + '<div class="card"><h4 style="margin-top:0;color:var(--blue)">Evening shift</h4>'
-      + '<p>Common pool (' + esc(s.commonPoolLabel || 'DIT / CIT') + '): <b>' + rs(s.commonIncome) + '</b><br>Expenses covered from this pool: <b>' + rs(s.expenseCovered) + '</b>' + (s.expenseUncovered ? '<br><b style="color:#b03a2e">Uncovered expenses: ' + rs(s.expenseUncovered) + '</b>' : '') + '<br>Common pool balance: <b>' + rs(s.commonRemaining) + '</b></p>'
-      + '<p>Teacher subjects: <b>' + rs(s.teacherSubjectIncome) + '</b> (teachers: <b>' + rs(s.teacherTotal) + '</b> · academy share: <b>' + rs(s.academyShareTotal) + '</b>)<br>Programming (owner course): <b>' + rs(s.programmingTotal) + '</b> → ' + esc(s.programmingOwnerName || 'the programming owner') + '</p>'
-      + '<p>Distributable to owners: <b>' + rs(s.distributable) + '</b> · Each owner share (equal split): <b>' + rs(s.ownerShare) + '</b></p></div>'
+      + expensePoolBreakdownHTML(s)
+      + '<p>Teacher subjects: <b>' + rs(s.teacherSubjectIncome) + '</b> (teachers: <b>' + rs(s.teacherTotal) + '</b> - academy commission: <b>' + rs(s.academyShareTotal) + '</b>)<br>Programming (owner course): <b>' + rs(s.programmingTotal) + '</b> to ' + esc(s.programmingOwnerName || 'the programming owner') + (s.programmingInPool ? ' (ticked, so it also funds expenses)' : ' (not in the expense pool)') + '</p></div>'
       + '</div>'
       + '<h4>Who gets what - ' + FB_MONTH + '</h4><div class="table-scroll"><table><thead><tr><th>Person</th><th>Amount</th></tr></thead><tbody>' + whoHtml
       + '<tr><td><b>Total</b></td><td><b>' + rs(s.income) + '</b></td></tr></tbody></table></div>'
@@ -9484,8 +9514,8 @@ function exportReport(kind){
     downloadFile('fscc-expenses-' + FB_MONTH + '.csv', reportRowsToCSV(['Date', 'Item', 'Category', 'Amount', 'Paid By', 'Given'], rows), 'text/csv');
   } else if(kind === 'finance'){
     var _takenRows2 = ownerTakenRows(s);
-    var rows = [['Total income', s.income], ['Total expenses', s.expense], ['Remaining', s.remaining], ['Teacher shares set aside', s.teacherTotal], ['Distributable', s.distributable], ['Owner share each (equal split)', s.ownerShare]].concat(_takenRows2).concat([['In-hand cash', s.inHand], ['Still to give', s.toGiveTotal]]);
-    if(s.expenseUncovered) rows.push(['Uncovered expenses (not covered by ticked subjects)', s.expenseUncovered]);
+    var rows = [['Total income', s.income], ['Ticked subjects share (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.tickedSubjectsShare], ['Teacher commission (academy share)', s.teacherCommission], ['Expense pool total', s.expenseFundingPool], ['Total expenses', s.expense], ['Expenses covered from the pool', s.expenseCovered], ['Remaining', s.remaining], ['Teacher shares set aside', s.teacherTotal], ['Remaining for owners (distributable)', s.distributable], ['Owner share each (equal split)', s.ownerShare]].concat(_takenRows2).concat([['In-hand cash', s.inHand], ['Still to give', s.toGiveTotal]]);
+    if(s.expenseUncovered) rows.push(['Uncovered expenses (pool is smaller than expenses)', s.expenseUncovered]);
     downloadFile('fscc-finance-' + FB_MONTH + '.csv', reportRowsToCSV(['Item', 'Amount (Rs)'], rows), 'text/csv');
   }
   setMsg('rpMsg', 'Report downloaded.', 'ok');
@@ -12145,7 +12175,7 @@ function renderFinanceDashboard(){
   var teacherSubjIncome = (shift === 'Morning') ? null : num(s.teacherSubjectIncome);
   var teacherPaid = (shift === 'Morning') ? paidM : (shift === 'Evening' ? paidE : num(s.teacherPaidTotal));
   var expense = (shift === 'Morning') ? null : num(s.expense);
-  var commonRem = (shift === 'Morning') ? null : num(s.commonRemaining);
+  var commonRem = (shift === 'Morning') ? null : num(s.expensePoolRemaining != null ? s.expensePoolRemaining : s.commonRemaining);
   var distrib = (shift === 'Morning') ? null : num(s.distributable);
   var ownersTaken = (shift === 'Morning') ? null : taken;
   var inHand = (shift === 'Morning') ? inHandM : (shift === 'Evening' ? inHandE : num(s.inHand));
@@ -12167,7 +12197,7 @@ function renderFinanceDashboard(){
     + finCard('Teacher Subjects Income', teacherSubjIncome, 'teal', 'Evening only')
     + finCard('Total Paid to Teachers', teacherPaid, 'gold')
     + finCard('Total Expenses', expense, (expense != null && expense > 0) ? 'red' : 'green', 'Evening pool only')
-    + finCard('Common Pool Balance', commonRem, 'gold', 'Evening pool only')
+    + finCard('Expense Pool Balance', commonRem, 'gold', 'Evening pool only')
     + finCard('Distributable to Owners', distrib, '', 'Evening pool only')
     + finCard('Owners Taken', ownersTaken, 'gold', 'Evening pool only')
     + finCard('In-Hand Cash', inHand, 'green');
