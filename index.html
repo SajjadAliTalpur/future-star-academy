@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.68">
+<meta name="app-version" content="1.4.69">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -223,7 +223,7 @@ footer b{color:#fff}
 .form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus{border-color:var(--blue);outline:2px solid rgba(11,61,145,.18);outline-offset:1px}
 .form-grid input[type=file]{padding:10px 12px;background:#f4f7fb;border-style:dashed;cursor:pointer}
 .form-grid select{box-sizing:border-box}
-/* v1.4.68: teacher My Details popup - clean modal matching panel theme */
+/* v1.4.69: teacher My Details popup - clean modal matching panel theme */
 #tcDetailsModal{padding:24px 12px;overflow-y:auto;align-items:flex-start}
 #tcDetailsModal .tt-modal-box{max-width:640px;width:100%;padding:22px 24px;border-radius:16px;box-shadow:0 18px 50px rgba(11,61,145,.28)}
 #tcDetailsModal .portal-section{border:0;box-shadow:none;padding:0;margin:0}
@@ -2199,7 +2199,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.68 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.69 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2227,10 +2227,12 @@ table{min-width:520px}
 <p class="note" id="chSigNote" style="margin-top:6px"></p>
 <div style="margin-top:10px"><button class="btn small" type="button" onclick="savePrincipalSignature()">Save Signature</button> <button class="btn small outline" type="button" onclick="clearPrincipalSignature()">Remove Signature</button></div>
 <div class="msg" id="chSigMsg"></div>
-<h4 style="margin-top:0">Receipt Note (prints on every receipt)</h4>
+<h4 style="margin:18px 0 6px">Receipt Note (one short line on every receipt)</h4>
+<p class="note" style="margin-top:0">A single short line, for example a non-refundable or pay-by-date line. This is separate from the instructions list below - leave it empty if you do not want it.</p>
 <div><textarea id="rcNote" rows="2" style="width:100%" placeholder="e.g. Fees are non-refundable. Please pay before the 10th of every month."></textarea></div>
 <div style="margin-top:10px"><button class="btn small" id="btnRcNote" type="button">Save Receipt Note</button></div>
-<h4 style="margin-top:0">Receipt Instructions (prints on every receipt)</h4>
+<h4 style="margin:18px 0 6px">Receipt Instructions (list on every receipt)</h4>
+<p class="note" style="margin-top:0">The instruction list printed under the heading Instructions, one instruction per line.</p>
 <div><textarea id="rcInstructions" rows="3" style="width:100%" placeholder="One instruction per line"></textarea></div>
 <div style="margin-top:10px"><button class="btn small" id="btnRcInstructions" type="button">Save Receipt Instructions</button></div>
 <div class="msg" id="crMsg"></div>
@@ -2276,8 +2278,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.68" stamp. */
-var APP_VERSION = '1.4.68';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.69" stamp. */
+var APP_VERSION = '1.4.69';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -3091,7 +3093,7 @@ function saveCloudinarySettings(){
   var cn = $('clCloudName') ? $('clCloudName').value.trim() : '';
   var up = $('clUploadPreset') ? $('clUploadPreset').value.trim() : '';
   data.cloudinary = {cloudName:cn, uploadPreset:up};
-  saveData();
+  saveData(); fbPushSite();
   setMsg('clMsg', cloudinaryConfigured() ? 'Cloudinary settings saved - photo upload is ready.' : 'Cloudinary settings saved. Photo upload stays off until both the cloud name and the upload preset are filled in.', 'ok');
 }
 function bindPhotoUpload(fileId, urlId, previewId, noteId){
@@ -5129,8 +5131,7 @@ function renderAdminAll(){
   renderFeePeriods();
   renderUsers();
   renderPartners();
-  var _cn = $('clCloudName'); if(_cn && data.cloudinary) _cn.value = data.cloudinary.cloudName || '';
-  var _up = $('clUploadPreset'); if(_up && data.cloudinary) _up.value = data.cloudinary.uploadPreset || '';
+  renderSettingsFields();
   renderAdminTimetable();
   renderAdminAnnouncements();
   renderAdminResults();
@@ -5142,7 +5143,6 @@ function renderAdminAll(){
   renderRolesPermissions();
   applyRolePermissions();
   renderContactSettings();
-  renderChallanPhonesSetting();
   renderRollCountersNote();
   renderAdminQuotes();
   renderAdminCourses();
@@ -5191,7 +5191,7 @@ function isAdminSession(){
   if(fb.role === 'admin') return true;
   return !!(fb.role === 'teacher' && fb.customRole && typeof teacherLoginOpensAdmin === 'function' && teacherLoginOpensAdmin(fb.customRole));
 }
-/* v1.4.68: a granted Admin (e.g. Ahmed) manages teachers like the Main
+/* v1.4.69: a granted Admin (e.g. Ahmed) manages teachers like the Main
    Admin: edit details/subjects/share %, can-collect-fee, add and remove
    ordinary teachers. Only the Main Admin grants/revokes admin itself,
    changes roles/permissions, partners and other money settings, and the
@@ -5628,7 +5628,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true; fsccMarkLoaded('students');
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.68)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.68)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.69)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.69)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(e){ fsccMarkLoaded('students'); fsccMarkLoadError('Students could not load. ' + fbErrText(e)); });
@@ -10917,7 +10917,7 @@ function challanArrearsFor(st, month){
       if(sh && sh.balance > 0) lines.push({month:c.month, amount:sh.balance, label:'Family challan balance of ' + c.month});
     }
   });
-  /* v1.4.68: ANY challan ever (even voided) means old_dues were already tracked.
+  /* v1.4.69: ANY challan ever (even voided) means old_dues were already tracked.
      A voided previous-dues challan must never resurrect old_dues as arrears. */
   var hasAny = fbData.challans.some(function(c){ return c.roll === st.roll || (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === String(st.roll).toUpperCase(); }); });
   if(!hasAny && num(st.old_dues) > 0) lines.push({month:'', amount:num(st.old_dues), label:'Previous dues'});
@@ -11160,7 +11160,7 @@ async function voidChallan(id){
 /* v1.4.53: principal signature - uploaded by the admin (Challans section),
    stored in the site doc. Until a signature is set, challans and receipts
    show an empty signature box (a line to sign on), never a broken image. */
-/* v1.4.68: challan/receipt header phone numbers, set by admin in
+/* v1.4.69: challan/receipt header phone numbers, set by admin in
    Settings > Challan & Receipt Setup (1 to 3 numbers). Stored in
    data.contact.challanPhones, which already persists with the site doc.
    Empty boxes are omitted; none set falls back to 0307-0158381. */
@@ -11183,6 +11183,33 @@ function renderChallanPhonesSetting(){
     var el = $(id);
     if(el && document.activeElement !== el) el.value = list[i] || '';
   });
+}
+/* v1.4.69: refill every Settings field from saved data whenever the admin
+   panel renders, so saved values are always visible in Settings. A field
+   being typed in is never overwritten. Receipt Note and Receipt
+   Instructions each exist once in the markup; the duplicate sweep below
+   only removes extra copies if a stale page ever produced them. */
+function renderSettingsFields(){
+  ['rcNote','rcInstructions','btnRcNote','btnRcInstructions','clCloudName','clUploadPreset'].forEach(function(id){
+    var all = document.querySelectorAll('[id="' + id + '"]');
+    for(var i = 1; i < all.length; i++) all[i].remove();
+  });
+  var cl = (data && data.cloudinary) ? data.cloudinary : {};
+  var fields = [
+    ['clCloudName', cl.cloudName || ''],
+    ['clUploadPreset', cl.uploadPreset || ''],
+    ['rcNote', data.receiptNote || ''],
+    ['rcInstructions', data.receiptInstructions || ''],
+    ['chInstr', data.challanInstructions || ''],
+    ['chSigUrl', data.principalSignature || '']
+  ];
+  fields.forEach(function(pair){
+    var el = $(pair[0]);
+    if(el && document.activeElement !== el) el.value = pair[1];
+  });
+  renderChallanPhonesSetting();
+  var sigUrl = $('chSigUrl');
+  if(!sigUrl || document.activeElement !== sigUrl) renderChallanSignaturePreview();
 }
 function principalSignatureImgHTML(maxH){
   var sig = String(data.principalSignature || '').trim();
@@ -11909,7 +11936,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.68)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.68)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.69)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.69)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -12328,8 +12355,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.68)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.68)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.69)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.69)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12469,7 +12496,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.68)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.69)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12480,26 +12507,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.68)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.69)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.68)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.69)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.68)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.69)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.68)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.69)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12512,7 +12539,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.68)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.69)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12544,7 +12571,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.68)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.69)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12556,7 +12583,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.68)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.69)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12575,19 +12602,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.68)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.69)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.68)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.69)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.68)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.69)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -13492,7 +13519,7 @@ async function saveChallanEdit(){
   setMsg('chMsg', 'Challan updated - new total ' + rs(c.total) + '.', 'ok');
 }
 function cancelChallanEdit(){ editingChallanId = null; $('chEditForm').style.display = 'none'; }
-/* v1.4.68: per-challan Refresh / Recalculate. Senses current students, fees,
+/* v1.4.69: per-challan Refresh / Recalculate. Senses current students, fees,
    family members and arrears (voided challans never count) and updates an
    UNPAID challan in place, keeping its number and month. */
 function challanRefreshPlan(c){
