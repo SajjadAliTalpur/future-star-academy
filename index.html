@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.70">
+<meta name="app-version" content="1.4.71">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -117,6 +117,7 @@ tbody tr:nth-child(even){background:#f7fafd}
 .note{color:var(--muted);font-size:.92rem;margin-top:12px}
 .badge{display:inline-block;background:var(--gold);color:#1a2a44;font-size:.72rem;font-weight:800;padding:2px 8px;border-radius:999px;letter-spacing:.04em}
 .badge.sample{background:#ffe08a}
+.badge.paid{background:#1e7d32;color:#fff}
 .ann-item{display:flex;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
 .ann-item:last-child{border-bottom:0}
 .ann-date{flex:0 0 110px;font-weight:800;color:var(--blue);font-size:.9rem}
@@ -777,6 +778,9 @@ table{min-width:520px}
 .ch-gen-status{display:none;align-items:center;gap:10px;margin-top:10px;padding:10px 12px;border:2px solid #2169a3;border-radius:8px;background:#eef4ff;font-weight:700;color:#1a2a44}
 .ch-spinner{width:20px;height:20px;flex:0 0 auto;border:3px solid #c9dcf2;border-top-color:#2169a3;border-radius:50%;animation:chSpin .8s linear infinite}
 @keyframes chSpin{to{transform:rotate(360deg)}}
+/* v1.4.71: inline spinner inside a saving button */
+.btn-spinner{display:inline-block;width:13px;height:13px;margin-right:7px;vertical-align:-2px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:chSpin .8s linear infinite}
+.btn.outline .btn-spinner{border-color:#c9dcf2;border-top-color:#2169a3}
 .ch-notgen{margin-top:14px}
 .ch-notgen table{width:100%;border-collapse:collapse;font-size:.88rem}
 .ch-notgen th{background:#fdecec;color:#8a1f2d;text-align:left;padding:6px 8px;border:1px solid #f0c9cd}
@@ -1612,7 +1616,7 @@ table{min-width:520px}
 <div class="atab-title">Fee Collection</div>
 <p class="note" style="margin-top:0">Collect fees and see who owes - fee collection lives in its own module now, separate from the Finance overview.</p>
 <div class="set-card acc-blue">
-<div class="edap-modal-bar"><b>Fee Collection</b><button class="btn small outline" type="button" onclick="feeNewEntry()">New</button><button class="btn small" type="button" onclick="feeSaveEntry()">Save</button><button class="btn small outline" type="button" onclick="feeSaveCloseEntry()">Save &amp; Close</button><button class="btn small outline" type="button" onclick="feeCloseEntry()">Close</button></div>
+<div class="edap-modal-bar"><b>Fee Collection</b><button class="btn small outline" type="button" onclick="feeNewEntry()">New</button><button class="btn small" id="feeSaveEntryBtn" type="button" onclick="feeSaveEntry()">Save</button><button class="btn small outline" id="feeSaveCloseBtn" type="button" onclick="feeSaveCloseEntry()">Save &amp; Close</button><button class="btn small outline" type="button" onclick="feeCloseEntry()">Close</button></div>
 <div style="margin:6px 0 10px"><label for="feeSearchQ">Find student</label><input id="feeSearchQ" type="text" placeholder="Search by name or roll number..." style="width:100%;padding:10px 12px;border:2px solid var(--line);border-radius:10px;margin-top:6px"><div id="feeSearchList" style="margin-top:6px"></div></div>
 <div class="edap-sec-h">Basic Information</div>
 <div class="form-grid edap-form-grid">
@@ -2199,7 +2203,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.70 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.71 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2278,8 +2282,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.70" stamp. */
-var APP_VERSION = '1.4.70';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.71" stamp. */
+var APP_VERSION = '1.4.71';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -6233,15 +6237,95 @@ async function fbLoadFinance(){
     if(isAdminSession() && fbData._teachersLoaded){ try{ syncFacultyPublic(); }catch(e){} }
   }
 }
+/* v1.4.71: how much of ONE payment belongs to ONE student. Family
+   payments sit under the payer's roll, with familySplit crediting each
+   sibling (v1.4.70+). Older family payments have no split, so their
+   credit is rebuilt from the challan allocation order - the same
+   allocateFamilySettled maths that made the split. Returns null when
+   the payment does not touch this student at all. */
+function paymentAllocToChallan(p, challanId){
+  var rows = (p && p.challanAlloc) || [];
+  var t = 0, found = false;
+  rows.forEach(function(r){ if(r && r.challanId === challanId){ t += num(r.amount); found = true; } });
+  if(found) return t;
+  if(p && p.challanId && p.challanId === challanId) return num(p.amount_received);
+  return 0;
+}
+function paymentCreditFor(p, roll){
+  if(!p || p.reversed || !roll) return null;
+  var r = String(roll).toUpperCase();
+  var own = String(p.student_roll_no || '').toUpperCase() === r;
+  var adm = own ? num(p.admission_fee) : 0;
+  if(p.familySplit && p.familySplit.length){
+    var fs = null;
+    p.familySplit.forEach(function(x){ if(String(x.roll).toUpperCase() === r) fs = x; });
+    if(fs) return {amount:num(fs.amount) + adm, admission:adm, family:true, viaRoll:p.student_roll_no};
+    if(own) return {amount:adm, admission:adm, family:true, viaRoll:p.student_roll_no};
+    return null;
+  }
+  var famCh = null;
+  (fbData.challans || []).forEach(function(c){
+    if(famCh || !c || !c.family) return;
+    if(!(c.members || []).some(function(m){ return String(m.roll).toUpperCase() === r; })) return;
+    if(paymentAllocToChallan(p, c.id) > 0) famCh = c;
+  });
+  if(famCh){
+    var allocAmt = paymentAllocToChallan(p, famCh.id);
+    var prior = 0;
+    (fbData.payments || []).forEach(function(q){
+      if(!q || q === p || q.reversed) return;
+      var qa = paymentAllocToChallan(q, famCh.id);
+      if(qa <= 0) return;
+      if(String(q.date || '') < String(p.date || '') || (String(q.date || '') === String(p.date || '') && String(q.receipt_no || '') < String(p.receipt_no || ''))) prior += qa;
+    });
+    var credit = (allocateFamilySettled(famCh, prior + allocAmt)[r] || 0) - (allocateFamilySettled(famCh, prior)[r] || 0);
+    if(credit > 0 || own) return {amount:Math.max(0, credit) + adm, admission:adm, family:true, viaRoll:p.student_roll_no};
+    return null;
+  }
+  if(own) return {amount:num(p.amount_received) + adm, admission:adm, family:false, viaRoll:p.student_roll_no};
+  return null;
+}
+/* v1.4.71: every payment that credits this student, newest first -
+   own payments plus family payments made under a sibling's roll. */
+function studentPaymentCredits(roll){
+  var out = [];
+  (fbData.payments || []).forEach(function(p){
+    var cr = paymentCreditFor(p, roll);
+    if(cr && (cr.amount > 0 || String(p.student_roll_no || '').toUpperCase() === String(roll || '').toUpperCase())) out.push({p:p, credit:cr});
+  });
+  out.sort(function(a, b){
+    if(String(a.p.date || '') !== String(b.p.date || '')) return String(a.p.date || '') < String(b.p.date || '') ? 1 : -1;
+    return String(a.p.receipt_no || '') < String(b.p.receipt_no || '') ? 1 : -1;
+  });
+  return out;
+}
+function lastPaymentFor(roll){
+  var list = studentPaymentCredits(roll);
+  return list.length ? list[0] : null;
+}
+/* v1.4.71: Last payment cell text - the amount credited to THIS
+   student, and plainly said when it came through a family challan
+   paid under a sibling's roll. */
+function lastPaymentHTML(roll){
+  var lp = lastPaymentFor(roll);
+  if(!lp) return 'None yet';
+  var p = lp.p;
+  var amt = lp.credit.amount > 0 ? lp.credit.amount : num(p.amount_received) + num(p.admission_fee);
+  var h = esc(p.date) + ' - ' + rs(amt) + ' (Receipt ' + esc(p.receipt_no || '') + ')';
+  if(lp.credit.family && String(p.student_roll_no || '').toUpperCase() !== String(roll || '').toUpperCase()){
+    var via = studentByRoll(p.student_roll_no);
+    h += '<br><small>Paid via family challan with ' + esc(via ? via.name : p.student_roll_no) + ' (' + esc(p.student_roll_no) + ')</small>';
+  } else if(lp.credit.family){
+    h += '<br><small>Family challan payment</small>';
+  }
+  return h;
+}
 function receivedThisMonth(roll, month){
   var total = 0;
   fbData.payments.forEach(function(p){
     if(p.reversed || p.month !== month || p.type === 'board') return;
-    if(p.familySplit && p.familySplit.length){
-      p.familySplit.forEach(function(fs){ if(String(fs.roll).toUpperCase() === String(roll).toUpperCase()) total += num(fs.amount); });
-      return;
-    }
-    if(p.student_roll_no === roll) total += num(p.amount_received) + num(p.admission_fee);
+    var cr = paymentCreditFor(p, roll);
+    if(cr) total += cr.amount;
   });
   return total;
 }
@@ -6388,7 +6472,16 @@ function attDaysFor(roll, month){
 }
 function discountsThisMonth(roll, month){
   var total = 0;
-  fbData.payments.forEach(function(p){ if(!p.reversed && p.student_roll_no === roll && p.month === month) total += num(p.discount); });
+  fbData.payments.forEach(function(p){
+    if(p.reversed || p.month !== month || num(p.discount) <= 0) return;
+    if(p.familySplit && p.familySplit.length){
+      var sum = 0, mine = 0;
+      p.familySplit.forEach(function(fs){ sum += num(fs.amount); if(String(fs.roll).toUpperCase() === String(roll).toUpperCase()) mine += num(fs.amount); });
+      if(sum > 0 && mine > 0) total += num(p.discount) * mine / sum;
+      return;
+    }
+    if(p.student_roll_no === roll) total += num(p.discount);
+  });
   return total;
 }
 function feeBalance(st, month){
@@ -6879,11 +6972,13 @@ function fillFeeForm(p, roll){
   fillReceivedBy(p);
   var rec = receivedThisMonth(st.roll, FB_MONTH);
   var bal = feeCollectionDue(st);
-  var lastPay = null;
-  fbData.payments.forEach(function(p){ if(p.student_roll_no === st.roll && !p.reversed && (!lastPay || p.date > lastPay.date)) lastPay = p; });
-  if(g('Name')) g('Name').innerHTML = personAvatarHTML(st, 44) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b> · ' + esc(st.course || st.className || '') + ' · ' + esc(st.group || '')
+  /* v1.4.71: last payment and PAID status include family-challan
+     payments made under a sibling's roll (Hadia via Saeed Ali). */
+  var lastPay = lastPaymentFor(st.roll);
+  var paidBadge = (bal <= 0 && (rec > 0 || (lastPay && lastPay.p.month === FB_MONTH))) ? ' <span class="badge paid">PAID</span>' : '';
+  if(g('Name')) g('Name').innerHTML = personAvatarHTML(st, 44) + ' <b>' + esc(st.name) + fatherSuffix(st) + '</b>' + paidBadge + ' · ' + esc(st.course || st.className || '') + ' · ' + esc(st.group || '')
     + '<div class="table-scroll"><table class="fee-summary"><thead><tr><th>Monthly fee</th><th>Old dues</th><th>Received this month</th><th>Balance due</th><th>Last payment</th></tr></thead>'
-    + '<tbody><tr><td>' + rs(effectiveFee(st)) + '</td><td>' + rs(st.old_dues) + '</td><td>' + rs(rec) + '</td><td class="total">' + rs(bal) + '</td><td>' + (lastPay ? esc(lastPay.date) + ' - ' + rs(num(lastPay.amount_received) + num(lastPay.admission_fee)) + ' (Receipt ' + esc(lastPay.receipt_no || '') + ')' : 'None yet') + '</td></tr></tbody></table></div>'
+    + '<tbody><tr><td>' + rs(effectiveFee(st)) + '</td><td>' + rs(st.old_dues) + '</td><td>' + rs(rec) + '</td><td class="total">' + rs(bal) + '</td><td>' + lastPaymentHTML(st.roll) + '</td></tr></tbody></table></div>'
     + feeFamilyInfoHTML(st)
     + '<div id="' + p + 'Preview" class="fee-preview"></div>'
     + '<div id="' + p + 'AllocWrap">' + feeAllocListHTML(p, st) + '</div>'
@@ -7083,13 +7178,24 @@ async function persistAdvanceSettlement(ch, settled){
    cleared after a successful save so the next student starts empty. */
 var feeSaving = {};
 function feeSaveButtons(p, saving){
-  var g = function(id){ return $(p + id); };
-  var btn = g('SaveBtn');
-  if(btn){
+  /* v1.4.71: while a fee save is in flight every save button for this form
+     (main Save Fee button, and for admin the modal-bar Save and Save & Close)
+     is disabled with a spinner and "Saving..." so the admin can see the save
+     is running and cannot double-click a second payment in. */
+  var ids = [p + 'SaveBtn'];
+  if(p === 'fee'){ ids.push('feeSaveEntryBtn'); ids.push('feeSaveCloseBtn'); }
+  ids.forEach(function(id){
+    var btn = $(id); if(!btn) return;
     btn.disabled = saving;
-    if(saving){ if(btn.dataset.origText == null) btn.dataset.origText = btn.textContent; btn.textContent = 'Saving…'; }
-    else if(btn.dataset.origText != null){ btn.textContent = btn.dataset.origText; delete btn.dataset.origText; }
-  }
+    if(saving){
+      if(btn.dataset.origHtml == null) btn.dataset.origHtml = btn.innerHTML;
+      btn.innerHTML = '<span class="btn-spinner"></span>Saving...';
+      btn.style.cursor = 'wait';
+    } else {
+      btn.style.cursor = '';
+      if(btn.dataset.origHtml != null){ btn.innerHTML = btn.dataset.origHtml; delete btn.dataset.origHtml; }
+    }
+  });
   var pb = $(p + 'PrintBtn');
   if(pb) pb.disabled = saving;
 }
@@ -7125,7 +7231,7 @@ async function savePayment(p){
   var by = (g('By') && g('By').value.trim()) || loggedCollectorName();
   var month = monthOf(date);
   var _saveKey = p + ':' + roll + ':' + amount;
-  if(feeSaving[_saveKey]){ setMsg(p + 'Msg', 'This fee is already saving - please wait for it to finish.', 'err'); return; }
+  if(feeSaving[_saveKey] || Object.keys(feeSaving).some(function(k){ return k.indexOf(p + ':') === 0; })){ setMsg(p + 'Msg', 'This fee is already saving - please wait for it to finish.', 'err'); return; }
   feeSaving[_saveKey] = true;
   feeSaveButtons(p, true);
   try{
@@ -7224,7 +7330,10 @@ async function savePayment(p){
       }catch(e){ setMsg(p + 'Msg', 'Fee saved, but the advance of ' + rs(over) + ' could not be recorded - please note it down.', 'err'); }
     }
     auditLog('fee', 'Fee collected: ' + st.name + ' (' + st.roll + ') paid ' + rs(amount + admFee) + ', receipt ' + receiptNo + '.', 'payment', receiptNo);
-    setMsg(p + 'Msg', 'Fee saved. Receipt ' + receiptNo + ' - ' + st.name + ' paid ' + rs(amount + admFee) + '. Balance now ' + rs(balanceAfter) + '.' + (over > 0 ? ' ' + rs(over) + ' recorded as advance for the next challan.' : ''), 'ok');
+    /* v1.4.71: Sajjad asked for a plain "Payment collected" toast for
+       3 seconds after the spinner finishes. Receipt details are on the
+       receipt shown below. */
+    showToast('Payment collected', 'ok', 3000);
     showReceipt(rec, st);
     renderAdminFinance();
     /* v1.4.53: after a successful save the form is cleared - empty and ready
@@ -7452,13 +7561,17 @@ function loadSingleReceipt(){
   var roll = $('rcRoll').value.trim().toUpperCase();
   var st = studentByRoll(roll);
   if(!st){ setMsg('rcMsg', 'No student found with this roll number.', 'err'); return; }
-  var list = fbData.payments.filter(function(p){ return p.student_roll_no === st.roll; }).sort(function(a, b){ return (a.date < b.date ? 1 : -1); });
-  var rec = list[0];
+  var lp = lastPaymentFor(st.roll);
+  var rec = lp ? lp.p : null;
   if(!rec){
     rec = {receipt_no:'-', date:todayStr(), student_roll_no:st.roll, monthly_fee:effectiveFee(st), admission_fee:0, amount_received:0, balance_after:studentDue(st), received_by:'-', course:st.course || st.className || ''};
     setMsg('rcMsg', 'No payment recorded for this student yet. Showing the current balance.', '');
-  } else setMsg('rcMsg', 'Latest receipt: ' + rec.receipt_no + ' (' + rec.date + ').', 'ok');
-  showReceipt(rec, st);
+    showReceipt(rec, st);
+  } else {
+    var viaFam = lp.credit.family && String(rec.student_roll_no || '').toUpperCase() !== String(st.roll).toUpperCase();
+    setMsg('rcMsg', 'Latest receipt: ' + rec.receipt_no + ' (' + rec.date + ')' + (viaFam ? ' - paid via family challan with ' + ((studentByRoll(rec.student_roll_no) || {}).name || rec.student_roll_no) + '.' : '.'), 'ok');
+    showReceipt(rec, viaFam ? (studentByRoll(rec.student_roll_no) || st) : st);
+  }
 }
 
 /* ---------- Teacher pay ---------- */
@@ -10297,7 +10410,16 @@ function closeTeacherDetails(){
 }
 function teacherReceivedThisMonth(teacher, roll){
   var subs = teacher.subjects || [];
-  return fbData.payments.filter(function(p){ return p.student_roll_no === roll && p.month === FB_MONTH && !p.reversed && subs.indexOf(p.course) >= 0; }).reduce(function(a, p){ return a + num(p.amount_received); }, 0);
+  var st = studentByRoll(roll);
+  var course = st ? (st.course || st.className || '') : '';
+  var total = 0;
+  fbData.payments.forEach(function(p){
+    if(p.month !== FB_MONTH || p.reversed) return;
+    var cr = paymentCreditFor(p, roll);
+    if(!cr || cr.amount <= 0) return;
+    if(subs.indexOf(course) >= 0 || subs.indexOf(p.course) >= 0) total += cr.amount - num(cr.admission);
+  });
+  return total;
 }
 function teacherStudentFeesHTML(teacher){
   var studs = teacherStudents(teacher);
@@ -10308,9 +10430,13 @@ function teacherStudentFeesHTML(teacher){
   var rows = studs.map(function(s){
     var rec = teacherReceivedThisMonth(teacher, s.roll);
     var myShare = 0;
-    fbData.payments.filter(function(p){ return p.student_roll_no === s.roll && p.month === FB_MONTH && !p.reversed; }).forEach(function(p){
-      var sh = teacherShareFor(p);
-      if(sh && sh.teacher === teacher.name) myShare += Math.round(shareBase(p, sh.rules.basis) * sh.rules.pct / 100);
+    fbData.payments.forEach(function(p){
+      if(p.month !== FB_MONTH || p.reversed) return;
+      var cr = paymentCreditFor(p, s.roll);
+      if(!cr || cr.amount <= 0) return;
+      var entry = {student_roll_no:s.roll, course:(s.course || s.className || p.course || ''), amount_received:cr.amount - num(cr.admission), admission_fee:num(cr.admission)};
+      var sh = teacherShareFor(entry);
+      if(sh && sh.teacher === teacher.name) myShare += Math.round(shareBase(entry, sh.rules.basis) * sh.rules.pct / 100);
     });
     var due = studentDue(s);
     var status = due <= 0 ? 'Paid' : (rec > 0 ? 'Partial' : 'Unpaid');
@@ -11781,7 +11907,7 @@ function renderAdminFinance(){
 }
 function studentFeeHTML(st, pfx){
   if(!st) return '';
-  var pays = fbData.payments.filter(function(p){ return p.student_roll_no === st.roll; }).sort(function(a, b){ return (a.date < b.date ? 1 : -1); });
+  var pays = studentPaymentCredits(st.roll);
   var bal = studentDue(st);
   var html = '<div class="portal-section" id="sec-' + (pfx || '') + 'fees"><h4>My Fees - ' + FB_MONTH + '</h4>'
     + '<div class="table-scroll"><table class="kv-table"><tbody>'
@@ -11793,7 +11919,7 @@ function studentFeeHTML(st, pfx){
   if(!chs.length) html += '<tr><td>Old dues</td><td>' + rs(st.old_dues) + '</td></tr>';
   html += '</tbody></table></div>'
     + (!chs.length ? '<p class="kv-hint">No challan created for you yet this month - the admin creates challans at the start of each month.</p>' : '');
-  var _lp = pays[0];
+  var _lp = pays.length ? pays[0].p : null;
   if(_lp && _lp.subjectSettle && _lp.subjectSettle.length) html += '<p class="kv-hint">Last payment settled: ' + _lp.subjectSettle.map(function(s2){ return esc(s2.name) + ' ' + rs(s2.settled); }).join(' · ') + '.</p>';
   if(chs.length){
     html += '<div class="table-scroll"><table class="marks"><thead><tr><th>Month</th><th>Fee</th><th>Arrears</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>';
@@ -11812,7 +11938,7 @@ function studentFeeHTML(st, pfx){
   if(!pays.length) html += '<div class="table-scroll"><table class="marks"><thead><tr><th>Date</th><th>Receipt</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody><tr class="empty-row"><td colspan="5">No fee payments recorded yet.</td></tr></tbody></table></div>';
   else {
     html += '<div class="table-scroll"><table class="marks"><thead><tr><th>Date</th><th>Receipt</th><th>Received</th><th>Status</th><th></th></tr></thead><tbody>';
-    pays.slice(0, 12).forEach(function(p){ html += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no) + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + (p.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td><button class="btn small outline" type="button" onclick="showStudentReceipt(\'' + p.id + '\')">Receipt</button></td></tr>'; });
+    pays.slice(0, 12).forEach(function(e){ var p = e.p; var viaFam = e.credit.family && String(p.student_roll_no || '').toUpperCase() !== String(st.roll).toUpperCase(); html += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no) + '</td><td>' + rs(e.credit.amount > 0 ? e.credit.amount : num(p.amount_received) + num(p.admission_fee)) + '</td><td><b style="color:green">Paid</b>' + (viaFam ? '<br><small>Family challan with ' + esc((studentByRoll(p.student_roll_no) || {}).name || p.student_roll_no) + '</small>' : '') + '</td><td><button class="btn small outline" type="button" onclick="showStudentReceipt(\'' + p.id + '\')">Receipt</button></td></tr>'; });
     html += '</tbody></table></div>';
   }
   var attD = attDaysFor(st.roll, FB_MONTH);
