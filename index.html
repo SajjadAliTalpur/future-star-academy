@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.60">
+<meta name="app-version" content="1.4.61">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2140,7 +2140,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.60 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.61 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2208,8 +2208,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.60" stamp. */
-var APP_VERSION = '1.4.60';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.61" stamp. */
+var APP_VERSION = '1.4.61';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -5468,7 +5468,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true;
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.60)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.60)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.61)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.61)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(){});
@@ -7883,7 +7883,7 @@ function renderDashboard(){
   el.innerHTML = html;
   var q = function(id, fn){ var b = el.querySelector('#' + id); if(b) b.addEventListener('click', fn); };
   q('qaAddStu', function(){ goAtab('students'); setTimeout(addStu, 50); });
-  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.60: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
+  q('qaFees', function(){ goAtab('feecollect'); }); /* v1.4.61: Collect a Fee opens the Fee Collection tab, not the Finance dashboard */
   q('qaAtt', function(){ goAtab('attendance'); });
   q('qaRep', function(){ goAtab('reports'); });
   q('qaExp', function(){ goAtab('expenses'); });
@@ -8931,7 +8931,7 @@ function renderAttendance(p, viewer){
   html += '</tbody></table></div>';
   listEl.innerHTML = html;
   var repEl = $(p + 'Report');
-  if(p === 'tAtt' && repEl) repEl.innerHTML = attMonthlyReport(date.slice(0, 7));
+  if(p === 'tAtt' && repEl) repEl.innerHTML = attMonthlyReport(date.slice(0, 7), currentTeacher);
 }
 function attSet(p, roll, status){
   attMarks[roll] = status;
@@ -9011,11 +9011,37 @@ async function attSave(p, viewer){
     await fbLoadFinance();
   }catch(e){ setMsg(p + 'Msg', 'Could not save: ' + fbErrText(e) + ' Your marks are still on this page - please try again.', 'err'); }
 }
-function attMonthlyReport(month){
+function attMonthlyReport(month, teacher){
+  /* v1.4.61: a teacher sees only his own students/groups/subjects here.
+     Before, every student's attendance showed in the teacher panel. */
+  var allowed = null, myGroups = null, mySubs = null;
+  if(teacher){
+    allowed = {}; myGroups = {}; mySubs = teacher.subjects || [];
+    teacherStudents(teacher).forEach(function(st){ allowed[String(st.roll).toUpperCase()] = true; });
+    attGroupsFor('teacher').forEach(function(g){
+      myGroups[g.name] = true;
+      attGroupStudents(g.name).forEach(function(st){ allowed[String(st.roll).toUpperCase()] = true; });
+    });
+  }
+  function mine(a){
+    if(!teacher) return true;
+    if(!allowed[String(a.student_roll_no || '').toUpperCase()]) return false;
+    return !!myGroups[a.group] || mySubs.indexOf(a.subject) >= 0;
+  }
   var rolls = {};
-  fbData.attendance.forEach(function(a){ if(monthOf(a.date) === month) rolls[a.student_roll_no] = true; });
+  fbData.attendance.forEach(function(a){ if(monthOf(a.date) === month && mine(a)) rolls[a.student_roll_no] = true; });
   var byStudent = {};
-  Object.keys(rolls).forEach(function(r){ var d = attDaysFor(r, month); byStudent[r] = {present:d.present, total:d.total}; });
+  Object.keys(rolls).forEach(function(r){
+    if(!teacher){ var d = attDaysFor(r, month); byStudent[r] = {present:d.present, total:d.total}; return; }
+    var byDate = {};
+    fbData.attendance.forEach(function(a){
+      if(a.student_roll_no !== r || monthOf(a.date) !== month || !mine(a)) return;
+      (byDate[a.date] = byDate[a.date] || []).push(a.status);
+    });
+    var total = 0, present = 0;
+    Object.keys(byDate).forEach(function(dt){ total++; if(attDayStatus(byDate[dt]) === 'Present') present++; });
+    byStudent[r] = {present:present, total:total};
+  });
   var rows = Object.keys(byStudent).map(function(r){
     var b = byStudent[r], pct = b.total ? Math.round(b.present / b.total * 100) : 0;
     var st = studentByRoll(r);
@@ -9900,13 +9926,15 @@ function renderTeacherPanel(){
   var myStudents = teacherStudents(t);
   var s = financeSummary(FB_MONTH);
   var due = s.teacherDue[t.name] || 0, paid = s.teacherPaid[t.name] || 0;
+  var expected = teacherExpectedShare(t);
   /* v1.4.53: full software dashboard - header, real stat cards, today classes */
   var el = $('teacherPanelBody');
   if(el){
     var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(t.name) + '</h3><p>' + esc(subs.join(', ')) + ' &nbsp;·&nbsp; ' + esc(todayName) + '</p></div></div>'
       + '<div class="portal-stats">'
       + '<div class="portal-stat"><div class="v">' + myStudents.length + '</div><div class="l">My Students</div></div>'
-      + '<div class="portal-stat gold"><div class="v">Rs ' + due.toLocaleString('en-US') + '</div><div class="l">Share Due</div></div>'
+      + '<div class="portal-stat gold"><div class="v">Rs ' + expected.toLocaleString('en-US') + '</div><div class="l">Expected Share</div></div>'
+      + '<div class="portal-stat"><div class="v">Rs ' + due.toLocaleString('en-US') + '</div><div class="l">Share Due (collected)</div></div>'
       + '<div class="portal-stat green"><div class="v">Rs ' + paid.toLocaleString('en-US') + '</div><div class="l">Share Paid</div></div>'
       + '<div class="portal-stat teal"><div class="v">' + todaySlots.length + '</div><div class="l">Classes Today</div></div>'
       + '</div>'
@@ -9917,10 +9945,13 @@ function renderTeacherPanel(){
     });
     html += '</div>'
       + '<div class="portal-section"><h3 style="margin-top:0;color:var(--blue)">My Pay - ' + FB_MONTH + '</h3>'
-      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Share due</td><td>' + rs(due) + '</td></tr><tr><td>Paid</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Balance</td><td>' + rs(due - paid) + '</td></tr></tbody></table></div>'
-      + '<p class="kv-hint">Share is calculated from the fees collected for your subjects this month. The admin pays you and records it here.</p></div>'
+      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Expected share this month (your subject fees on generated challans)</td><td>' + rs(expected) + '</td></tr><tr><td>Share due from collected fees</td><td>' + rs(due) + '</td></tr><tr><td>Share paid to you</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Balance to receive (collected)</td><td>' + rs(due - paid) + '</td></tr></tbody></table></div>'
+      + '<p class="kv-hint">Expected share is what you will earn when your students pay this month\'s challans. Share due grows as fees are collected. The admin pays you and records it here.</p></div>'
       + '<div class="portal-section"><h4>My Fees</h4>' + teacherStudentFeesHTML(t) + '</div>'
-      + teacherDetailsHTML(t);
+      + '<div class="portal-section"><button class="btn" type="button" onclick="openTeacherDetails()">My Details</button></div>'
+      + '<div class="tt-modal" id="tcDetailsModal" style="display:none" onclick="if(event.target===this)closeTeacherDetails()"><div class="tt-modal-box wide" style="max-height:92vh;overflow:auto">'
+      + '<div style="display:flex;justify-content:flex-end"><button class="btn small outline" type="button" onclick="closeTeacherDetails()">Close</button></div>'
+      + teacherDetailsHTML(t) + '</div></div>';
     el.innerHTML = html;
   }
   bindPhotoUpload('myTcPhotoFile', 'myTcPhoto', 'myTcPhotoPrev', 'myTcPhotoNote');
@@ -9934,6 +9965,39 @@ function renderTeacherPanel(){
   if(typeof applyTeacherFeePermission === 'function') applyTeacherFeePermission();
   applyPortalView('teacherPanel');
 }
+/* v1.4.61: Expected share (display only). Share Due accrues only from
+   collected fees, so with nothing collected it reads Rs 0 and confuses.
+   Expected share = this teacher's subject fees on this month's generated
+   challans x the subject share %. Money recording rules are unchanged. */
+function teacherExpectedShareForStudent(teacher, st){
+  var subs = teacher.subjects || [];
+  var hasChallan = studentChallans(st.roll).some(function(c){ return c.month === FB_MONTH; })
+    || familyChallansFor(st.roll).some(function(c){ return c.month === FB_MONTH; });
+  if(!hasChallan) return 0;
+  var lines = studentFeeLines(st);
+  var mine = lines.filter(function(l){ return subs.indexOf(l.name) >= 0; });
+  if(!mine.length) return 0;
+  var total = 0;
+  mine.forEach(function(l){
+    var fee = l.fee;
+    if(fee == null){
+      /* fee not split per subject: share the student's monthly fee equally
+         across his subjects so the expected share still shows */
+      fee = lines.length ? effectiveFee(st) / lines.length : 0;
+    }
+    total += num(fee) * estTeacherPct(l.name) / 100;
+  });
+  return Math.round(total);
+}
+function teacherExpectedShare(teacher){
+  return teacherStudents(teacher).reduce(function(a, st){ return a + teacherExpectedShareForStudent(teacher, st); }, 0);
+}
+function openTeacherDetails(){
+  var m = $('tcDetailsModal'); if(m) m.style.display = 'flex';
+}
+function closeTeacherDetails(){
+  var m = $('tcDetailsModal'); if(m) m.style.display = 'none';
+}
 function teacherReceivedThisMonth(teacher, roll){
   var subs = teacher.subjects || [];
   return fbData.payments.filter(function(p){ return p.student_roll_no === roll && p.month === FB_MONTH && !p.reversed && subs.indexOf(p.course) >= 0; }).reduce(function(a, p){ return a + num(p.amount_received); }, 0);
@@ -9942,7 +10006,7 @@ function teacherStudentFeesHTML(teacher){
   var studs = teacherStudents(teacher);
   var h = '<div class="card" style="margin-top:12px"><h3 style="margin-top:0;color:var(--blue)">My Students - Fees (' + FB_MONTH + ')</h3>';
   if(!studs.length){
-    h += '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Monthly fee</th><th>Paid this month</th><th>My share</th><th>Still pending</th><th>Status</th></tr></thead><tbody><tr class="empty-row"><td colspan="7">No students in your subjects yet.</td></tr></tbody></table></div>';
+    h += '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Monthly fee</th><th>Paid this month</th><th>Expected share</th><th>Share from collected</th><th>Still pending</th><th>Status</th></tr></thead><tbody><tr class="empty-row"><td colspan="8">No students in your subjects yet.</td></tr></tbody></table></div>';
   } else {
   var rows = studs.map(function(s){
     var rec = teacherReceivedThisMonth(teacher, s.roll);
@@ -9953,18 +10017,19 @@ function teacherStudentFeesHTML(teacher){
     });
     var due = studentDue(s);
     var status = due <= 0 ? 'Paid' : (rec > 0 ? 'Partial' : 'Unpaid');
-    return {name:s.name, roll:s.roll, fee:effectiveFee(s), received:rec, share:myShare, due:due, status:status};
+    return {name:s.name, roll:s.roll, fee:effectiveFee(s), received:rec, share:myShare, expected:teacherExpectedShareForStudent(teacher, s), due:due, status:status};
   });
   rows = sortStudentsByRoll(rows);
   var totRec = rows.reduce(function(a, r){ return a + r.received; }, 0);
   var totShare = rows.reduce(function(a, r){ return a + r.share; }, 0);
+  var totExpected = rows.reduce(function(a, r){ return a + r.expected; }, 0);
   var totDue = rows.reduce(function(a, r){ return a + r.due; }, 0);
-  h += '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Monthly fee</th><th>Paid this month</th><th>My share</th><th>Still pending</th><th>Status</th></tr></thead><tbody>';
+  h += '<div class="table-scroll"><table><thead><tr><th>Student</th><th>Roll</th><th>Monthly fee</th><th>Paid this month</th><th>Expected share</th><th>Share from collected</th><th>Still pending</th><th>Status</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var st = r.status === 'Paid' ? '<b style="color:green">Paid ✓</b>' : (r.status === 'Partial' ? '<b style="color:#b8860b">Partial</b>' : '<b style="color:#c0392b">Unpaid</b>');
-    h += '<tr><td>' + esc(r.name) + fatherSuffix(studentByRoll(r.roll)) + '</td><td>' + esc(r.roll) + '</td><td>' + rs(r.fee) + '</td><td>' + rs(r.received) + '</td><td>' + rs(r.share) + '</td><td>' + rs(r.due) + '</td><td>' + st + '</td></tr>';
+    h += '<tr><td>' + esc(r.name) + fatherSuffix(studentByRoll(r.roll)) + '</td><td>' + esc(r.roll) + '</td><td>' + rs(r.fee) + '</td><td>' + rs(r.received) + '</td><td><b>' + rs(r.expected) + '</b></td><td>' + rs(r.share) + '</td><td>' + rs(r.due) + '</td><td>' + st + '</td></tr>';
   });
-  h += '</tbody></table></div><div class="table-scroll"><table class="kv-table"><tbody><tr><td>Total paid</td><td>' + rs(totRec) + '</td></tr><tr><td>My total share</td><td>' + rs(totShare) + '</td></tr><tr class="total"><td>Total pending</td><td>' + rs(totDue) + '</td></tr></tbody></table></div><p class="kv-hint">Paid and My share are for your subjects only. Still pending is the student\'s total balance.</p>';
+  h += '</tbody></table></div><div class="table-scroll"><table class="kv-table"><tbody><tr><td>Total paid</td><td>' + rs(totRec) + '</td></tr><tr><td>My expected share</td><td>' + rs(totExpected) + '</td></tr><tr><td>My share from collected fees</td><td>' + rs(totShare) + '</td></tr><tr class="total"><td>Total pending</td><td>' + rs(totDue) + '</td></tr></tbody></table></div><p class="kv-hint">Expected share is your subject fees on this month\'s challans x your share %. Share from collected grows as students pay. Both are for your subjects only. Still pending is the student\'s total balance.</p>';
   }
   h += '</div>';
   return h;
@@ -11515,7 +11580,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.60)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.60)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.61)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.61)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -11934,8 +11999,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.60)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.60)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.61)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.61)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12075,7 +12140,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.60)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.61)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12086,26 +12151,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.60)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.61)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.60)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.61)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.60)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.61)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.60)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.61)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12118,7 +12183,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.60)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.61)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12150,7 +12215,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.60)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.61)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12162,7 +12227,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.60)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.61)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12181,19 +12246,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.60)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.61)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.60)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.61)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.60)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.61)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
@@ -13186,7 +13251,7 @@ async function migrateFeePeriod(){
 
 /* --- backup / restore (item H) --- */
 function buildFullBackup(){
-  return {app:'FSCC Academy', version:'v1.4.60', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
+  return {app:'FSCC Academy', version:'v1.4.61', exportedAt:new Date().toISOString(), feePeriod:fbData.feePeriod || currentFeePeriod(),
     data:data,
     fbData:{payments:fbData.payments || [], teacherPayments:fbData.teacherPayments || [], drawings:fbData.drawings || [], expenses:fbData.expenses || [], attendance:fbData.attendance || [], homework:fbData.homework || [], challans:fbData.challans || [], exams:fbData.exams || [], marks:fbData.marks || [], audit:fbData.audit || [], profiles:fbData.profiles || [], leaves:fbData.leaves || [], topics:fbData.topics || [], teachers:fbData.teachers || [], settings:{feePeriod:fbData.feePeriod || '', feePeriods:fbData.feePeriods || [], feePeriodStudents:fbData.feePeriodStudents || {}, morningPartnerPct:num(fbData.morningPartnerPct || 0)}}};
 }
@@ -13544,7 +13609,7 @@ function syncEdapNav(name){
   });
   document.querySelectorAll('#edapModules button[data-module]').forEach(function(b){
     var mk = b.getAttribute('data-module');
-    /* v1.4.60: dashboard + reports have no module - never leave a stale module highlighted */
+    /* v1.4.61: dashboard + reports have no module - never leave a stale module highlighted */
     b.classList.toggle('on', name !== 'dashboard' && name !== 'reports' && mk === mod);
     var tabs = EDAP_MODULE_TABS[mk] || [];
     var anyVisible = tabs.some(function(t){ var p = $('atab-' + t); return p && p.style.display !== 'none'; });
