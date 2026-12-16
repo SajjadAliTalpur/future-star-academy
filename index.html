@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.63">
+<meta name="app-version" content="1.4.64">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -105,6 +105,10 @@ h2.sec{font-size:1.6rem;color:var(--blue);margin:0 0 6px}
 .owner h3{margin:0 0 4px;color:var(--blue)}
 .owner .role{color:var(--muted);font-weight:600;font-size:.92rem}
 .table-scroll{overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px}
+.challan-list-table table{min-width:980px}
+.challan-list-table th,.challan-list-table td{vertical-align:top}
+.challan-list-table .amt{white-space:nowrap}
+.challan-list-table .arr-detail{display:block;font-size:11px;color:var(--muted);white-space:nowrap;margin-top:2px}
 table{width:100%;border-collapse:collapse;min-width:640px}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:var(--blue);color:#fff}
@@ -188,7 +192,7 @@ footer b{color:#fff}
 .tabs button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer;transition:transform .3s ease,box-shadow .3s ease,filter .3s ease}
 .tabs button:hover{transform:translateY(-2px);filter:brightness(1.05);box-shadow:0 4px 14px rgba(11,61,145,.18)}
 .tabs button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
-/* v1.4.63: global data loading overlay - never show zero stats before fetch */
+/* v1.4.64: global data loading overlay - never show zero stats before fetch */
 #fsccLoading{position:fixed;inset:0;z-index:9999;background:rgba(238,242,248,.97);display:none;align-items:center;justify-content:center;padding:20px}
 #fsccLoading.on{display:flex}
 #fsccLoading .box{background:#fff;border-radius:16px;box-shadow:0 18px 50px rgba(11,61,145,.18);padding:34px 40px;text-align:center;max-width:420px;width:100%}
@@ -198,7 +202,7 @@ footer b{color:#fff}
 #fsccLoading p{margin:0;color:#5b6b82}
 #fsccLoading .err{color:#b42318;font-weight:700}
 #fsccLoading .btns{margin-top:18px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-/* v1.4.63: teacher portal tabs + subject share chips */
+/* v1.4.64: teacher portal tabs + subject share chips */
 #teacherTabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch}
 #teacherTabs button{white-space:nowrap;flex:0 0 auto}
 .tc-pct-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
@@ -791,8 +795,8 @@ table{min-width:520px}
 .ch-copy td:nth-child(2){text-align:right}
 .ch-copy .ch-total td{font-weight:800;background:#eee}
 .ch-copy .ch-instr{font-size:.76rem;margin:6px 0}
-.ch-copy .ch-sign{display:flex;justify-content:space-between;align-items:flex-end;gap:18px;margin-top:16px;clear:both}
-.ch-copy .sig-box{flex:1 1 0;min-width:0}
+.ch-copy .ch-sign{display:flex;justify-content:flex-end;align-items:flex-end;gap:18px;margin-top:16px;clear:both}
+.ch-copy .sig-box{flex:0 1 46%;min-width:0}
 .ch-copy .ch-instr{clear:both;line-height:1.45;overflow-wrap:break-word}
 .ch-copy .ch-barcode{text-align:center;margin-top:8px}
 .ch-copy .ch-printed{text-align:center;font-size:.72rem;color:#555;margin-top:4px}
@@ -2183,7 +2187,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.63 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.64 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2195,12 +2199,12 @@ table{min-width:520px}
 <div style="margin-top:10px"><button class="btn small" type="button" onclick="saveChallanInstructions()">Save Instructions</button></div>
 <div class="msg" id="chInstrMsg"></div>
 <h4 style="margin:18px 0 6px">Principal Signature</h4>
-<p class="note" style="margin-top:0">The principal's signature picture prints at the end of every challan and receipt. Upload a picture, or paste an image URL. Until a signature is set, challans show an empty signature box to sign on.</p>
+<p class="note" style="margin-top:0">The principal's signature picture prints at the end of every challan and receipt. Upload a picture from this device, or paste an image URL, then press Save Signature. The picture is resized automatically and prints above Principal Signature on every challan. Until a signature is set, challans show an empty line to sign on.</p>
 <div><label for="chSigUrl">Signature Image URL</label><input id="chSigUrl" type="text" placeholder="https://..."></div>
 <div><label for="chSigFile">Upload Signature Picture</label><input id="chSigFile" type="file" accept="image/*"></div>
 <div id="chSigPreview" style="margin-top:10px"></div>
 <p class="note" id="chSigNote" style="margin-top:6px"></p>
-<div style="margin-top:10px"><button class="btn small" type="button" onclick="savePrincipalSignature()">Save Signature</button></div>
+<div style="margin-top:10px"><button class="btn small" type="button" onclick="savePrincipalSignature()">Save Signature</button> <button class="btn small outline" type="button" onclick="clearPrincipalSignature()">Remove Signature</button></div>
 <div class="msg" id="chSigMsg"></div>
 <h4 style="margin-top:0">Receipt Note (prints on every receipt)</h4>
 <div><textarea id="rcNote" rows="2" style="width:100%" placeholder="e.g. Fees are non-refundable. Please pay before the 10th of every month."></textarea></div>
@@ -2251,8 +2255,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.63" stamp. */
-var APP_VERSION = '1.4.63';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.64" stamp. */
+var APP_VERSION = '1.4.64';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -2355,7 +2359,7 @@ function loadData(){
   return clone(DEFAULT_DATA);
 }
 var data = loadData();
-/* v1.4.63: global loading state. Panels must never show zero stats or empty
+/* v1.4.64: global loading state. Panels must never show zero stats or empty
    lists before Firestore data arrives (Sajjad screenshot: Generated 0,
    Not-Generated 90 while challans were still fetching). */
 var fsccLoad = {site:false, students:false, finance:false, financeNeeded:false, own:true, ownPending:0, error:'', dismissed:false, since:Date.now(), timer:null};
@@ -3238,7 +3242,7 @@ function applyPortalView(panelId){
   var secId = portalViews[panelId] || '';
   var home = !secId;
   if(panelId === 'teacherPanel'){
-    /* v1.4.63: clean tabbed teacher portal - tabs always on top, Dashboard
+    /* v1.4.64: clean tabbed teacher portal - tabs always on top, Dashboard
        is the home pane, exactly one pane visible at a time. */
     var want = home ? 'ttab-dash' : secId;
     if(!$(want)) want = 'ttab-dash';
@@ -5572,7 +5576,7 @@ function fbLoadStudents(){
     if(list.length || fbData.studentsLoaded){ data.students = sortStudentsByRoll(list); }
     applyContacts();
     fbData.studentsLoaded = true; fsccMarkLoaded('students');
-    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.63)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.63)'); } }
+    if(fb.role === 'admin' && typeof recoverInterruptedRollCorrection === 'function'){ try{ var _rp = recoverInterruptedRollCorrection(); if(_rp && typeof _rp.catch === 'function') _rp.catch(function(_re){ rollDiag('Recovery on load failed: ' + fbErrText(_re) + ' (tool v1.4.64)'); }); }catch(_re2){ rollDiag('Recovery on load failed: ' + fbErrText(_re2) + ' (tool v1.4.64)'); } }
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
     renderAll();
   }, function(e){ fsccMarkLoaded('students'); fsccMarkLoadError('Students could not load. ' + fbErrText(e)); });
@@ -5655,7 +5659,7 @@ function saveReceiptInstructions(){
   setMsg('crMsg', 'Receipt instructions saved - they will print on every receipt from now on.', 'ok');
 }
 (function(){ var b = $('btnRcInstructions'); if(b) b.addEventListener('click', saveReceiptInstructions); })();
-(function(){ bindPhotoUpload('chSigFile', 'chSigUrl', 'chSigPreview', 'chSigNote'); })();
+(function(){ bindPrincipalSignatureUpload(); })();
 /* ---------- Auth: admin / teacher / student ---------- */
 function fbAuthErr(e){
   if(!e) return 'Could not sign in. Please try again.';
@@ -8858,11 +8862,19 @@ function applyArrearsSheet(text){
   });
   return {updated:updated, notFound:notFound, skipped:skipped, warnings:warnings};
 }
-/* v1.4.53 (Feature C): father's name next to the student's name, everywhere a
-   student name shows - "Ahmed - s/o Mehmood Ali" - so students with the same
-   name are easy to tell apart. Uniform "s/o" exactly as the owner wrote it. */
+/* v1.4.64: father's name next to the student's name, gender-correct.
+   Girl/female -> "d/o", boy/male -> "s/o" (Aneela is a girl: d/o, never s/o).
+   Gender missing or unknown -> no guessing, plain "Father: Name". */
+function fatherOfText(st){
+  if(!st || !st.father_name) return '';
+  var g = String(st.gender || '').trim().toLowerCase();
+  if(g === 'girl' || g === 'female' || g === 'f' || g === 'woman' || g === 'ladki') return ' - d/o ' + st.father_name;
+  if(g === 'boy' || g === 'male' || g === 'm' || g === 'man' || g === 'ladka') return ' - s/o ' + st.father_name;
+  return ' - Father: ' + st.father_name;
+}
 function fatherSuffix(st){
-  return (st && st.father_name) ? ' <span style="color:var(--muted);font-weight:400">- s/o ' + esc(st.father_name) + '</span>' : '';
+  if(!st || !st.father_name) return '';
+  return ' <span style="color:var(--muted);font-weight:400">' + esc(fatherOfText(st)) + '</span>';
 }
 /* v1.4.53 (Feature A): arrears-sheet filter text (name / roll). Transient -
    cleared by resetAdminTransient on tab switch. */
@@ -8893,7 +8905,7 @@ function arrearsSheetHTML(shift){
     html += '</tbody></table></div><p style="margin-top:10px"><b>Total arrears: ' + rs(total) + '</b> (' + rows.length + ' students)</p>';
   }
   html += '</div>';
-  return {html:html, total:total, count:rows.length, rows:rows.map(function(st){ return [st.roll, st.name + (st.father_name ? ' - s/o ' + st.father_name : ''), studentDue(st)]; })};
+  return {html:html, total:total, count:rows.length, rows:rows.map(function(st){ return [st.roll, st.name + fatherOfText(st), studentDue(st)]; })};
 }
 function printArrears(){
   var arr = arrearsSheetHTML(reportShiftValue('shArrears'));
@@ -10010,7 +10022,7 @@ function currentTeacherRecord(){
   });
   return byUid || byPhone || null;
 }
-/* v1.4.63: subject share % chips, read from the configured share rules
+/* v1.4.64: subject share % chips, read from the configured share rules
    (shareRules, else defaults) - display only. */
 function teacherSubjectPctHTML(t){
   var subs = (t.subjects && t.subjects.length ? t.subjects : [t.subject || t.course || '']).filter(Boolean);
@@ -10174,7 +10186,7 @@ function hwTargetOptions(){
   }
   var t = $('hwTarget'); if(!t) return;
   var cur = t.value;
-  t.innerHTML = list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + (s.father_name ? ' - s/o ' + esc(s.father_name) : '') + ' (' + esc(s.roll) + ')</option>'; }).join('');
+  t.innerHTML = list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + esc(fatherOfText(s)) + ' (' + esc(s.roll) + ')</option>'; }).join('');
   if(cur) t.value = cur;
 }
 function hwGiveChanged(){
@@ -10326,7 +10338,7 @@ function ahwTargetOptions(){
   }
   var t = $('ahwTarget'); if(!t) return;
   var cur2 = t.value;
-  t.innerHTML = list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + (s.father_name ? ' - s/o ' + esc(s.father_name) : '') + ' (' + esc(s.roll) + ')</option>'; }).join('');
+  t.innerHTML = list.map(function(s){ return '<option value="' + esc(s.roll) + '">' + esc(s.name) + esc(fatherOfText(s)) + ' (' + esc(s.roll) + ')</option>'; }).join('');
   if(cur2) t.value = cur2;
 }
 function ahwGiveChanged(){
@@ -11087,7 +11099,7 @@ function principalSignatureImgHTML(maxH){
 }
 function principalSignatureBoxHTML(){
   var img = principalSignatureImgHTML(54);
-  if(img) return '<div class="sig-box">' + img + '<span>Principal Signature</span></div>';
+  if(img) return '<div class="sig-box">' + img + '<span class="sig-line" style="height:2px;margin-top:2px"></span><span>Principal Signature</span></div>';
   return '<div class="sig-box"><span class="sig-line"></span><span>Principal Signature</span></div>';
 }
 function edapBarcodeHTML(code){
@@ -11122,7 +11134,7 @@ function edapChallanCopyHTML(c, logoSrc, chNo, rows, tag, familyNote){
     + '<table><colgroup><col class="ch-col-fee"><col class="ch-col-amt"></colgroup><thead><tr><th>Fee Type</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + rows + '</tbody></table>'
     + (c.note ? '<p>Note: ' + esc(c.note) + '</p>' : '')
     + '<p class="ch-instr"><b>Instructions for Parents:</b><br>' + instr + '</p>'
-    + '<div class="ch-sign"><div class="sig-box"><span class="sig-line"></span><span>Accountant Sign / Stamp</span></div>' + principalSignatureBoxHTML() + '</div>'
+    + '<div class="ch-sign">' + principalSignatureBoxHTML() + '</div>'
     + '<div class="ch-barcode">' + edapBarcodeHTML(chNo) + '</div>'
     + '<p class="ch-printed">Printed On: ' + new Date().toLocaleString('en-US', {weekday:'long', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true}) + '</p>'
     + '</div>';
@@ -11140,7 +11152,7 @@ function challanSlipHTML(c, logoSrc){
   var rows = '';
   var familyNote = '';
   if(c.family){
-    familyNote = (c.studentName || '') + ((st && st.father_name) ? ' - s/o ' + st.father_name : '') + ' (' + (c.roll || '') + ')';
+    familyNote = (c.studentName || '') + fatherOfText(st) + ' (' + (c.roll || '') + ')';
     (c.members || []).forEach(function(m){
       rows += '<tr><td>' + esc(m.name) + ' (' + esc(m.roll) + ') - ' + esc(m.course || '') + ' fee</td><td><b>' + rs(m.monthlyFee) + '</b></td></tr>';
       (m.arrears || []).forEach(function(a){
@@ -11182,6 +11194,51 @@ function savePrincipalSignature(){
 function renderChallanSignaturePreview(){
   var p = $('chSigPreview'); if(!p) return;
   p.innerHTML = principalSignatureImgHTML(54) || '<span class="note">No signature set yet.</span>';
+}
+/* v1.4.64: signature upload straight from the admin device - no Cloudinary
+   needed. The picture is resized on a canvas (max 640x220 PNG) and stored
+   in the site settings doc as principalSignature, so it persists and
+   prints on challans. Save Signature confirms it; Remove clears it. */
+function bindPrincipalSignatureUpload(){
+  var f = $('chSigFile'); if(!f) return;
+  f.addEventListener('change', function(){
+    var file = f.files && f.files[0]; if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        var scale = Math.min(1, 640 / img.width, 220 / img.height);
+        var cv = document.createElement('canvas');
+        cv.width = Math.max(1, Math.round(img.width * scale));
+        cv.height = Math.max(1, Math.round(img.height * scale));
+        cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+        var url = cv.toDataURL('image/png');
+        var u = $('chSigUrl'); if(u) u.value = url;
+        var pv = $('chSigPreview');
+        if(pv) pv.innerHTML = '<img src="' + url + '" alt="Principal Signature" style="max-height:54px;max-width:220px;object-fit:contain;display:block">';
+        var nt = $('chSigNote'); if(nt) nt.textContent = 'Picture ready - press Save Signature to keep it.';
+        showToast('Signature picture ready - press Save Signature.', 'ok');
+      };
+      img.onerror = function(){ showToast('That picture could not be read. Try another image.', 'err'); };
+      img.src = reader.result;
+    };
+    reader.onerror = function(){ showToast('That picture could not be read. Try another image.', 'err'); };
+    reader.readAsDataURL(file);
+    f.value = '';
+  });
+  var u2 = $('chSigUrl');
+  if(u2) u2.addEventListener('input', function(){
+    var pv = $('chSigPreview'); if(!pv) return;
+    var v = u2.value.trim();
+    pv.innerHTML = v ? '<img src="' + esc(v) + '" alt="Principal Signature" style="max-height:54px;max-width:220px;object-fit:contain;display:block">' : '<span class="note">No signature set yet.</span>';
+  });
+}
+function clearPrincipalSignature(){
+  var u = $('chSigUrl'); if(u) u.value = '';
+  data.principalSignature = '';
+  saveData(); fbPushSite();
+  renderChallanSignaturePreview();
+  setMsg('chSigMsg', 'Principal signature removed - challans will show an empty line to sign on.', 'ok');
 }
 function printChallan(id){
   var c = fbData.challans.find(function(x){ return x.id === id; }); if(!c) return;
@@ -11281,12 +11338,14 @@ function renderChallans(){
   var h = '';
   if(!list.length) h = '<p class="note">No challans for ' + esc(month) + ' yet. Create them above - or one student at a time.</p>';
   else {
-    h = '<div class="table-scroll admin-table"><table><thead><tr><th>Student</th><th>Roll</th><th>Fee</th><th>Arrears</th><th>Total</th><th>Paid</th><th>Discount</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>';
+    h = '<div class="table-scroll admin-table challan-list-table"><table><thead><tr><th>Student</th><th>Roll</th><th>Fee</th><th>Arrears</th><th>Total</th><th>Paid</th><th>Discount</th><th>Balance</th><th>Status</th><th></th></tr></thead><tbody>';
     var cards = '';
     list.forEach(function(c){
       var bal = effectiveChallanBalance(c, map);
-      var arrTxt = (c.arrears || []).map(function(a){ var nm = (a.label && a.label.indexOf('Balance of') !== 0) ? a.label : (a.month || 'Previous'); return nm + ': ' + rs(a.amount); }).join(' · ') || '-';
-      h += '<tr><td><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '</td><td>' + esc(c.roll) + '</td><td>' + rs(c.monthlyFee) + '</td><td>' + esc(arrTxt) + '</td><td><b>' + rs(c.total) + '</b></td><td>' + rs(c.paid) + '</td><td>' + rs(c.discount) + '</td><td><b>' + rs(bal) + '</b></td><td>' + esc(challanDisplayStatus(c, map)) + '</td><td style="white-space:nowrap">'
+      var arrSum = (c.arrears || []).reduce(function(t,a){ return t + num(a.amount); }, 0);
+      var arrDetail = (c.arrears || []).map(function(a){ var nm = (a.label && a.label.indexOf('Balance of') !== 0) ? a.label : (a.month || 'Previous'); return nm; }).join(', ');
+      var arrCell = arrSum > 0 ? '<span class="amt">' + rs(arrSum) + '</span>' + (arrDetail ? '<span class="arr-detail" title="' + esc(arrDetail) + '">' + esc(arrDetail) + '</span>' : '') : '-';
+      h += '<tr><td><b>' + esc(c.studentName || c.roll) + fatherSuffix(studentByRoll(c.roll)) + '</b>' + (c.custom ? ' <span class="badge sample">custom</span>' : '') + (c.family ? ' <span class="badge sample">family</span>' : '') + '</td><td class="amt">' + esc(c.roll) + '</td><td class="amt">' + rs(c.monthlyFee) + '</td><td>' + arrCell + '</td><td class="amt"><b>' + rs(c.total) + '</b></td><td class="amt">' + rs(c.paid) + '</td><td class="amt">' + rs(c.discount) + '</td><td class="amt"><b>' + rs(bal) + '</b></td><td>' + esc(challanDisplayStatus(c, map)) + '</td><td style="white-space:nowrap">'
         + (c.status !== 'void' && bal > 0 ? '<button class="btn small" type="button" onclick="collectForChallan(\'' + c.id + '\')">Collect</button> ' : '')
         + '<button class="btn small outline" type="button" onclick="printChallan(\'' + c.id + '\')">Print</button> <button class="btn small outline" type="button" onclick="downloadChallanPDF(\'' + c.id + '\')">PDF</button> '
         + (c.status !== 'void' && c.status !== 'closed' && !isFullyCarried(c, map) && num(c.paid) <= 0 ? '<button class="btn small outline" type="button" onclick="openChallanEdit(\'' + c.id + '\')">Edit</button> ' : '')
@@ -11756,7 +11815,7 @@ $('feeCancelBtn').addEventListener('click', cancelFeeForm);
   b = $('ptAddBtn'); if(b) b.addEventListener('click', withBtnLoading(b, 'Saving…', savePartner));
   b = $('ptCancelEdit'); if(b) b.addEventListener('click', cancelPartnerEdit);
   b = $('clSaveBtn'); if(b) b.addEventListener('click', saveCloudinarySettings);
-  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.63)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.63)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
+  b = $('btnCorrectRolls'); if(b) b.addEventListener('click', function(){ try{ var _p = correctRolls(); if(_p && typeof _p.catch === 'function') _p.catch(function(_e){ var _m = fbErrText(_e); setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m + ' (tool v1.4.64)'); showToast('Roll correction failed: ' + _m, 'err', 8000); }); }catch(_e2){ var _m2 = fbErrText(_e2); setRollLastAttempt('Last attempt stopped: ' + _m2 + ' - press Correct Rolls to retry.'); rollDiag('Correct Rolls failed: ' + _m2 + ' (tool v1.4.64)'); showToast('Roll correction failed: ' + _m2, 'err', 8000); } });
   /* settings */
 
   /* date defaults */
@@ -12175,8 +12234,8 @@ async function recoverInterruptedRollCorrection(){
   var _plan = correctRollsPlan();
   var _i;
   for(_i = 0; _i < _plan.length; _i++){ if(_plan[_i].from !== _plan[_i].to){ _need = true; break; } }
-  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.63)'); return {recovered:0}; }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.63)'); return {recovered:0, deferred:true}; }
+  if(!_need){ clearRollCorrectionPlan(); rollDiag('Rolls checked on load - nothing to finish. (tool v1.4.64)'); return {recovered:0}; }
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){ rollDiag('Recovery deferred: live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + '). It will retry on the next update. (tool v1.4.64)'); return {recovered:0, deferred:true}; }
   rollRecoveryAttempted = true;
   rollRecoveryRunning = true;
   try{
@@ -12316,7 +12375,7 @@ async function correctRollsCore(auto){
      reason on the card (see setRollLastAttempt). */
   var btn = $('btnCorrectRolls');
   if(rollCorrectionRunning){
-    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.63)');
+    rollDiag('Correct Rolls pressed while a correction was already running - please wait for it to finish. (tool v1.4.64)');
     if(!auto) showToast('A roll correction is already running - please wait for it to finish.', 'err', 8000);
     return {moved:0, error:'busy'};
   }
@@ -12327,26 +12386,26 @@ async function correctRollsCore(auto){
   }catch(_pe){
     var _pm = fbErrText(_pe);
     setRollLastAttempt('Last attempt stopped: could not build the roll plan (' + _pm + ').');
-    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.63)');
+    rollDiag('Correct Rolls failed building the roll plan: ' + _pm + ' (tool v1.4.64)');
     showToast('Roll correction could not start: ' + _pm, 'err', 8000);
     return {moved:0, error:String(_pe && _pe.message || _pe)};
   }
   if(!moves.length){
     if(!auto) showToast('Rolls are already correct - every active student already has the right FSCC roll in Name A-Z order.', 'ok');
-    rollDiag('Rolls already correct - nothing to do. (tool v1.4.63)');
+    rollDiag('Rolls already correct - nothing to do. (tool v1.4.64)');
     return {moved:0};
   }
   if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
     var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
-    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.63)');
+    rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.64)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
     return {moved:0, error:'offline'};
   }
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.63)'); return {moved:0, cancelled:true}; }
+    if(!confirm('Correct rolls for ' + moves.length + ' active student' + (moves.length === 1 ? '' : 's') + ' (' + evN + ' Evening, ' + moN + ' Morning)? Every active student gets a fresh roll in Name A-Z order - Evening FSCC-01, FSCC-02…, Morning FSCC-M-01, FSCC-M-02…. Left students keep their old roll. Payments, challans, attendance, marks and family links move with each student.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.64)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
      by an older version is read once (only as a source of old-roll sweep
@@ -12359,7 +12418,7 @@ async function correctRollsCore(auto){
   try{ tmpMoves = tmpRollsFor(moves); }catch(_te){
     var _tm = fbErrText(_te);
     setRollLastAttempt('Last attempt stopped: could not prepare the temporary rolls (' + _tm + ').');
-    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.63)');
+    rollDiag('Correct Rolls failed preparing the temporary rolls: ' + _tm + ' (tool v1.4.64)');
     showToast('Roll correction could not start: ' + _tm, 'err', 8000);
     return {moved:0, error:String(_te && _te.message || _te)};
   }
@@ -12391,7 +12450,7 @@ async function correctRollsCore(auto){
     finishRollCounters();
     saveData(); fbPushSite();
     setRollLastAttempt('');
-    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.63)');
+    rollDiag('Rolls corrected: ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' renumbered (' + evN + ' Evening, ' + moN + ' Morning). (tool v1.4.64)');
     auditLog('rolls-corrected', 'Rolls corrected: ' + moves.length + ' active student(s) renumbered in Name A-Z order (' + evN + ' Evening, ' + moN + ' Morning).', 'student', '');
     renderRollCountersNote();
     if(auto) setRollProgress('Done - ' + moves.length + ' student rolls finished.');
@@ -12403,7 +12462,7 @@ async function correctRollsCore(auto){
     return {moved:moves.length};
   }catch(e){
     setRollLastAttempt('Last attempt stopped: ' + fbErrText(e) + ' - press Correct Rolls to retry.');
-    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.63)');
+    rollDiag('Last attempt stopped: ' + fbErrText(e) + ' (tool v1.4.64)');
     if(auto) showToast('Could not finish the interrupted roll correction: ' + fbErrText(e) + ' - please press Correct Rolls to finish the remaining students.', 'err', 8000);
     else showToast('Roll correction stopped: ' + fbErrText(e) + ' - nothing was lost. Press Correct Rolls again to finish the remaining students.', 'err', 8000);
     return {moved:0, error:String(e && e.message || e)};
@@ -12422,19 +12481,19 @@ async function correctRolls(){
      as a silent unhandled rejection - a press that produced nothing at
      all. Every failure now lands in the diagnostics line, so a press can
      never again produce nothing. */
-  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.63)');
+  rollDiag('Correct Rolls pressed - checking the live database… (tool v1.4.64)');
   try{
     var _rec = await recoverInterruptedRollCorrection();
     if(_rec && _rec.recovered) return {moved:_rec.recovered, recovered:true};
     if(_rec && _rec.error){
-      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.63)');
+      rollDiag('Recovery could not finish the interrupted run (' + _rec.error + ') - trying the full correction now. (tool v1.4.64)');
       showToast('The earlier interrupted roll correction could not be finished (' + fbErrText({message:_rec.error}) + '). Trying the full correction now.', 'err', 8000);
     }
     return await correctRollsCore(false);
   }catch(e){
     var _m = fbErrText(e);
     setRollLastAttempt('Last attempt stopped: ' + _m + ' - press Correct Rolls to retry.');
-    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.63)');
+    rollDiag('Correct Rolls failed before starting: ' + _m + ' (tool v1.4.64)');
     showToast('Roll correction could not start: ' + _m, 'err', 8000);
     setRollProgress('');
     return {moved:0, error:String(e && e.message || e)};
