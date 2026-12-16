@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.76">
+<meta name="app-version" content="1.4.77">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1164,6 +1164,7 @@ table{min-width:520px}
 <div><label for="tFeeBy">Received By</label><input id="tFeeBy" type="text" placeholder="Your name"></div>
 </div>
 <div id="tFeeName" style="margin-top:10px"></div>
+<div id="tFeeLastSave" class="fee-preview" style="display:none"></div>
 <div style="margin-top:10px"><button class="btn small" id="tFeeSaveBtn" type="button">Save Fee &amp; Print Receipt</button></div>
 <div class="msg" id="tFeeMsg"></div>
 </div>
@@ -1630,6 +1631,7 @@ table{min-width:520px}
 <div><label for="feeBy">Received By</label><input id="feeBy" type="text" placeholder="e.g. Ahmed Raza"></div>
 </div>
 <div id="feeName" style="margin-top:10px"></div>
+<div id="feeLastSave" class="fee-preview" style="display:none"></div>
 <div class="note" style="margin-top:8px">Transaction No: <b id="feeTxnNo">- (assigned on save)</b></div>
 <div id="feeDetailGrid" style="margin-top:12px"></div>
 <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
@@ -2227,7 +2229,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.76 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.77 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2306,8 +2308,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.76" stamp. */
-var APP_VERSION = '1.4.76';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.77" stamp. */
+var APP_VERSION = '1.4.77';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -2777,7 +2779,7 @@ function resetAdminTransient(){
     attSearchQ.att = ''; clearVal('attSearch');
     clearVal('grMemberSearch'); clearVal('tsGroupSearch');
     /* fee form */
-    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('fee');
+    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); clearHtml('feeLastSave'); hideEl('feeLastSave'); clearHtml('feeDetailGrid'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('fee');
     /* custom challan */
     clearVal('chCuSearchQ'); clearHtml('chCuSearchList'); clearVal('chCuRoll'); clearVal('chCuMonth'); clearVal('chCuFee'); clearVal('chCuNote');
     arrFilterQ = ''; clearVal('arrFilterQ');
@@ -2832,7 +2834,7 @@ function resetTeacherTransient(){
   try{
     var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
     var clearHtml = function(id){ var el = $(id); if(el) el.innerHTML = ''; };
-    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('tFee');
+    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); clearHtml('tFeeLastSave'); var _tls = $('tFeeLastSave'); if(_tls) _tls.style.display = 'none'; feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('tFee');
     attSearchQ.tAtt = ''; clearVal('tAttSearch');
     clearVal('hwTitle'); clearVal('hwDetail'); clearVal('hwDate'); editingHw = null;
     var _hw = $('hwSaveBtn'); if(_hw) _hw.textContent = 'Save Homework / Test';
@@ -7190,6 +7192,10 @@ function fillFeeForm(p, roll){
   if(p === 'tFee' && !teacherCanCollectFee()){ if(g('Name')) g('Name').textContent = 'Fee collection is not allowed for your login - the admin can allow it from the Teachers tab.'; return null; }
   if(!st){ if(g('Name')) g('Name').textContent = 'No student found with this roll number.'; return null; }
   feeAllocSel[p] = {};
+  /* v1.4.77: the last-payment summary belongs to the previous save -
+     a newly picked student starts without it. refreshFeeFormAfterSave
+     re-shows it after re-filling the same student. */
+  clearFeeLastSave(p);
   /* v1.4.70: pending months start ticked, so the amount typed adjusts
      against them straight away (family challan included). Unticking a
      month by hand still leaves that month due. */
@@ -7432,6 +7438,43 @@ function feeSaveButtons(p, saving){
   var pb = $(p + 'PrintBtn');
   if(pb) pb.disabled = saving;
 }
+/* v1.4.77: Sajjad collected Rs 1,000 of Naveed Ali's Rs 2,000 and the
+   form cleared without saying Rs 1,000 was still left (the Detail grid
+   even stayed stale at the full Rs 2,000). The toast and the persistent
+   summary line now say plainly what was received and what remains. */
+function feeCollectedMessage(received, remaining, advance){
+  received = num(received); remaining = num(remaining); advance = num(advance);
+  if(advance > 0) return 'Payment collected - ' + rs(received) + ' received, fully paid, ' + rs(advance) + ' saved as advance';
+  if(remaining > 0) return 'Payment collected - ' + rs(received) + ' received, ' + rs(remaining) + ' balance remaining';
+  return 'Payment collected - fully paid';
+}
+function clearFeeLastSave(p){
+  var el = $(p + 'LastSave');
+  if(el){ el.innerHTML = ''; el.style.display = 'none'; }
+}
+function showFeeLastSave(p, st, received, remaining, advance, receiptNo){
+  var el = $(p + 'LastSave');
+  if(!el || !st) return;
+  var tail = num(advance) > 0 ? 'Fully paid, ' + rs(advance) + ' saved as advance.'
+    : (num(remaining) > 0 ? rs(remaining) + ' balance remaining.' : 'Fully paid.');
+  el.innerHTML = '<span><b>Last payment:</b> ' + esc(st.name) + ' (' + esc(st.roll) + ') - '
+    + rs(received) + ' received' + (receiptNo ? ' (Receipt ' + esc(receiptNo) + ')' : '')
+    + '. <b>' + tail + '</b></span>';
+  el.style.display = '';
+}
+/* v1.4.77: after a successful save the same student stays selected,
+   re-filled from the updated challans/payments, so Received this month,
+   Balance due, the tick list and the Detail grid are all current
+   without searching again. Amount pre-fills with the balance left
+   (same as re-searching); admission fee and discount reset so a second
+   Save can never re-apply them. */
+function refreshFeeFormAfterSave(p, st){
+  if(!st) return;
+  fillFeeForm(p, st.roll);
+  var adm = $(p + 'AdmFee'); if(adm) adm.value = '0';
+  var disc = $(p + 'Discount'); if(disc) disc.value = '0';
+  updateFeePreview(p);
+}
 function clearFeeForm(p){
   feeAllocSel[p] = {};
   var g = function(id){ return $(p + id); };
@@ -7441,7 +7484,9 @@ function clearFeeForm(p){
   if(g('Preview')) g('Preview').innerHTML = '';
   if(g('AllocWrap')) g('AllocWrap').innerHTML = '';
   if(g('AllocPreview')) g('AllocPreview').innerHTML = '';
+  clearFeeLastSave(p);
   if(p === 'fee'){
+    var _dg = $('feeDetailGrid'); if(_dg) _dg.innerHTML = '';
     feeSearchQ = '';
     var q = $('feeSearchQ'); if(q) q.value = '';
     var sl = $('feeSearchList'); if(sl) sl.innerHTML = '';
@@ -7563,16 +7608,20 @@ async function savePayment(p){
       }catch(e){ setMsg(p + 'Msg', 'Fee saved, but the advance of ' + rs(over) + ' could not be recorded - please note it down.', 'err'); }
     }
     auditLog('fee', 'Fee collected: ' + st.name + ' (' + st.roll + ') paid ' + rs(amount + admFee) + ', receipt ' + receiptNo + '.', 'payment', receiptNo);
-    /* v1.4.71: Sajjad asked for a plain "Payment collected" toast for
-       3 seconds after the spinner finishes. Receipt details are on the
-       receipt shown below. */
-    showToast('Payment collected', 'ok', 3000);
+    /* v1.4.77: balance left AFTER this payment, from the updated
+       challans - a partial payment must say so plainly (Naveed Ali:
+       Rs 1,000 received, Rs 1,000 balance remaining), in the 3-second
+       toast and in a summary line that stays until the next student. */
+    var _remaining = Math.max(0, feeCollectionDue(st));
+    var _receivedTotal = amount + admFee;
+    showToast(feeCollectedMessage(_receivedTotal, _remaining, over), 'ok', 3000);
     showReceipt(rec, st);
     renderAdminFinance();
-    /* v1.4.53: after a successful save the form is cleared - empty and ready
-       for the next student (roll, amount, admission fee, discount, received-by,
-       date, search and preview all reset). */
-    clearFeeForm(p);
+    /* v1.4.77: keep the student selected with refreshed balances
+       instead of clearing the form (which also left the Detail grid
+       stale). Save & Close still closes via its toast check. */
+    refreshFeeFormAfterSave(p, st);
+    showFeeLastSave(p, st, _receivedTotal, _remaining, over, receiptNo);
   }catch(e){
     setMsg(p + 'Msg', 'Could not save: ' + fbErrText(e) + ' Your form data is still here - please try again.', 'err');
   }
