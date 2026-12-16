@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.75">
+<meta name="app-version" content="1.4.76">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2227,7 +2227,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.75 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.76 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2306,8 +2306,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.75" stamp. */
-var APP_VERSION = '1.4.75';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.76" stamp. */
+var APP_VERSION = '1.4.76';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -5450,7 +5450,7 @@ function fbInit(){
 }
 function studentFromDoc(doc){
   var d = doc.data();
-  return {name:d.name || '', phone:'', roll:doc.id, className:d.course || '', course:d.course || '', group:d.group || '',
+  return {name:d.name || '', phone:'', roll:String(doc.id || '').toUpperCase(), className:d.course || '', course:d.course || '', group:d.group || '',
     father_name:d.father_name || '', caste:d.caste || '', admission_date:d.admission_date || '', dob:d.dob || '', time_slot:d.time_slot || '',
     monthly_fee:num(d.monthly_fee), admission_fee:num(d.admission_fee), old_dues:num(d.old_dues), scholarship_fee:num(d.scholarship_fee), shift:d.shift || 'Evening', gender:d.gender || '', status:d.status || 'Active', phoneHash:d.phoneHash || '', passwordHash:d.passwordHash || '',
     subjects:Array.isArray(d.subjects) ? d.subjects.slice() : [], subjectFees:(d.subjectFees && typeof d.subjectFees === 'object') ? JSON.parse(JSON.stringify(d.subjectFees)) : {}, slotIds:Array.isArray(d.slotIds) ? d.slotIds.slice() : [], photo:d.photo || '', feePeriod:d.feePeriod || '', loginDisabled:!!d.loginDisabled, parentLoginDisabled:!!d.parentLoginDisabled, sample:!!d.sample};
@@ -12725,10 +12725,10 @@ async function bulkMigrateRolls(moves, onProgress, opts){
        only after its new doc is written (same batch per pair). */
     var _ss = await fbWithTimeout(fb.db.collection('academy_students').get(), ROLL_READ_TIMEOUT_MS, 'reading academy_students');
     var _docOps = [];
-    _ss.forEach(function(d){ var _nr2 = map[String(d.id || '').toUpperCase()]; if(_nr2){ var _data = Object.assign({}, d.data() || {}); _data.roll = _nr2; _docOps.push({t:'set', ref:fb.db.collection('academy_students').doc(_nr2), data:_data}); _docOps.push({t:'delete', ref:fb.db.collection('academy_students').doc(String(d.id).toUpperCase())}); } });
+    _ss.forEach(function(d){ var _nr2 = map[String(d.id || '').toUpperCase()]; if(_nr2){ var _data = Object.assign({}, d.data() || {}); _data.roll = _nr2; _docOps.push({t:'set', ref:fb.db.collection('academy_students').doc(_nr2), data:_data}); _docOps.push({t:'delete', ref:fb.db.collection('academy_students').doc(d.id)}); } });
     _step++; _tick(_step, _totalSteps, 'Reading live records');
     var _cc = await fbWithTimeout(fb.db.collection('academy_contacts').get(), ROLL_READ_TIMEOUT_MS, 'reading academy_contacts');
-    _cc.forEach(function(d){ var _nr3 = map[String(d.id || '').toUpperCase()]; if(_nr3){ _docOps.push({t:'set', ref:fb.db.collection('academy_contacts').doc(_nr3), data:d.data() || {}}); _docOps.push({t:'delete', ref:fb.db.collection('academy_contacts').doc(String(d.id).toUpperCase())}); } });
+    _cc.forEach(function(d){ var _nr3 = map[String(d.id || '').toUpperCase()]; if(_nr3){ _docOps.push({t:'set', ref:fb.db.collection('academy_contacts').doc(_nr3), data:d.data() || {}}); _docOps.push({t:'delete', ref:fb.db.collection('academy_contacts').doc(d.id)}); } });
     _step++; _tick(_step, _totalSteps, 'Reading live records');
     var _all = ops.concat(_docOps);
     var _totalBatches = Math.max(1, Math.ceil(_all.length / ROLL_BATCH_SIZE));
@@ -12965,10 +12965,14 @@ async function migrateRollReferences(oldRoll, newRoll, opts){
 /* v1.4.53: single-student roll change from the edit form - the old roll is
    retired forever (never handed to another student) and every reference
    moves via migrateRollReferences. */
-async function changeStudentRoll(oldRoll, newRoll){
+async function changeStudentRoll(oldRoll, newRoll, selfStudent){
   if(!isValidRoll(newRoll)){ showToast('Roll number must look like FSCC-05 or FSCC-M-05 - the roll was not changed.', 'err', 8000); return {moved:0, error:'bad-roll'}; }
   var _holder = null;
-  data.students.forEach(function(x){ if(String(x.roll || '').toUpperCase() === String(newRoll).toUpperCase() && String(x.roll || '').toUpperCase() !== String(oldRoll || '').toUpperCase()) _holder = x; });
+  /* v1.4.76: saveStuEdit has already set the student's roll to the new
+     roll when this runs, so the holder check must exclude that student
+     or it matches themself, aborts as a duplicate, and leaves the old
+     student doc behind as a duplicate entry. */
+  data.students.forEach(function(x){ if(x !== selfStudent && String(x.roll || '').toUpperCase() === String(newRoll).toUpperCase() && String(x.roll || '').toUpperCase() !== String(oldRoll || '').toUpperCase()) _holder = x; });
   if(_holder){ showToast('Roll number ' + newRoll + ' already belongs to ' + _holder.name + ' - the roll was not changed. One roll belongs to one student only.', 'err', 8000); return {moved:0, error:'duplicate-roll'}; }
   if(retiredRolls().indexOf(String(newRoll).toUpperCase()) >= 0){ showToast('Roll number ' + newRoll + ' was retired and is never reused - the roll was not changed.', 'err', 8000); return {moved:0, error:'retired-roll'}; }
   retireRoll(oldRoll);
@@ -13118,8 +13122,11 @@ async function correctRollsCore(auto){
     rollDiag('Rolls already correct - nothing to do. (tool v1.4.70)');
     return {moved:0};
   }
-  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin'){
-    var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ')';
+  if(typeof fb === 'undefined' || !fb.ready || fb.offline || !fb.db || fb.role !== 'admin' || !fbData.studentsLoaded){
+    /* v1.4.76: never plan roll moves from the stale localStorage list
+       before the Firestore student snapshot has arrived - phantom
+       duplicates there would create real duplicate docs. */
+    var _fbState = 'live database not ready (ready=' + ((typeof fb !== 'undefined' && fb.ready) ? 'yes' : 'no') + ', role=' + ((typeof fb !== 'undefined' && fb.role) || 'none') + ', offline=' + ((typeof fb !== 'undefined' && fb.offline) ? 'yes' : 'no') + ', students loaded=' + (fbData.studentsLoaded ? 'yes' : 'no') + ')';
     setRollLastAttempt('Last attempt stopped: ' + _fbState + ' - check your connection and admin sign-in, then press Correct Rolls again.');
     rollDiag('Correct Rolls stopped: ' + _fbState + '. (tool v1.4.70)');
     showToast('The live database is not available right now - please check your connection and try again. No rolls were changed.', 'err', 8000);
@@ -13128,7 +13135,15 @@ async function correctRollsCore(auto){
   var evN = moves.filter(function(p){ return rollShiftOf(p.to) === 'Evening'; }).length;
   var moN = moves.length - evN;
   if(!auto){
-    var _moveLines = moves.slice(0, 10).map(function(m){ return m.student.name + ': ' + (m.from || '(no roll)') + ' -> ' + m.to; }).join('\n');
+    var _moveLines = moves.slice(0, 10).map(function(m){
+      var _line = m.student.name + ': ' + (m.from || '(no roll)') + ' -> ' + m.to;
+      if(m.from){
+        var _keeper = null;
+        data.students.forEach(function(st){ if(st !== m.student && String(st.roll || '').toUpperCase() === m.from && !_keeper) _keeper = st; });
+        if(_keeper) _line += '  (' + m.from + ' stays with ' + _keeper.name + ')';
+      }
+      return _line;
+    }).join('\n');
     if(!confirm('Give a fresh permanent roll to ' + moves.length + ' student' + (moves.length === 1 ? '' : 's') + ' whose roll is missing, invalid or duplicated?\n\n' + _moveLines + (moves.length > 10 ? '\n...and ' + (moves.length - 10) + ' more.' : '') + '\n\nEvery other student keeps their roll exactly as it is. Payments, challans, attendance, marks and family links move with each changed student, and the old roll is retired, never reused.')){ rollDiag('Correct Rolls cancelled at the confirmation - nothing was changed. (tool v1.4.70)'); return {moved:0, cancelled:true}; }
   }
   /* v1.4.53: FRESH REBUILD - no saved plan any more. Any stale plan left
@@ -13161,7 +13176,11 @@ async function correctRollsCore(auto){
     for(var _ai2 = 0; _ai2 < _assignOnly.length; _ai2++){
       var _am = _assignOnly[_ai2];
       _am.student.roll = _am.to;
-      await saveStudentToFb(_am.student);
+      var _svRes = await saveStudentToFb(_am.student);
+      /* v1.4.76: a failed duplicate/missing-roll save used to be
+         ignored and success toasted anyway, leaving the duplicate in
+         place. Stop loudly instead; nothing else has been retired. */
+      if(_svRes && _svRes.ok === false) throw new Error('Could not save the fresh roll for ' + _am.student.name + ' (' + (_svRes.reason || 'live save failed') + ') - the duplicate was NOT fixed. Check the connection and press Correct Rolls again.');
     }
     moves.forEach(function(m){ if(m.from && isValidRoll(m.from) && !data.students.some(function(st){ return String(st.roll || '').toUpperCase() === m.from; })) retireRoll(m.from); });
     finishRollCounters();
@@ -13273,7 +13292,7 @@ function saveStuEdit(){
   initRollCounters();
   s.monthly_fee = num($('seFee').value); s.admission_fee = num($('seAdmFee').value); s.old_dues = num($('seOld').value);
   var oldRoll = isNew ? '' : (editingStuRoll || '');
-  if(!isNew && oldRoll && oldRoll !== s.roll) changeStudentRoll(oldRoll, s.roll);
+  if(!isNew && oldRoll && oldRoll !== s.roll) changeStudentRoll(oldRoll, s.roll, s);
   if(!s.name || !s.roll){ setMsg('stCsvMsg', 'Please enter at least a name and a roll number.', 'err'); return; }
   if(isNew){
     var dup = null;
