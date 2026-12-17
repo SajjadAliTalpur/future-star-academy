@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.94">
+<meta name="app-version" content="1.4.95">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1199,6 +1199,15 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
     width:54mm !important;max-width:54mm !important;
     font-size:12px !important;line-height:1.35 !important;
     margin:0 !important;box-shadow:none !important}
+  /* v1.4.95: nothing in the receipt may print faint, transparent or
+     themed. Black text on white, colour adjustment exact. */
+  html.printing-thermal #printArea.thermal,
+  html.printing-thermal #printArea.thermal *{
+    color:#000 !important;background:#fff !important;
+    opacity:1 !important;visibility:visible !important;
+    text-shadow:none !important;
+    -webkit-print-color-adjust:exact !important;
+    print-color-adjust:exact !important}
 }
 
 </style>
@@ -2580,7 +2589,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.94 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.95 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2660,7 +2669,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.94';
+var APP_VERSION = '1.4.95';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9092,47 +9101,50 @@ function receiptThermalHTML(rec, st, familyMode){
   h += '<div class="th-sep"></div></div>';
   return h;
 }
-/* v1.4.94: Chrome ignores named pages (@page thermal plus
-   page:thermal), so v1.4.93 fell back to the global A4 @page and
-   Chrome scaled the whole A4 page down onto the POS-80 paper,
-   which printed the receipt tiny. For one thermal print we measure
-   the receipt, inject an unnamed @page sized 80mm by the measured
-   receipt length as the last style in the document (it overrides
-   the A4 page), and remove it after printing so challan and report
-   A4 prints are untouched. */
+/* v1.4.95: the POS-80 driver only offers 80x210, 80x297 and
+   80x3276mm paper in Chrome. v1.4.94 injected a dynamic @page sized
+   80mm by the measured receipt length, a size the driver does not
+   have, so at spool time it could fall back to the 80x3276 default
+   and feed the whole roll blank even though the preview looked
+   right. Now the injected unnamed @page is exactly the smallest
+   driver form, 80mm by 210mm with margin 0, so Chrome, the
+   selected paper and the driver agree; the receipt content stays
+   54mm wide at the left edge for the 58mm paper loaded. The form
+   length fed will be 210mm because that is the shortest form the
+   driver offers. Cleanup after printing is delayed so the style
+   and content are not removed before the job spools, and A4
+   receipt, challan and report prints are untouched. */
 var thermalPrintCleanupTimer = null;
+var thermalAfterPrintTimer = null;
+var thermalPrintGeneration = 0;
 function clearThermalPrintPage(){
+  thermalPrintGeneration++;
   var st = document.getElementById('thermalPageStyle');
   if(st && st.parentNode) st.parentNode.removeChild(st);
   if(document.documentElement) document.documentElement.classList.remove('printing-thermal');
   if(thermalPrintCleanupTimer){ clearTimeout(thermalPrintCleanupTimer); thermalPrintCleanupTimer = null; }
+  if(thermalAfterPrintTimer){ clearTimeout(thermalAfterPrintTimer); thermalAfterPrintTimer = null; }
 }
-function thermalReceiptHeightMm(html){
-  if(!document.body) return 140;
-  var box = document.createElement('div');
-  /* display block important: the portal screen rule hides direct body
-     children, which would make the measure box height zero. */
-  box.style.cssText = 'display:block !important;position:fixed !important;left:-10000px;top:0;width:54mm;visibility:hidden;pointer-events:none';
-  box.innerHTML = html;
-  document.body.appendChild(box);
-  var px = box.offsetHeight || box.scrollHeight || 0;
-  if(box.parentNode) box.parentNode.removeChild(box);
-  var mm = Math.ceil(px * 25.4 / 96) + 6;
-  if(!mm || mm < 40) mm = 40;
-  if(mm > 1000) mm = 1000;
-  return mm;
+function scheduleThermalPrintCleanup(){
+  var generation = thermalPrintGeneration;
+  if(thermalAfterPrintTimer) clearTimeout(thermalAfterPrintTimer);
+  thermalAfterPrintTimer = setTimeout(function(){
+    if(generation === thermalPrintGeneration) clearThermalPrintPage();
+  }, 5000);
 }
-function applyThermalPrintPage(html){
+function applyThermalPrintPage(){
   clearThermalPrintPage();
-  var heightMm = thermalReceiptHeightMm(html);
+  var generation = thermalPrintGeneration;
   var st = document.createElement('style');
   st.id = 'thermalPageStyle';
-  st.textContent = '@page{size:80mm ' + heightMm + 'mm;margin:0}';
+  st.textContent = '@page{size:80mm 210mm;margin:0}';
   (document.head || document.documentElement).appendChild(st);
   document.documentElement.classList.add('printing-thermal');
-  if(window.addEventListener) window.addEventListener('afterprint', clearThermalPrintPage, {once:true});
-  thermalPrintCleanupTimer = setTimeout(clearThermalPrintPage, 120000);
-  return heightMm;
+  if(window.addEventListener) window.addEventListener('afterprint', scheduleThermalPrintCleanup, {once:true});
+  thermalPrintCleanupTimer = setTimeout(function(){
+    if(generation === thermalPrintGeneration) clearThermalPrintPage();
+  }, 120000);
+  return 210;
 }
 function printThermalReceipt(){
   if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
@@ -9140,7 +9152,7 @@ function printThermalReceipt(){
   var html = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
   area.className = 'thermal';
   area.innerHTML = html;
-  applyThermalPrintPage(html);
+  applyThermalPrintPage();
   window.print();
 }
 function printReceipt(){
