@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.86">
+<meta name="app-version" content="1.4.87">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -113,6 +113,12 @@ h2.sec{font-size:1.6rem;color:var(--blue);margin:0 0 6px}
 .subject-collection-table th,.subject-collection-table td{white-space:nowrap}
 .subject-collection-table td:first-child{white-space:normal;min-width:150px}
 .subject-collection-table td small{color:var(--muted);font-weight:600}
+.student-fees-table table{min-width:1020px}
+.student-fees-table th,.student-fees-table td{white-space:nowrap;vertical-align:top}
+.student-fees-table td.sf-subjects{white-space:normal;min-width:130px}
+.student-fees-table tr.sf-total td{font-weight:800;background:#eef4ff}
+.sf-status{font-weight:800}
+.sf-status.paid{color:#14663a}.sf-status.partial{color:#b45309}.sf-status.unpaid{color:#b42318}.sf-status.notgenerated{color:#5a6b85}
 table{width:100%;border-collapse:collapse;min-width:640px}
 th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line)}
 th{background:var(--blue);color:#fff}
@@ -460,6 +466,14 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .report-print th{background:#eef4ff;color:#0b3d91;text-align:left;padding:7px 9px}
 .report-print td{padding:7px 9px;border-bottom:1px solid #e5e9f0}
 .report-print .rp-total td{font-weight:800;background:#eef4ff}
+#printArea.student-fees{page:studentFeesA4;padding:0}
+.report-print.student-fees-print{font-size:11px}
+.report-print.student-fees-print table{min-width:0}
+.report-print.student-fees-print th,.report-print.student-fees-print td{padding:5px 7px;white-space:nowrap;vertical-align:top}
+.report-print.student-fees-print td.sf-subjects{white-space:normal;min-width:110px}
+.report-print.student-fees-print thead{display:table-header-group}
+.report-print.student-fees-print tr{page-break-inside:avoid;break-inside:avoid}
+.report-print.student-fees-print tr.sf-total td{font-weight:800;background:#eef4ff}
 .portal-body{padding:20px 24px 26px}
 .portal-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
 .portal-stat{background:#fff;border:1px solid var(--line);border-left:5px solid var(--blue);border-radius:12px;padding:14px 16px;box-shadow:0 2px 8px rgba(11,61,145,.06)}
@@ -829,6 +843,7 @@ table{min-width:520px}
 .ch-copy .ch-printed{text-align:center;font-size:.72rem;color:#555;margin-top:4px}
 @media print{
 @page{size:A4;margin:10mm}
+@page studentFeesA4{size:A4 landscape;margin:10mm}
 #printArea.challan .challan-print{page-break-inside:avoid;break-inside:avoid}
 #printArea.challans-all{height:auto !important;max-height:none !important;overflow:visible !important}
 #printArea.challans-all .challan-print{height:auto;max-height:none;overflow:visible;page-break-inside:avoid;break-inside:avoid;margin:0 0 4mm}
@@ -1774,6 +1789,7 @@ table{min-width:520px}
 <button class="btn small outline" type="button" data-rpreport="attendance" onclick="showReport('attendance')">Attendance Report</button>
 <button class="btn small outline" type="button" data-rpreport="collection" onclick="showReport('collection')">Collection Report</button>
 <button class="btn small outline" type="button" data-rpreport="subjectcollection" onclick="showReport('subjectcollection')">Subject-wise Collection</button>
+<button class="btn small outline" type="button" data-rpreport="studentfees" onclick="showReport('studentfees')">Student Monthly Fees</button>
 <button class="btn small outline" type="button" data-rpreport="feecollection" onclick="showReport('feecollection')">Fee Collection</button>
 <button class="btn small outline" type="button" data-rpreport="advances" onclick="showReport('advances')">Advance Payments</button>
 <button class="btn small outline" type="button" data-rpreport="teacherpay" onclick="showReport('teacherpay')">Teacher Pay Report</button>
@@ -1801,6 +1817,19 @@ table{min-width:520px}
 <p>For every subject: <b>Total Expected Collection</b> (the total of this month's challans), how much has been received (Collected), how much is still remaining (Remaining), discount, teacher share and academy commission.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center"><label for="rpSubjMonth" style="font-weight:600">Month</label><input id="rpSubjMonth" type="month" style="width:auto" onchange="renderSubjectCollectionReport()"><button class="btn small" type="button" onclick="printReport('subjectcollection')">Download PDF</button><button class="btn small outline" type="button" onclick="exportReportXlsx('subjectcollection')">Download Excel</button><button class="btn small outline" type="button" onclick="exportReport('subjectcollection')">Subject Collection CSV</button></div>
 <div id="rpSubjectCollection"></div></div>
+<div class="portal-section report-card acc-green" id="rpCard-studentfees" style="display:none"><h4 style="margin-top:0">Student Monthly Fees</h4>
+<p>Every student&apos;s monthly fee for the selected month. Filter by subject to see only that subject&apos;s students and their fee in that subject, for example English.</p>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;align-items:center">
+<label for="rpSfMonth" style="font-weight:600">Month</label><input id="rpSfMonth" type="month" style="width:auto" onchange="renderStudentFeesReport()">
+<label for="rpSfSubject" style="font-weight:600">Subject</label><select id="rpSfSubject" style="width:auto" onchange="renderStudentFeesReport()"><option value="">All subjects</option></select>
+<label for="rpSfShift" style="font-weight:600">Shift</label><select id="rpSfShift" style="width:auto" onchange="renderStudentFeesReport()"><option value="Both">Both shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select>
+<label for="rpSfStatus" style="font-weight:600">Status</label><select id="rpSfStatus" style="width:auto" onchange="renderStudentFeesReport()"><option value="">All statuses</option><option value="Paid">Paid</option><option value="Partial">Partial</option><option value="Unpaid">Unpaid</option><option value="Not generated">Not generated</option></select>
+<label for="rpSfSearch" style="font-weight:600">Search</label><input id="rpSfSearch" type="text" placeholder="Name or roll" style="width:auto" oninput="renderStudentFeesReport()">
+<button class="btn small" type="button" onclick="printStudentFeesReport()">Print</button>
+<button class="btn small outline" type="button" onclick="exportReportXlsx('studentfees')">Download Excel</button>
+<button class="btn small outline" type="button" onclick="exportReport('studentfees')">Student Fees CSV</button>
+</div>
+<div id="rpStudentFees"></div></div>
 <div class="portal-section report-card acc-teal" id="rpCard-collection" style="display:none"><h4 style="margin-top:0">Collection Report</h4>
 <p>Every payment received - roll number order.</p>
 <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px"><label for="shColl" style="font-weight:600">Shift</label><select id="shColl" style="width:auto" onchange="renderReports()"><option value="Both">Both shifts</option><option value="Morning">Morning</option><option value="Evening">Evening</option></select><button class="btn small" type="button" onclick="printReport('collection')">Download PDF</button><button class="btn small outline" type="button" onclick="exportReportXlsx('collection')">Download Excel</button><button class="btn small outline" id="rpCollCsvBtn" type="button">Collection CSV</button></div>
@@ -2251,7 +2280,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.86 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.87 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2331,7 +2360,7 @@ table{min-width:520px}
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.86';
+var APP_VERSION = '1.4.87';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9598,6 +9627,204 @@ function renderSubjectCollectionReport(){
     + 'with no teacher go 100% to the academy, morning income goes to the partners.</p>';
   el.innerHTML = html;
 }
+/* v1.4.87: Student Monthly Fees report. One row per student for the
+   selected month: subject fee (the selected subject's fee when a
+   subject filter is on, the total monthly fee for All subjects),
+   challan total, paid, discount, balance and status. Family challan
+   members get their own row with their own share. A student with no
+   challan that month shows Not generated with balance Rs 0 (no fee
+   applies until a challan is made). Display only, no data writes. */
+function studentSubjectFeeFor(st, subject){
+  var lines = studentFeeLines(st);
+  var mine = null, known = 0, unknown = 0;
+  lines.forEach(function(l){
+    if(l.name === subject) mine = l;
+    if(l.fee == null) unknown++; else known += num(l.fee);
+  });
+  if(mine && mine.fee != null) return num(mine.fee);
+  if(lines.length <= 1) return effectiveFee(st);
+  /* Subject fee not set on this student: share the monthly fee that is
+     left after the known subject fees, equally between the unset ones. */
+  var left = Math.max(0, effectiveFee(st) - known);
+  return unknown > 0 ? left / unknown : 0;
+}
+function studentMonthlyFeesRows(month, filters){
+  month = month || FB_MONTH;
+  filters = filters || {};
+  var subject = String(filters.subject || '');
+  var shift = filters.shift || 'Both';
+  var status = String(filters.status || '');
+  var q = String(filters.search || '').trim().toLowerCase();
+  var map = carriedOutMap();
+  /* Challan figures per student for this month. Family members are
+     credited their own share; paid and discount are split by the same
+     member allocation the family challan itself uses. */
+  var byRoll = {};
+  function addFigures(roll, total, paid, discount, balance){
+    var k = String(roll || '').toUpperCase();
+    if(!k) return;
+    if(!byRoll[k]) byRoll[k] = {total:0, paid:0, discount:0, balance:0, generated:true};
+    byRoll[k].total += num(total);
+    byRoll[k].paid += num(paid);
+    byRoll[k].discount += num(discount);
+    byRoll[k].balance += num(balance);
+  }
+  (fbData.challans || []).forEach(function(c){
+    if(!c || c.month !== month || isChallanVoided(c) || c.status === 'closed') return;
+    if(c.family){
+      var paidAlloc = allocateFamilySettled(c, num(c.paid));
+      var settledAlloc = allocateFamilySettled(c, num(c.paid) + num(c.discount));
+      (c.members || []).forEach(function(m){
+        var k = String(m.roll || '').toUpperCase();
+        var sh = familyMemberShare(c, m.roll, map);
+        var paid = num(paidAlloc[k]);
+        addFigures(m.roll, sh ? sh.total : num(m.monthlyFee) + num(m.arrearsTotal),
+          paid, Math.max(0, num(settledAlloc[k]) - paid), sh ? sh.balance : 0);
+      });
+    } else {
+      addFigures(c.roll, num(c.total), num(c.paid), num(c.discount),
+        effectiveChallanBalance(c, map));
+    }
+  });
+  var rows = [];
+  var totals = {students:0, subjectFee:0, challanTotal:0, paid:0, discount:0, balance:0};
+  sortStudentsByRoll((data.students || []).slice()).forEach(function(st){
+    if(!st || st.sample) return;
+    var fig = byRoll[String(st.roll || '').toUpperCase()] || null;
+    /* Left students stay visible only when they have a challan that month. */
+    if((st.status || 'Active') === 'Left' && !fig) return;
+    var subjects = effectiveSubjects(st);
+    if(subject && subjects.indexOf(subject) < 0) return;
+    if(!reportShiftMatch(st, shift)) return;
+    if(q && String(st.name || '').toLowerCase().indexOf(q) < 0
+        && String(st.roll || '').toLowerCase().indexOf(q) < 0) return;
+    var rowStatus;
+    if(!fig) rowStatus = 'Not generated';
+    else if(fig.balance <= 0) rowStatus = 'Paid';
+    else if(fig.paid + fig.discount > 0) rowStatus = 'Partial';
+    else rowStatus = 'Unpaid';
+    if(status && rowStatus !== status) return;
+    var row = {
+      roll:st.roll || '', name:st.name || '', father:st.father_name || '',
+      subjects:subjects.join(', '), shift:studentShift(st),
+      subjectFee:subject ? studentSubjectFeeFor(st, subject) : effectiveFee(st),
+      challanTotal:fig ? fig.total : 0, paid:fig ? fig.paid : 0,
+      discount:fig ? fig.discount : 0, balance:fig ? fig.balance : 0,
+      status:rowStatus
+    };
+    rows.push(row);
+    totals.students++;
+    totals.subjectFee += row.subjectFee;
+    totals.challanTotal += row.challanTotal;
+    totals.paid += row.paid;
+    totals.discount += row.discount;
+    totals.balance += row.balance;
+  });
+  return {month:month, subject:subject, shift:shift, status:status,
+    search:String(filters.search || ''), rows:rows, totals:totals};
+}
+function studentFeesFiltersFromUI(){
+  var m = $('rpSfMonth');
+  return {
+    month:(m && m.value) || FB_MONTH,
+    subject:$('rpSfSubject') ? $('rpSfSubject').value : '',
+    shift:$('rpSfShift') ? $('rpSfShift').value : 'Both',
+    status:$('rpSfStatus') ? $('rpSfStatus').value : '',
+    search:$('rpSfSearch') ? $('rpSfSearch').value : ''
+  };
+}
+function studentFeesFeeLabel(d){
+  return d.subject ? d.subject + ' Fee' : 'Monthly Fee';
+}
+function studentFeesTableHTML(d){
+  var feeLabel = studentFeesFeeLabel(d);
+  var html = '<table><thead><tr><th>Roll</th><th>Student</th><th>Father</th>'
+    + '<th>Subjects</th><th>' + esc(feeLabel) + '</th><th>Challan Total</th>'
+    + '<th>Paid</th><th>Discount</th><th>Balance</th><th>Status</th></tr></thead><tbody>';
+  if(!d.rows.length){
+    html += '<tr><td colspan="10" class="note">No students match these filters.</td></tr>';
+  }
+  d.rows.forEach(function(r){
+    html += '<tr><td>' + esc(r.roll) + '</td><td><b>' + esc(r.name) + '</b></td>'
+      + '<td>' + esc(r.father) + '</td><td class="sf-subjects">' + esc(r.subjects) + '</td>'
+      + '<td><b>' + rs(r.subjectFee) + '</b></td><td>' + rs(r.challanTotal) + '</td>'
+      + '<td>' + rs(r.paid) + '</td><td>' + rs(r.discount) + '</td>'
+      + '<td><b>' + rs(r.balance) + '</b></td>'
+      + '<td><span class="sf-status ' + r.status.toLowerCase().replace(/ /g, '') + '">' + esc(r.status) + '</span></td></tr>';
+  });
+  var t = d.totals;
+  html += '<tr class="sf-total"><td colspan="4"><b>Total (' + t.students + ' student'
+    + (t.students === 1 ? '' : 's') + ')</b></td>'
+    + '<td><b>' + rs(t.subjectFee) + '</b></td><td><b>' + rs(t.challanTotal) + '</b></td>'
+    + '<td><b>' + rs(t.paid) + '</b></td><td><b>' + rs(t.discount) + '</b></td>'
+    + '<td><b>' + rs(t.balance) + '</b></td><td></td></tr></tbody></table>';
+  return html;
+}
+function studentFeesFiltersSummary(d){
+  return 'Month: ' + monthName(d.month)
+    + ' | Subject: ' + (d.subject || 'All subjects')
+    + ' | Shift: ' + (d.shift === 'Both' ? 'Both shifts' : d.shift)
+    + ' | Status: ' + (d.status || 'All statuses')
+    + (d.search ? ' | Search: ' + d.search : '');
+}
+function renderStudentFeesReport(){
+  var el = $('rpStudentFees'); if(!el) return;
+  var picker = $('rpSfMonth');
+  if(picker && !picker.value) picker.value = FB_MONTH;
+  var sel = $('rpSfSubject');
+  if(sel){
+    var cur = sel.value;
+    var names = subjectNames().slice();
+    (data.students || []).forEach(function(st){
+      effectiveSubjects(st).forEach(function(n){
+        if(n && names.indexOf(n) < 0) names.push(n);
+      });
+    });
+    sel.innerHTML = '<option value="">All subjects</option>' + names.map(function(n){
+      return '<option value="' + esc(n) + '"' + (n === cur ? ' selected' : '') + '>' + esc(n) + '</option>';
+    }).join('');
+    if(cur && names.indexOf(cur) >= 0) sel.value = cur;
+  }
+  if(typeof fsccDataReady === 'function' && !fsccDataReady()){
+    el.innerHTML = '<div style="display:flex;gap:10px;align-items:center;padding:14px 2px">'
+      + '<span class="ch-spinner"></span><span>Loading student fees...</span></div>';
+    return;
+  }
+  var f = studentFeesFiltersFromUI();
+  var d = studentMonthlyFeesRows(f.month, f);
+  var t = d.totals;
+  var html = '<p style="margin:6px 0"><b>' + esc(monthName(d.month)) + '</b>'
+    + (d.subject ? ' - only <b>' + esc(d.subject) + '</b> students, with their '
+      + esc(d.subject) + ' fee.' : ' - all students, with their total monthly fee.')
+    + '</p>';
+  html += '<div class="portal-stats" style="margin:10px 0 14px">'
+    + '<div class="portal-stat"><div class="v">' + t.students + '</div><div class="l">Students</div></div>'
+    + '<div class="portal-stat gold"><div class="v">' + rs(t.subjectFee) + '</div><div class="l">Total ' + esc(studentFeesFeeLabel(d)) + '</div></div>'
+    + '<div class="portal-stat teal"><div class="v">' + rs(t.challanTotal) + '</div><div class="l">Challan Total</div></div>'
+    + '<div class="portal-stat green"><div class="v">' + rs(t.paid) + '</div><div class="l">Total Paid</div></div>'
+    + '<div class="portal-stat red"><div class="v">' + rs(t.balance) + '</div><div class="l">Total Balance</div></div>'
+    + '</div>';
+  html += '<div class="table-scroll student-fees-table">' + studentFeesTableHTML(d) + '</div>';
+  html += '<p class="note">Challan Total includes arrears lines on that month\'s challan, so it can be '
+    + 'more than the monthly fee. Family challan members are shown in their own row with their own share. '
+    + 'Not generated means no challan was made for that student in this month, so no fee is due yet.</p>';
+  el.innerHTML = html;
+}
+function studentFeesPrintHTML(d){
+  return '<div class="report-print student-fees-print">'
+    + printHeaderHTML('Student Monthly Fees - ' + monthName(d.month))
+    + '<p style="margin:2px 0 10px">' + esc(studentFeesFiltersSummary(d)) + '</p>'
+    + studentFeesTableHTML(d)
+    + '<p class="note">Generated on ' + todayStr() + ' - Future Star Computer &amp; Tuition Center, Shahdadpur</p></div>';
+}
+function printStudentFeesReport(){
+  var f = studentFeesFiltersFromUI();
+  var d = studentMonthlyFeesRows(f.month, f);
+  var area = $('printArea'); if(!area) return;
+  area.className = 'student-fees';
+  area.innerHTML = studentFeesPrintHTML(d);
+  window.print();
+}
 function reportRows(kind){
   var s = financeSummary(FB_MONTH);
   if(kind === 'finance') return {title:'Monthly Finance Summary - ' + FB_MONTH, headers:['Item', 'Amount (Rs)'], rows:[['Total received', s.income], ['Difference Added (this month)', s.differenceAdded || 0], ['Morning total', s.morningTotal], ['Evening total', s.eveningTotal], ['Expenses', s.expense]].concat((s.ownerTotals || []).map(function(o){ return [o.name + ' gets', o.total]; })).concat([['Teachers get', s.teacherTotal]])};
@@ -9608,6 +9835,13 @@ function reportRows(kind){
   if(kind === 'attendance'){ var ar = attendanceReportRows(); return {title:'Attendance Report - ' + FB_MONTH + ' (' + ar.from + ' to ' + ar.to + ')', headers:['Roll', 'Name', 'Father Name', 'Present', 'Absent', 'Leave', 'Total Days', 'Attendance %'], rows:ar.rows.map(function(x){ return [x.roll, x.name, x.father, String(x.present), String(x.absent), String(x.leave), String(x.total), x.pct + '%']; })}; }
   if(kind === 'expenses'){ var rows = fbData.expenses.filter(function(e){ return e.type !== 'difference'; }).map(function(e){ return [e.date || '', e.category || '', e.amount || 0, e.note || '']; }); return {title:'Expenses Report', headers:['Date', 'Category', 'Amount (Rs)', 'Note'], rows:rows}; }
   if(kind === 'siblings'){ return {title:'Sibling / Family Report', headers:['Family Head', 'Head Roll', 'Members', 'Each Member Fee (Rs)', 'Each Member Dues (Rs)', 'Family Total (Rs)'], rows:siblingReportRows()}; }
+  if(kind === 'studentfees'){
+    var sf = studentFeesFiltersFromUI();
+    var sd = studentMonthlyFeesRows(sf.month, sf);
+    var sfRows = sd.rows.map(function(r){ return [r.roll, r.name, r.father, r.subjects, Math.round(r.subjectFee), Math.round(r.challanTotal), Math.round(r.paid), Math.round(r.discount), Math.round(r.balance), r.status]; });
+    sfRows.push(['Total', sd.totals.students + ' students', '', '', Math.round(sd.totals.subjectFee), Math.round(sd.totals.challanTotal), Math.round(sd.totals.paid), Math.round(sd.totals.discount), Math.round(sd.totals.balance), '']);
+    return {title:'Student Monthly Fees - ' + monthName(sd.month), month:sd.month, headers:['Roll', 'Student', 'Father', 'Subjects', studentFeesFeeLabel(sd) + ' (Rs)', 'Challan Total (Rs)', 'Paid (Rs)', 'Discount (Rs)', 'Balance (Rs)', 'Status'], rows:sfRows};
+  }
   if(kind === 'subjectcollection'){
     var sc = subjectCollectionRows(subjectCollectionMonth());
     var scRows = sc.rows.map(function(r){ return [r.subject + (r.teacher ? ' (' + r.teacher + ')' : ''), Math.round(r.expected), Math.round(r.collected), Math.round(r.remaining), Math.round(r.discount), Math.round(r.teacherShare), Math.round(r.academyShare)]; });
@@ -9728,6 +9962,7 @@ function exportReportXlsx(kind){
   setMsg('rpMsg', 'Excel file downloaded: fscc-' + kind + '-' + _xm + '.xlsx', 'ok');
 }
 function printReport(kind){
+  if(kind === 'studentfees'){ printStudentFeesReport(); return; }
   var r = reportRows(kind); if(!r) return;
   var amtIdx = {dues:3, arrears:2, siblings:5, expenses:2, collection:3, teacherpay:3}[kind];
   var tot = null;
@@ -9912,7 +10147,7 @@ function clearAdvanceFilters(){
    One button per report; the selected button is highlighted; switching loads
    the new report and closes the previous one. */
 var activeReport = '';
-var REPORT_KEYS = ['finance','dues','attendance','collection','subjectcollection','feecollection','advances','teacherpay','arrears','siblings','expenses','ownertaken'];
+var REPORT_KEYS = ['finance','dues','attendance','collection','subjectcollection','studentfees','feecollection','advances','teacherpay','arrears','siblings','expenses','ownertaken'];
 function showReport(key){
   activeReport = key;
   REPORT_KEYS.forEach(function(k){
@@ -9931,6 +10166,7 @@ function showReport(key){
 function renderActiveReport(){
   if(!activeReport) return;
   if(activeReport === 'subjectcollection'){ renderSubjectCollectionReport(); return; }
+  if(activeReport === 'studentfees'){ renderStudentFeesReport(); return; }
   if(activeReport === 'feecollection'){ renderFeeCollectionReport(); return; }
   if(activeReport === 'advances'){ renderAdvanceReport(); return; }
   if(activeReport === 'arrears'){ renderArrearsBlocks(); return; }
@@ -10027,6 +10263,7 @@ function renderReports(){
     cEl.innerHTML = html || '<p class="note">No collections this month yet.</p>';
   }
   if(_act === 'subjectcollection') renderSubjectCollectionReport();
+  if(_act === 'studentfees') renderStudentFeesReport();
   if(_act === 'feecollection') renderFeeCollectionReport();
   if(_act === 'advances') renderAdvanceReport();
   var tEl = $('rpTeacherPay');
@@ -10199,6 +10436,9 @@ function exportReport(kind){
   } else if(kind === 'expenses'){
     var rows = fbData.expenses.filter(function(x){ return x.type !== 'difference'; }).map(function(x){ return [x.date, x.item, x.category, x.amount, x.paid_by, x.is_given ? 'Yes' : 'No']; });
     downloadFile('fscc-expenses-' + FB_MONTH + '.csv', reportRowsToCSV(['Date', 'Item', 'Category', 'Amount', 'Paid By', 'Given'], rows), 'text/csv');
+  } else if(kind === 'studentfees'){
+    var sfr = reportRows('studentfees');
+    downloadFile('fscc-student-fees-' + sfr.month + '.csv', reportRowsToCSV(sfr.headers, sfr.rows), 'text/csv');
   } else if(kind === 'subjectcollection'){
     var scr = reportRows('subjectcollection');
     downloadFile('fscc-subject-collection-' + scr.month + '.csv', reportRowsToCSV(scr.headers, scr.rows), 'text/csv');
