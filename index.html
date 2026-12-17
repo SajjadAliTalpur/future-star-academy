@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.83">
+<meta name="app-version" content="1.4.84">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2257,7 +2257,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.83 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.84 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2337,7 +2337,7 @@ table{min-width:520px}
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.83';
+var APP_VERSION = '1.4.84';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -6768,6 +6768,109 @@ function expenseFundingSources(){
   return names;
 }
 function isFundingTicked(name){ return expenseFundingSubjects().indexOf(String(name || '').trim()) >= 0; }
+/* v1.4.84: ONE per-subject allocation for every payment, shared by
+   Finance (shiftSplitFor: Teacher Pay, expense pool commission) and
+   the Subject-wise Collection report (subjectCollectionRows), so the
+   two can never disagree again. Before this, Finance gave a whole
+   payment to the student's main course: an English + DIT student
+   paying Rs 3,500 sent all of it to the English teacher (Sir Sumair
+   showed collected share Rs 27,650 on a Rs 39,500 base while his
+   English sheet received total was Rs 24,000, 70% = Rs 16,800).
+   Credits per student first (familySplit, else challanAlloc with
+   family members settled in challan order, else the payer; any
+   uncredited rest stays with the payer so cash is never lost or
+   double counted), then each credit settles that student's subjects
+   in allocation order: the recorded subjectSettle when the payment
+   credits one student, else sequential settlement by subject fee
+   (subjSplitSequential, the same order the fee preview shows).
+   Admission fee is its own slice under the subject whose share basis
+   includes it (English received+adm), else the payer's main subject.
+   Discount is split after the cash and is never cash income. */
+function realSubjectTeacher(subject){
+  var subj = subjectByName(subject);
+  if(!subj || !subj.teacher || isOwnerTeacher(subj.teacher)) return '';
+  var ok = (fbData.teachers || []).some(function(t){ return t && t.name === subj.teacher; });
+  return ok ? subj.teacher : '';
+}
+function paymentSubjectSlices(p){
+  var cash = [], discount = [];
+  if(!p || p.reversed || p.type === 'board') return {cash:cash, discount:discount};
+  var payerRoll = paymentPayerRoll(p);
+  var credits = [], credited = 0;
+  if(p.familySplit && p.familySplit.length){
+    resolvedFamilySplit(p).forEach(function(fs){
+      if(fs.stale || num(fs.amount) <= 0) return;
+      credits.push({roll:fs.resolvedRoll || fs.roll, amount:num(fs.amount)});
+      credited += num(fs.amount);
+    });
+  } else if(p.challanAlloc && p.challanAlloc.length){
+    p.challanAlloc.forEach(function(a){
+      if(!a || num(a.amount) <= 0) return;
+      var c = (fbData.challans || []).find(function(x){ return x.id === a.challanId; });
+      if(!c){ credits.push({roll:payerRoll, amount:num(a.amount)}); credited += num(a.amount); return; }
+      if(!c.family){ credits.push({roll:c.roll, amount:num(a.amount)}); credited += num(a.amount); return; }
+      var prior = 0;
+      (fbData.payments || []).forEach(function(q){
+        if(!q || q === p || q.reversed) return;
+        (q.challanAlloc || []).forEach(function(qa){
+          if(qa && qa.challanId === c.id){
+            if(String(q.date || '') < String(p.date || '') ||
+               (String(q.date || '') === String(p.date || '') && String(q.receipt_no || '') < String(p.receipt_no || '')))
+              prior += num(qa.amount) + num(qa.discount);
+          }
+        });
+      });
+      var before = allocateFamilySettled(c, prior);
+      var after = allocateFamilySettled(c, prior + num(a.amount));
+      (c.members || []).forEach(function(m){
+        var key = String(m.roll).toUpperCase();
+        var amt = (after[key] || 0) - (before[key] || 0);
+        if(amt > 0){ credits.push({roll:m.roll, amount:amt}); credited += amt; }
+      });
+    });
+  }
+  var rest = num(p.amount_received) - credited;
+  if(rest > 0.005) credits.push({roll:payerRoll, amount:rest});
+  if(!credits.length && num(p.amount_received) > 0)
+    credits.push({roll:payerRoll, amount:num(p.amount_received)});
+  var creditTotal = credits.reduce(function(a, x){ return a + num(x.amount); }, 0);
+  credits.forEach(function(cr){
+    var st = studentByRoll(cr.roll);
+    var split = null;
+    if(credits.length === 1 && p.subjectSettle && p.subjectSettle.length){
+      var sSum = p.subjectSettle.reduce(function(a, x){ return a + num(x.settled); }, 0);
+      if(sSum > 0 && sSum <= num(cr.amount) + 1){
+        split = p.subjectSettle.filter(function(x){ return num(x.settled) > 0; })
+          .map(function(x){ return {name:x.name, amount:num(x.settled)}; });
+        var extra = num(cr.amount) - sSum;
+        if(extra > 0.005) subjSplitProportional(st, extra).forEach(function(x){ split.push(x); });
+      }
+    }
+    if(!split) split = subjSplitSequential(st, cr.amount, 0);
+    split.forEach(function(x){
+      if(num(x.amount) > 0) cash.push({roll:cr.roll, subject:x.name, amount:num(x.amount), admission:false});
+    });
+    if(num(p.discount) > 0){
+      var myDisc = creditTotal > 0 ? num(p.discount) * num(cr.amount) / creditTotal : num(p.discount);
+      subjSplitSequential(st, myDisc, cr.amount).forEach(function(x){
+        if(num(x.amount) > 0) discount.push({roll:cr.roll, subject:x.name, amount:num(x.amount)});
+      });
+    }
+  });
+  if(num(p.admission_fee) > 0){
+    var payer = studentByRoll(payerRoll);
+    var admSubject = '';
+    if(payer){
+      effectiveSubjects(payer).forEach(function(n){
+        var rule = (fbData.shareRules || {})[n];
+        if(!admSubject && rule && rule.basis === 'received+adm') admSubject = n;
+      });
+      if(!admSubject) admSubject = payer.course || payer.className || '';
+    }
+    cash.push({roll:payerRoll, subject:admSubject || 'Admission Fee', amount:num(p.admission_fee), admission:true});
+  }
+  return {cash:cash, discount:discount};
+}
 function shiftSplitFor(month){
   var incomeByCourse = {}, income = 0, teacherDue = {}, teacherTotal = 0;
   var commonIncome = 0, teacherSubjectIncome = 0, academyShareTotal = 0;
@@ -6776,6 +6879,10 @@ function shiftSplitFor(month){
      pool unless the admin ticks that subject in Expenses Funding) and income
      that belongs to no pool at all (unticked subjects, Board Admission). */
   var partnerSubjectIncome = 0, partnerSubjectByName = {}, unassignedIncome = 0;
+  /* v1.4.84: gross collected on owner-taught subjects per teacher
+     (all shifts), so Teacher Pay shows Ahmed / Sajjad collected
+     instead of Rs 0 while their subject fees are coming in. */
+  var ownerSubjectByName = {};
   var academyShareBySubject = {};
   var mPct = num(fbData.morningPartnerPct); if(mPct < 0) mPct = 0; if(mPct > 100) mPct = 100;
   /* v1.4.53: partners come from the partner records (admin-maintainable). */
@@ -6795,39 +6902,43 @@ function shiftSplitFor(month){
       unassignedIncome += bAmt;
       return;
     }
-    var entries = [];
-    if(p.familySplit && p.familySplit.length){
-      resolvedFamilySplit(p).forEach(function(fs){
-        if(fs.stale) return;
-        var mst = studentByRoll(fs.roll);
-        entries.push({student_roll_no:fs.roll, course:mst ? (mst.course || mst.className || '') : (p.course || ''), amount_received:num(fs.amount), admission_fee:0});
-      });
-      if(num(p.admission_fee) > 0) entries.push({student_roll_no:p.student_roll_no, course:p.course || '', amount_received:0, admission_fee:num(p.admission_fee)});
-    } else entries.push(p);
-    entries.forEach(function(e){
-      var amt = num(e.amount_received) + num(e.admission_fee);
+    /* v1.4.84: per-subject slices, the same allocation the Subject-wise
+       Collection report uses. A multi-subject payment no longer lands
+       whole on the main course teacher: English + DIT Rs 3,500 gives
+       English Rs 1,500 (teacher 70% = Rs 1,050, academy Rs 450) and
+       DIT Rs 2,000 to the ticked pool, income counted once. */
+    paymentSubjectSlices(p).cash.forEach(function(e){
+      var amt = num(e.amount);
+      if(amt <= 0) return;
       income += amt;
-      incomeByCourse[e.course || 'Other'] = (incomeByCourse[e.course || 'Other'] || 0) + amt;
-      var st = studentByRoll(e.student_roll_no);
+      incomeByCourse[e.subject || 'Other'] = (incomeByCourse[e.subject || 'Other'] || 0) + amt;
+      var st = studentByRoll(e.roll);
+      var subj = subjectByName(e.subject || '');
+      if(subj && subj.teacher && isOwnerTeacher(subj.teacher))
+        ownerSubjectByName[subj.teacher] = (ownerSubjectByName[subj.teacher] || 0) + amt;
       if(studentShift(st) === 'Morning'){ morningTotal += amt; }
       else {
         eveningTotal += amt;
-        var subj = subjectByName(e.course || '');
         if(subj && progOwner && partnerKey(subj.teacher) === partnerKey(progOwner.name)){ programmingTotal += amt; }
         else if(subj && isOwnerTeacher(subj.teacher)){
           /* v1.4.53: partner-taught subjects (Office/Graphics) are that
              partner's own subject income, NOT common-pool income - unless the
              admin explicitly ticks the subject in Expenses Funding, in which
              case its income funds expenses like any ticked subject. */
-          if(isFundingTicked(e.course || '')){ commonIncome += amt; }
+          if(isFundingTicked(e.subject || '')){ commonIncome += amt; }
           else { partnerSubjectIncome += amt; partnerSubjectByName[subj.teacher] = (partnerSubjectByName[subj.teacher] || 0) + amt; }
         }
-        else {
-          var sh = teacherShareFor(e);
-          if(sh){ teacherDue[sh.teacher] = (teacherDue[sh.teacher] || 0) + sh.share; teacherTotal += sh.share; teacherSubjectIncome += amt; academyShareTotal += sh.academy; academyShareBySubject[e.course || ''] = (academyShareBySubject[e.course || ''] || 0) + sh.academy; }
-          else if(isFundingTicked(e.course || '')){ commonIncome += amt; }
-          else { unassignedIncome += amt; }
+        else if(realSubjectTeacher(e.subject || '')){
+          var tName = realSubjectTeacher(e.subject || '');
+          var sh = subjShareSplit(st, e.subject || '', amt, e.admission);
+          teacherDue[tName] = (teacherDue[tName] || 0) + sh.teacher;
+          teacherTotal += sh.teacher;
+          teacherSubjectIncome += amt;
+          academyShareTotal += sh.academy;
+          academyShareBySubject[e.subject || ''] = (academyShareBySubject[e.subject || ''] || 0) + sh.academy;
         }
+        else if(isFundingTicked(e.subject || '')){ commonIncome += amt; }
+        else { unassignedIncome += amt; }
       }
     });
   }
@@ -6923,7 +7034,7 @@ function shiftSplitFor(month){
     distributable:distributable, ownerShare:ownerShare, taken:taken, inHand:income + differenceAdded - expense - teacherPaidTotal - _takenTotal,
     toGive:toGive, toGiveTotal:toGiveTotal,
     ownerTotals:ownerTotals, partnerTotals:partnerTotals, owners:owners, morningLeadName:lead ? lead.name : '', morningOtherNames:morningOthers.map(function(p){ return p.name; }), morningLeadTotal:morningLeadTotal, morningOtherTotal:morningOtherTotal, programmingOwnerName:progOwner ? progOwner.name : '', morningShares:partners.map(function(p){ return {name:p.name, amount:morningByKey[partnerKey(p.name)] || 0}; }),
-    partnerSubjectIncome:partnerSubjectIncome, partnerSubjectByName:partnerSubjectByName, unassignedIncome:unassignedIncome,
+    partnerSubjectIncome:partnerSubjectIncome, partnerSubjectByName:partnerSubjectByName, ownerSubjectByName:ownerSubjectByName, unassignedIncome:unassignedIncome,
     expenseFundingSubjects:expenseFundingSubjects(), expenseFundingPool:fundingPool, expenseCovered:expenseCovered, expenseUncovered:expenseUncovered, tickedAcademyShare:tickedAcademyShare, tickedSubjectsShare:tickedSubjectsShare, teacherCommission:teacherCommission, differenceAdded:differenceAdded, programmingInPool:programmingInPool, expensePoolRemaining:expensePoolRemaining, commonPoolLabel:expenseFundingSubjects().join(' / ')};
 }
 
@@ -7989,7 +8100,10 @@ function teacherPayFigures(name, s){
   s = s || financeSummary(FB_MONTH);
   var month = s.month || FB_MONTH;
   var expected = teacherExpectedShareByName(name);
-  var collected = num((s.teacherDue || {})[name]);
+  /* v1.4.84: real teachers accrue teacherDue per subject slice;
+     owner-teachers (Ahmed Office Automation, Sajjad Programming)
+     collect their subject gross - show that instead of Rs 0. */
+  var collected = num((s.teacherDue || {})[name]) + num((s.ownerSubjectByName || {})[name]);
   var paid = 0;
   activeTeacherPayments().forEach(function(t){
     if(t.teacher === name && monthOf(t.date) === month) paid += num(t.amount_paid);
@@ -9354,14 +9468,19 @@ function subjSplitSequential(st, amount, alreadySettled){
   }
   return out.filter(function(x){ return x.amount > 0; });
 }
-function subjShareSplit(st, subject, amount){
+function subjShareSplit(st, subject, amount, admission){
   amount = num(amount);
   if(amount <= 0) return {teacher:0, academy:0};
   if(studentShift(st) === 'Morning') return {teacher:0, academy:amount};
   var subj = subjectByName(subject);
   if(subj && subj.teacher && isOwnerTeacher(subj.teacher)) return {teacher:amount, academy:0};
-  if(subj && subj.teacher && (fbData.teachers || []).some(function(t){ return t && t.name === subj.teacher; })){
-    var rule = (fbData.shareRules || {})[subject] || {teacherPct:70};
+  if(realSubjectTeacher(subject)){
+    var rule = (fbData.shareRules || {})[subject] || {teacherPct:70, basis:'received'};
+    /* v1.4.84: admission fee earns the teacher a share only when the
+       subject basis includes it (English received+adm); otherwise the
+       whole admission slice is academy commission. Finance and the
+       Subject-wise report both come through here, so they agree. */
+    if(admission && rule.basis !== 'received+adm') return {teacher:0, academy:amount};
     var pct = Math.max(0, Math.min(100, num(rule.teacherPct)));
     return {teacher:amount * pct / 100, academy:amount * (100 - pct) / 100};
   }
@@ -9381,11 +9500,11 @@ function subjectCollectionRows(month){
     return byName[name];
   }
   subjectNames().forEach(function(n){ rowFor(n); });
-  function addCollected(st, subject, amount){
+  function addCollected(st, subject, amount, admission){
     if(num(amount) <= 0) return;
     var r = rowFor(subject);
     r.collected += num(amount);
-    var sh = subjShareSplit(st, subject, amount);
+    var sh = subjShareSplit(st, subject, amount, admission);
     r.teacherShare += sh.teacher;
     r.academyShare += sh.academy;
   }
@@ -9440,47 +9559,10 @@ function subjectCollectionRows(month){
       expectedFor(st2, c.monthlyFee, c.arrears, Math.max(0, total2 - rem2));
     }
   });
-  /* Collected + Discount from payments received in the month. */
-  function paymentCredits(p){
-    var credits = [], credited = 0;
-    if(p.familySplit && p.familySplit.length){
-      resolvedFamilySplit(p).forEach(function(fs){
-        if(fs.stale || num(fs.amount) <= 0) return;
-        credits.push({roll:fs.resolvedRoll || fs.roll, amount:num(fs.amount)});
-        credited += num(fs.amount);
-      });
-    } else if(p.challanAlloc && p.challanAlloc.length){
-      p.challanAlloc.forEach(function(a){
-        if(!a || num(a.amount) <= 0) return;
-        var c = (fbData.challans || []).find(function(x){ return x.id === a.challanId; });
-        if(!c){ credits.push({roll:p.student_roll_no, amount:num(a.amount)}); credited += num(a.amount); return; }
-        if(!c.family){ credits.push({roll:c.roll, amount:num(a.amount)}); credited += num(a.amount); return; }
-        var prior = 0;
-        (fbData.payments || []).forEach(function(q){
-          if(!q || q === p || q.reversed) return;
-          (q.challanAlloc || []).forEach(function(qa){
-            if(qa && qa.challanId === c.id){
-              if(String(q.date || '') < String(p.date || '') ||
-                 (String(q.date || '') === String(p.date || '') && String(q.receipt_no || '') < String(p.receipt_no || '')))
-                prior += num(qa.amount) + num(qa.discount);
-            }
-          });
-        });
-        var before = allocateFamilySettled(c, prior);
-        var after = allocateFamilySettled(c, prior + num(a.amount));
-        (c.members || []).forEach(function(m){
-          var key = String(m.roll).toUpperCase();
-          var amt = (after[key] || 0) - (before[key] || 0);
-          if(amt > 0){ credits.push({roll:m.roll, amount:amt}); credited += amt; }
-        });
-      });
-    }
-    var rest = num(p.amount_received) - credited;
-    if(rest > 0.005) credits.push({roll:p.student_roll_no, amount:rest});
-    if(!credits.length && num(p.amount_received) > 0)
-      credits.push({roll:p.student_roll_no, amount:num(p.amount_received)});
-    return credits;
-  }
+  /* Collected + Discount from payments received in the month.
+     v1.4.84: the shared paymentSubjectSlices allocation - exactly the
+     slices Finance / Teacher Pay use, so English collected here and
+     Sir Sumair's collected share there are the same money. */
   (fbData.payments || []).forEach(function(p){
     if(!p || p.reversed || p.month !== month) return;
     if(p.type === 'board'){
@@ -9491,41 +9573,13 @@ function subjectCollectionRows(month){
       if(num(p.discount) > 0) br.discount += num(p.discount);
       return;
     }
-    var credits = paymentCredits(p);
-    var creditTotal = credits.reduce(function(a, x){ return a + num(x.amount); }, 0);
-    credits.forEach(function(cr){
-      var st = studentByRoll(cr.roll);
-      var split = null;
-      if(credits.length === 1 && p.subjectSettle && p.subjectSettle.length){
-        var sSum = p.subjectSettle.reduce(function(a, x){ return a + num(x.settled); }, 0);
-        if(sSum > 0 && sSum <= num(cr.amount) + 1){
-          split = p.subjectSettle.filter(function(x){ return num(x.settled) > 0; })
-            .map(function(x){ return {name:x.name, amount:num(x.settled)}; });
-          var extra = num(cr.amount) - sSum;
-          if(extra > 0.005) subjSplitProportional(st, extra).forEach(function(x){ split.push(x); });
-        }
-      }
-      if(!split) split = subjSplitSequential(st, cr.amount, 0);
-      split.forEach(function(x){ addCollected(st, x.name, x.amount); });
-      if(num(p.discount) > 0){
-        var myDisc = creditTotal > 0 ? num(p.discount) * num(cr.amount) / creditTotal : num(p.discount);
-        subjSplitSequential(st, myDisc, cr.amount).forEach(function(x){
-          rowFor(x.name).discount += x.amount;
-        });
-      }
+    var slices = paymentSubjectSlices(p);
+    slices.cash.forEach(function(e){
+      addCollected(studentByRoll(e.roll), e.subject, e.amount, e.admission);
     });
-    if(num(p.admission_fee) > 0){
-      var payer = studentByRoll(p.student_roll_no);
-      var admSubject = '';
-      if(payer){
-        effectiveSubjects(payer).forEach(function(n){
-          var rule = (fbData.shareRules || {})[n];
-          if(!admSubject && rule && rule.basis === 'received+adm') admSubject = n;
-        });
-        if(!admSubject) admSubject = payer.course || payer.className || '';
-      }
-      addCollected(payer, admSubject || 'Admission Fee', p.admission_fee);
-    }
+    slices.discount.forEach(function(e){
+      rowFor(e.subject).discount += num(e.amount);
+    });
   });
   var rows = order.map(function(n){ return byName[n]; });
   var totals = {subject:'Total', teacher:'', expected:0, collected:0, discount:0,
@@ -11393,14 +11447,16 @@ function closeTeacherDetails(){
 }
 function teacherReceivedThisMonth(teacher, roll){
   var subs = teacher.subjects || [];
-  var st = studentByRoll(roll);
-  var course = st ? (st.course || st.className || '') : '';
   var total = 0;
   fbData.payments.forEach(function(p){
-    if(p.month !== FB_MONTH || p.reversed) return;
-    var cr = paymentCreditFor(p, roll);
-    if(!cr || cr.amount <= 0) return;
-    if(subs.indexOf(course) >= 0 || subs.indexOf(p.course) >= 0) total += cr.amount - num(cr.admission);
+    if(p.month !== FB_MONTH || p.reversed || p.type === 'board') return;
+    /* v1.4.84: only this teacher's subject slices of the payment -
+       a multi-subject student's whole payment is not this subject. */
+    paymentSubjectSlices(p).cash.forEach(function(e){
+      if(String(e.roll).toUpperCase() !== String(roll).toUpperCase()) return;
+      if(e.admission) return;
+      if(subs.indexOf(e.subject) >= 0) total += num(e.amount);
+    });
   });
   return total;
 }
@@ -11414,12 +11470,14 @@ function teacherStudentFeesHTML(teacher){
     var rec = teacherReceivedThisMonth(teacher, s.roll);
     var myShare = 0;
     fbData.payments.forEach(function(p){
-      if(p.month !== FB_MONTH || p.reversed) return;
-      var cr = paymentCreditFor(p, s.roll);
-      if(!cr || cr.amount <= 0) return;
-      var entry = {student_roll_no:s.roll, course:(s.course || s.className || p.course || ''), amount_received:cr.amount - num(cr.admission), admission_fee:num(cr.admission)};
-      var sh = teacherShareFor(entry);
-      if(sh && sh.teacher === teacher.name) myShare += Math.round(shareBase(entry, sh.rules.basis) * sh.rules.pct / 100);
+      if(p.month !== FB_MONTH || p.reversed || p.type === 'board') return;
+      /* v1.4.84: share from this teacher's subject slices only, the
+         same allocation as Finance / Teacher Pay. */
+      paymentSubjectSlices(p).cash.forEach(function(e){
+        if(String(e.roll).toUpperCase() !== String(s.roll).toUpperCase()) return;
+        if((teacher.subjects || []).indexOf(e.subject) < 0) return;
+        myShare += Math.round(subjShareSplit(s, e.subject, e.amount, e.admission).teacher);
+      });
     });
     var due = studentDue(s);
     var status = due <= 0 ? 'Paid' : (rec > 0 ? 'Partial' : 'Unpaid');
