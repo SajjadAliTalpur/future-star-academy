@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.96">
+<meta name="app-version" content="1.4.97">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2589,7 +2589,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.96 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.97 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2669,7 +2669,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.96';
+var APP_VERSION = '1.4.97';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9191,7 +9191,7 @@ function printThermalReceiptInPage(html){
   applyThermalPrintPage();
   window.print();
 }
-function printThermalReceipt(){
+function printThermalReceiptWindow(){
   if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
   var html = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
   var win = null;
@@ -9221,6 +9221,250 @@ function printThermalReceipt(){
     return;
   }
   setTimeout(doPrint, 300);
+}
+/* v1.4.97: direct USB ESC/POS receipt print. The browser driver
+   print path kept feeding the whole blank roll on the POS-80 even
+   from an isolated minimal window, while Excel prints the same
+   receipt fine, so Print bypasses the driver and sends plain
+   ESC/POS text over WebUSB. The receipt is 32 columns wide for
+   the 58mm paper loaded: bold academy header, dashed lines,
+   label and value lines, every subject or family member with
+   fee, received and balance, totals, Student Copy, a 3 line feed
+   and a partial cut. The selected printer is remembered through
+   getDevices, so later prints do not ask again. If WebUSB is
+   unavailable, no printer is selected, or the transfer fails, an
+   English toast explains and the isolated print window from
+   v1.4.96 runs as fallback. A4 prints are untouched. */
+var receiptUsbDevice = null;
+function receiptAscii(value){
+  var s = String(value == null ? '' : value);
+  if(s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  s = s.replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d]/g, '"')
+       .replace(/[\u2013\u2014]/g, '-').replace(/\u20a8/g, 'Rs');
+  return s.replace(/[^\x20-\x7e]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function receiptWrapText(value, width, indent){
+  width = width || 32;
+  indent = indent || '';
+  var words = receiptAscii(value).split(' ').filter(function(w){ return w; });
+  var lines = [], line = '';
+  function pushLine(){
+    if(line){ lines.push(indent + line); line = ''; }
+  }
+  words.forEach(function(word){
+    while(word.length > width - indent.length){
+      pushLine();
+      lines.push(indent + word.slice(0, width - indent.length));
+      word = word.slice(width - indent.length);
+    }
+    if(!line) line = word;
+    else if((indent + line + ' ' + word).length <= width) line += ' ' + word;
+    else { pushLine(); line = word; }
+  });
+  pushLine();
+  return lines.length ? lines : [indent];
+}
+function receiptCenterLine(value){
+  var s = receiptAscii(value);
+  if(s.length >= 32) return receiptWrapText(s, 32);
+  var left = Math.floor((32 - s.length) / 2);
+  return [new Array(left + 1).join(' ') + s];
+}
+function receiptLabelValue(lines, label, value){
+  label = receiptAscii(label);
+  value = receiptAscii(value);
+  if(label.length + 1 + value.length <= 32){
+    lines.push(label + new Array(32 - label.length - value.length + 1).join(' ') + value);
+  } else {
+    receiptWrapText(label, 32).forEach(function(l){ lines.push(l); });
+    receiptWrapText(value, 32, '  ').forEach(function(l){ lines.push(l); });
+  }
+}
+function receiptTextLines(rec, st, familyMode){
+  var lines = [];
+  var dash = new Array(33).join('-');
+  function subjectLines(rows){
+    rows.forEach(function(r){
+      receiptWrapText(r.name, 32).forEach(function(l){ lines.push(l); });
+      receiptLabelValue(lines, 'Fee', rs(r.fee));
+      receiptLabelValue(lines, 'Received', rs(r.received));
+      receiptLabelValue(lines, 'Balance', rs(r.balance));
+    });
+  }
+  var members = familyMode ? receiptFamilyMembers(rec, st) : [];
+  var isFamily = members.length > 1;
+  receiptCenterLine('Future Star').forEach(function(l){ lines.push(l); });
+  receiptCenterLine('Computer Center').forEach(function(l){ lines.push(l); });
+  receiptCenterLine('Shahdadpur').forEach(function(l){ lines.push(l); });
+  receiptWrapText(challanPhonesText(), 32).forEach(function(l){
+    receiptCenterLine(l).forEach(function(c){ lines.push(c); });
+  });
+  lines.push(dash);
+  receiptLabelValue(lines, 'Receipt No', rec.receipt_no || '-');
+  receiptLabelValue(lines, 'Date', rec.date || '-');
+  if(isFamily){
+    receiptLabelValue(lines, 'Family', members.map(function(m){ return m.st.name + ' (' + m.st.roll + ')'; }).join(', '));
+    if(st && st.father_name) receiptLabelValue(lines, 'Father', st.father_name);
+  } else {
+    receiptLabelValue(lines, 'Roll No', rec.student_roll_no || (st ? st.roll : '') || '-');
+    receiptLabelValue(lines, 'Name', st ? st.name : (rec.student_name || '-'));
+    if(st && st.father_name) receiptLabelValue(lines, 'Father', st.father_name);
+  }
+  var totalFee = 0, totalBalance = 0;
+  if(isFamily){
+    members.forEach(function(m){
+      lines.push(dash);
+      receiptWrapText(m.st.name + ' (' + m.st.roll + ')', 32).forEach(function(l){ lines.push(l); });
+      subjectLines(m.rows);
+      receiptLabelValue(lines, 'Member Fee', rs(m.fee));
+      receiptLabelValue(lines, 'Member Paid', rs(m.paid));
+      receiptLabelValue(lines, 'Member Balance', rs(m.balance));
+      totalFee += m.fee;
+      totalBalance += m.balance;
+    });
+  } else {
+    var rows = receiptSubjectRows(rec, st, num(rec.amount_received));
+    subjectLines(rows);
+    totalFee = rows.reduce(function(a, r){ return a + r.fee; }, 0);
+    totalBalance = Math.max(0, num(rec.balance_after));
+    if(rec.balance_after == null) totalBalance = rows.reduce(function(a, r){ return a + r.balance; }, 0);
+  }
+  lines.push(dash);
+  receiptLabelValue(lines, 'Total Fees', rs(totalFee));
+  receiptLabelValue(lines, 'Admission', rs(num(rec.admission_fee)));
+  receiptLabelValue(lines, 'Received', rs(num(rec.amount_received) + num(rec.admission_fee)));
+  if(num(rec.discount) > 0) receiptLabelValue(lines, 'Discount', rs(rec.discount));
+  if(num(rec.advance) > 0) receiptLabelValue(lines, 'Advance', rs(rec.advance));
+  receiptLabelValue(lines, 'Balance', rs(totalBalance));
+  receiptLabelValue(lines, 'Received by', rec.received_by || '-');
+  if(rec.reversed) receiptWrapText('REVERSED - this payment was reversed and is no longer valid.', 32).forEach(function(l){ lines.push(l); });
+  if(principalSignatureImgHTML(24)){
+    lines.push('');
+    lines.push('Principal Signature');
+  }
+  receiptCenterLine('Student Copy').forEach(function(l){ lines.push(l); });
+  if(data.receiptNote) receiptWrapText(data.receiptNote, 32).forEach(function(l){ lines.push(l); });
+  if(data.receiptInstructions){
+    lines.push('Instructions:');
+    String(data.receiptInstructions).split('\n').forEach(function(part){
+      receiptWrapText(part, 32).forEach(function(l){ lines.push(l); });
+    });
+  }
+  lines.push(dash);
+  return lines;
+}
+function escposReceiptBytes(lines){
+  var bytes = [0x1b, 0x40, 0x1b, 0x45, 0x01];
+  var headerDone = false;
+  lines.forEach(function(line){
+    if(!headerDone && /^-{10,}$/.test(line)){
+      bytes.push(0x1b, 0x45, 0x00);
+      headerDone = true;
+    }
+    var s = receiptAscii(line) || '';
+    for(var i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 0x7f);
+    bytes.push(0x0a);
+  });
+  if(!headerDone) bytes.push(0x1b, 0x45, 0x00);
+  bytes.push(0x1b, 0x64, 0x03);
+  bytes.push(0x1d, 0x56, 0x01);
+  return new Uint8Array(bytes);
+}
+function receiptUsbFilters(){
+  return [
+    {classCode:7},
+    {vendorId:0x04b8}, {vendorId:0x0519}, {vendorId:0x0416},
+    {vendorId:0x0483}, {vendorId:0x28e9}, {vendorId:0x0fe6},
+    {vendorId:0x154f}, {vendorId:0x1d90}, {vendorId:0x067b}
+  ];
+}
+function receiptUsbEndpoint(device){
+  var configs = device.configurations || (device.configuration ? [device.configuration] : []);
+  var fallback = null;
+  for(var c = 0; c < configs.length; c++){
+    var interfaces = configs[c].interfaces || [];
+    for(var i = 0; i < interfaces.length; i++){
+      var alternates = interfaces[i].alternates || [];
+      for(var a = 0; a < alternates.length; a++){
+        var alt = alternates[a];
+        var endpoints = alt.endpoints || [];
+        for(var e = 0; e < endpoints.length; e++){
+          var ep = endpoints[e];
+          if(ep.direction !== 'out' || ep.type !== 'bulk') continue;
+          var found = {configurationValue:configs[c].configurationValue,
+            interfaceNumber:interfaces[i].interfaceNumber,
+            alternateSetting:alt.alternateSetting, endpointNumber:ep.endpointNumber};
+          if(alt.interfaceClass === 7) return found;
+          if(!fallback) fallback = found;
+        }
+      }
+    }
+  }
+  return fallback;
+}
+async function printReceiptUsb(rec, st, familyMode){
+  if(!navigator.usb || !navigator.usb.requestDevice) return {ok:false, reason:'unavailable'};
+  var device = receiptUsbDevice;
+  try{
+    if(!device && navigator.usb.getDevices){
+      var known = await navigator.usb.getDevices();
+      if(known && known.length) device = known[0];
+    }
+    if(!device){
+      try{
+        device = await navigator.usb.requestDevice({filters:receiptUsbFilters()});
+      }catch(e){
+        return {ok:false, reason:'denied'};
+      }
+    }
+    if(!device) return {ok:false, reason:'denied'};
+    receiptUsbDevice = device;
+    var target = receiptUsbEndpoint(device);
+    if(!target) return {ok:false, reason:'error'};
+    await device.open();
+    try{
+      if(!device.configuration || device.configuration.configurationValue !== target.configurationValue)
+        await device.selectConfiguration(target.configurationValue);
+      await device.claimInterface(target.interfaceNumber);
+      try{
+        if(target.alternateSetting) await device.selectAlternateInterface(target.interfaceNumber, target.alternateSetting);
+        var bytes = escposReceiptBytes(receiptTextLines(rec, st, familyMode));
+        for(var offset = 0; offset < bytes.length; offset += 2048){
+          var result = await device.transferOut(target.endpointNumber, bytes.slice(offset, offset + 2048));
+          if(result && result.status && result.status !== 'ok') throw new Error('USB transfer ' + result.status);
+        }
+      } finally {
+        try{ await device.releaseInterface(target.interfaceNumber); }catch(e){}
+      }
+    } finally {
+      try{ await device.close(); }catch(e){}
+    }
+    return {ok:true};
+  }catch(e){
+    receiptUsbDevice = null;
+    return {ok:false, reason:'error'};
+  }
+}
+function printThermalReceipt(){
+  if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
+  var rec = lastReceipt.rec, st = lastReceipt.st, familyMode = receiptFamilyMode;
+  printReceiptUsb(rec, st, familyMode).then(function(result){
+    if(result && result.ok){
+      showToast('Receipt sent to the printer.', 'ok');
+      return;
+    }
+    var reason = result && result.reason;
+    if(reason === 'unavailable')
+      showToast('Direct USB printing is not available in this browser. Opening the print window instead.', 'err', 6000);
+    else if(reason === 'denied')
+      showToast('Printer was not selected. Opening the print window instead.', 'err', 6000);
+    else
+      showToast('Direct USB printing failed. Opening the print window instead.', 'err', 6000);
+    printThermalReceiptWindow();
+  }).catch(function(){
+    showToast('Direct USB printing failed. Opening the print window instead.', 'err', 6000);
+    printThermalReceiptWindow();
+  });
 }
 function printReceipt(){
   clearThermalPrintPage();
