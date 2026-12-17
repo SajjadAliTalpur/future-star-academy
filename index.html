@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.82">
+<meta name="app-version" content="1.4.83">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2257,7 +2257,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.82 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.83 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2336,8 +2336,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.82" stamp. */
-var APP_VERSION = '1.4.82';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
+var APP_VERSION = '1.4.83';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -7960,6 +7960,51 @@ function teacherNamesAll(){
   // v1.4.53: ONLY real added teacher records - never seeded subject-teacher names.
   return (fbData.teachers || []).map(function(t){ return t.name; }).filter(function(v){ return !!v; });
 }
+/* v1.4.83: Teacher Pay clarity (Sir Sumair screenshot, Dec 2026: Share
+   Due Rs 27,650, Paid Rs 9,800, Balance Rs 17,850 while some fees had
+   not arrived yet - the teacher could demand the whole Balance).
+   Share Due was already collected-only money (teacherDue in
+   shiftSplitFor accrues from actual payments: family splits resolved,
+   reversed payments excluded, discount is not cash, arrears count in
+   the month they are collected), but the labels read like the whole
+   month was due now. Every Teacher Pay surface now shows the same
+   five figures from here: Total Expected Share (poora month, jab sab
+   fees aa jayen), Share from Collected Fees (abhi tak mili fees se),
+   Paid, Abhi Payable (collected share minus paid - itna amount admin
+   ke paas hona chahiye) and Remaining Expected (fees aane par).
+   Display only - no money maths or stored data changed. */
+function teacherExpectedShareByName(name){
+  var rec = null;
+  (fbData.teachers || []).forEach(function(x){ if(x && x.name === name) rec = x; });
+  var subs = [];
+  function addSub(v){ v = String(v || '').trim(); if(v && subs.indexOf(v) < 0) subs.push(v); }
+  if(rec){ (rec.subjects || []).forEach(addSub); addSub(rec.subject); addSub(rec.course); }
+  /* Subjects assigned to this teacher in the subject list count too, so
+     a teacher whose record subjects were never filled in does not show
+     Rs 0 expected while collected share is coming in. */
+  (fbData.subjects || []).forEach(function(sj){ if(sj && sj.teacher === name) addSub(sj.name); });
+  return teacherExpectedShare({name:name, subjects:subs});
+}
+function teacherPayFigures(name, s){
+  s = s || financeSummary(FB_MONTH);
+  var month = s.month || FB_MONTH;
+  var expected = teacherExpectedShareByName(name);
+  var collected = num((s.teacherDue || {})[name]);
+  var paid = 0;
+  activeTeacherPayments().forEach(function(t){
+    if(t.teacher === name && monthOf(t.date) === month) paid += num(t.amount_paid);
+  });
+  return {expected:expected, collected:collected, paid:paid,
+    payableNow:collected - paid,
+    /* Collected can pass Expected when arrears or admission fee arrive
+       (English share basis includes admission) - remaining never shows
+       negative. */
+    remainingExpected:Math.max(0, expected - collected)};
+}
+function abhiPayableText(v){
+  v = num(v);
+  return v < 0 ? rs(-v) + ' advance (zyada diya gaya)' : rs(v);
+}
 function renderLeaves(){
   var el = $('leavesList'); if(!el) return;
   var list = (fbData.leaves || []).slice().sort(function(a, b){ return (a.createdAt < b.createdAt ? 1 : -1); });
@@ -8040,16 +8085,21 @@ function renderTeacherPay(){
   var html = '';
   if(tpPaySelected){
     var t = tpPaySelected;
-    var due = s.teacherDue[t] || 0, paid = s.teacherPaid[t] || 0;
+    var fig = teacherPayFigures(t, s);
     var _tr = null; (fbData.teachers || []).forEach(function(x){ if(x && x.name === t) _tr = x; });
     var _ph = (_tr && _tr.photo) ? String(_tr.photo).trim() : '';
     var _av = (_ph && _ph.indexOf('/file/d/') < 0 && _ph.indexOf('?id=') < 0) ? '<img src="' + esc(_ph) + '" alt="" style="width:44px;height:44px;border-radius:50%;object-fit:cover;border:2px solid var(--gold);vertical-align:middle;margin-right:10px">' : '<span style="display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:50%;background:' + ((_tr && _tr.gender === 'Girl') ? '#f9e2ec;color:#9d174d' : ((_tr && _tr.gender === 'Boy') ? '#dbeafe;color:#0b3d91' : '#e8edf5;color:#5a6b85')) + ';font-weight:800;font-size:18px;vertical-align:middle;margin-right:10px">' + esc((t || '?').trim().charAt(0).toUpperCase()) + '</span>';
     html = '<div class="portal-section" style="margin-bottom:0"><div style="display:flex;gap:10px;align-items:center;margin-bottom:6px">' + _av + '<h4 style="margin-top:0;color:var(--blue)">' + esc(t) + '</h4></div>'
       + '<div class="table-scroll"><table><tbody>'
-      + '<tr><td>Share due</td><td><b>' + rs(due) + '</b></td></tr>'
-      + '<tr><td>Paid</td><td><b>' + rs(paid) + '</b></td></tr>'
-      + '<tr><td>Balance</td><td><b>' + rs(due - paid) + '</b></td></tr>'
+      + '<tr><td>Total Expected Share (poora month, jab sab fees aa jayen)</td><td><b>' + rs(fig.expected) + '</b></td></tr>'
+      + '<tr><td>Share from Collected Fees (abhi tak mili fees se)</td><td><b>' + rs(fig.collected) + '</b></td></tr>'
+      + '<tr><td>Paid</td><td><b>' + rs(fig.paid) + '</b></td></tr>'
+      + '<tr><td><b>Abhi Payable (admin ke paas hona chahiye)</b></td><td><b>' + abhiPayableText(fig.payableNow) + '</b></td></tr>'
+      + '<tr><td>Remaining Expected (baqi fees aane par)</td><td><b>' + rs(fig.remainingExpected) + '</b></td></tr>'
       + '</tbody></table></div>'
+      + '<p class="note" style="margin:8px 0 0">' + (fig.payableNow < 0
+          ? 'Abhi ke hisaab se ' + esc(t) + ' ko ' + rs(-fig.payableNow) + ' advance diya ja chuka hai - mili hui fees ke share se zyada. Baqi fees aane par ye adjust ho jayega.'
+          : 'Abhi ke hisaab se admin ke paas ' + esc(t) + ' ke <b>' + rs(fig.payableNow) + '</b> hone chahiye - ye sirf mili hui fees ke share se hai, paid nikaal kar. Total Expected poora month ka hai, wo abhi dena nahi hai.') + '</p>'
       + '<div style="margin-top:10px"><button class="btn small" type="button" onclick="payTeacherShare(\'' + esc(t).replace(/'/g, '') + '\')">Pay</button></div></div>';
   } else {
     html = '<p class="note">No teachers yet.</p>';
@@ -8073,7 +8123,7 @@ function renderTeacherPay(){
   html += '<div class="portal-section" style="margin-top:14px"><h4 style="margin-top:0;color:var(--blue)">Owners - Expense Pool</h4>'
     + '<div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + ownRows + '</tbody></table></div>'
     + '<h4 style="color:var(--blue)">Teacher Subjects</h4><div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + subjRows + '</tbody></table></div>'
-    + '<h4 style="color:var(--blue)">Still To Give - Total ' + rs(s.toGiveTotal) + '</h4>'
+    + '<h4 style="color:var(--blue)">Still To Give (abhi payable, collected fees se) - Total ' + rs(s.toGiveTotal) + '</h4>'
     + (s.toGive.length ? s.toGive.map(function(g){ return '<p style="margin:4px 0">' + esc(g.who) + ': <b>' + rs(g.amount) + '</b></p>'; }).join('') : '<p>Nothing outstanding.</p>')
     + '</div>';
   var el = $('tpCards'); if(el) el.innerHTML = html;
@@ -8120,8 +8170,13 @@ function renderTpHistory(){
   }
   var per = {};
   activeTeacherPayments().forEach(function(t){ if(monthOf(t.date) !== FB_MONTH) return; per[t.teacher] = (per[t.teacher] || 0) + num(t.amount_paid); });
-  var rows = teacherNamesAll().map(function(t){ return '<tr><td>' + _tpAv(t) + esc(t) + '</td><td>' + rs(s.teacherDue[t] || 0) + '</td><td>' + rs(per[t] || 0) + '</td><td><b>' + rs((s.teacherDue[t] || 0) - (per[t] || 0)) + '</b></td></tr>'; }).join('');
-  html += '<h4 style="color:var(--blue)">This Month - Due vs Paid</h4><div class="table-scroll"><table><thead><tr><th>Teacher</th><th>Share Due</th><th>Paid (all instalments)</th><th>Balance</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  var rows = teacherNamesAll().map(function(t){
+    var f = teacherPayFigures(t, s);
+    return '<tr><td>' + _tpAv(t) + esc(t) + '</td><td>' + rs(f.expected) + '</td><td>' + rs(f.collected) + '</td><td>' + rs(f.paid) + '</td><td><b>' + abhiPayableText(f.payableNow) + '</b></td><td>' + rs(f.remainingExpected) + '</td></tr>';
+  }).join('');
+  html += '<h4 style="color:var(--blue)">This Month - Expected vs Collected vs Paid</h4>'
+    + '<p class="note" style="margin:0 0 8px"><b>Abhi Payable</b> sirf mili hui fees ke share se hai - itna amount admin ke paas hona chahiye, teacher ko abhi sirf yehi dena hai. <b>Total Expected Share</b> poora month ka hai, jab sab fees aa jayen. <b>Remaining Expected</b> baqi fees aane par bane ga.</p>'
+    + '<div class="table-scroll"><table><thead><tr><th>Teacher</th><th>Total Expected Share (poora month)</th><th>Share from Collected Fees (abhi tak mili fees se)</th><th>Paid (all instalments)</th><th>Abhi Payable (admin ke paas hona chahiye)</th><th>Remaining Expected (fees aane par)</th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   el.innerHTML = html;
 }
 
@@ -9673,7 +9728,8 @@ function payTeacherShare(t){
     if(sel.scrollIntoView) sel.scrollIntoView({block:'center'});
   }
   var amt = $('tpAmount'); if(amt) amt.focus();
-  setMsg('tpMsg', 'Paying ' + t + ' - enter the amount and save.', 'ok');
+  var _fig = teacherPayFigures(t, financeSummary(FB_MONTH));
+  setMsg('tpMsg', 'Paying ' + t + ' - abhi payable (mili hui fees ke share se) ' + abhiPayableText(_fig.payableNow) + ' hai. Amount likh kar save karein.', 'ok');
 }
 
 /* ---------- Reports ---------- */
@@ -11252,17 +11308,18 @@ function renderTeacherPanel(){
   var todaySlots = data.slots.filter(function(x){ return x.day === todayName && (x.teacher === t.name || (t.subjects || []).indexOf(x.subject) >= 0); });
   var myStudents = teacherStudents(t);
   var s = financeSummary(FB_MONTH);
-  var due = s.teacherDue[t.name] || 0, paid = s.teacherPaid[t.name] || 0;
-  var expected = teacherExpectedShare(t);
+  var fig = teacherPayFigures(t.name, s);
+  var due = fig.collected, paid = fig.paid, expected = fig.expected;
   /* v1.4.53: full software dashboard - header, real stat cards, today classes */
   var el = $('teacherPanelBody');
   if(el){
     var html = '<div class="portal-head" style="border-radius:14px;margin-bottom:16px"><img class="portal-logo" alt="Future Star Academy logo"><div><h3>Welcome, ' + esc(t.name) + '</h3><p>' + esc(subs.join(', ')) + ' &nbsp;·&nbsp; ' + esc(todayName) + '</p></div></div>'
       + '<div class="portal-stats">'
       + '<div class="portal-stat"><div class="v">' + myStudents.length + '</div><div class="l">My Students</div></div>'
-      + '<div class="portal-stat gold"><div class="v">Rs ' + expected.toLocaleString('en-US') + '</div><div class="l">Expected Share</div></div>'
-      + '<div class="portal-stat"><div class="v">Rs ' + due.toLocaleString('en-US') + '</div><div class="l">Share Due (collected)</div></div>'
-      + '<div class="portal-stat green"><div class="v">Rs ' + paid.toLocaleString('en-US') + '</div><div class="l">Share Paid</div></div>'
+      + '<div class="portal-stat gold"><div class="v">Rs ' + Math.round(expected).toLocaleString('en-US') + '</div><div class="l">Total Expected Share (poora month)</div></div>'
+      + '<div class="portal-stat"><div class="v">Rs ' + Math.round(due).toLocaleString('en-US') + '</div><div class="l">Share from Collected Fees</div></div>'
+      + '<div class="portal-stat green"><div class="v">Rs ' + Math.round(paid).toLocaleString('en-US') + '</div><div class="l">Share Paid</div></div>'
+      + '<div class="portal-stat green"><div class="v">' + abhiPayableText(fig.payableNow) + '</div><div class="l">Abhi Payable (admin ke paas hona chahiye)</div></div>'
       + '<div class="portal-stat teal"><div class="v">' + todaySlots.length + '</div><div class="l">Classes Today</div></div>'
       + '</div>'
       + '<div class="portal-section"><h4>Today\'s Classes - ' + esc(todayName) + '</h4>';
@@ -11281,8 +11338,8 @@ function renderTeacherPanel(){
   if(payEl){
     payEl.innerHTML = teacherSubjectPctHTML(t)
       + '<div class="portal-section"><h3 style="margin-top:0;color:var(--blue)">My Pay - ' + FB_MONTH + '</h3>'
-      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Expected share this month (your subject fees on generated challans)</td><td>' + rs(expected) + '</td></tr><tr><td>Share due from collected fees</td><td>' + rs(due) + '</td></tr><tr><td>Share paid to you</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Balance to receive (collected)</td><td>' + rs(due - paid) + '</td></tr></tbody></table></div>'
-      + '<p class="kv-hint">Expected share is what you will earn when your students pay this month\'s challans. Share due grows as fees are collected. The admin pays you and records it here.</p></div>';
+      + '<div class="table-scroll"><table class="kv-table"><tbody><tr><td>Total Expected Share (poora month, jab sab fees aa jayen)</td><td>' + rs(expected) + '</td></tr><tr><td>Share from Collected Fees (abhi tak mili fees se)</td><td>' + rs(due) + '</td></tr><tr><td>Share paid to you</td><td>' + rs(paid) + '</td></tr><tr class="total"><td>Abhi Payable (admin ke paas hona chahiye)</td><td>' + abhiPayableText(fig.payableNow) + '</td></tr><tr><td>Remaining Expected (baqi fees aane par)</td><td>' + rs(fig.remainingExpected) + '</td></tr></tbody></table></div>'
+      + '<p class="kv-hint">Total Expected Share poora month ka hai, jab sab students fees de dein. Share from Collected Fees sirf mili hui fees se banta hai aur fees aane par barhta hai. Abhi Payable wo amount hai jo abhi ke hisaab se admin ke paas aapka hona chahiye.</p></div>';
   }
   var stuFeesEl = $('teacherStudentFeesBody');
   if(stuFeesEl){
