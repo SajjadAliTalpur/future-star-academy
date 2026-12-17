@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.87">
+<meta name="app-version" content="1.4.88">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -903,6 +903,187 @@ table{min-width:520px}
    Used on #personPermCard (.shadow) and #setupNoteCard (.shadow + .bg-edwa-lightbg). */
 .shadow{box-shadow:0 1px 3px 0 rgb(0 0 0/.1),0 1px 2px -1px rgb(0 0 0/.1)}
 .bg-edwa-lightbg{background-color:#f4f6f9}
+
+/* ================= v1.4.88: GLASSMORPHISM REDESIGN (CSS only) =================
+   Sajjad asked for the whole website in a glass look: soft colourful
+   gradient background, frosted translucent cards, thin light borders,
+   soft shadows, rounded corners. Rules kept from his earlier orders:
+   English-only UI, finance numbers high contrast, print stays clean
+   white (see the print block at the end of this section), and light
+   enough for his 4 GB laptop - backdrop blur is used ONLY on the fixed
+   header, admin sidebar/topbar, hero panel and modal boxes (one layer
+   at a time), never on every card or table row. Cards get the frosted
+   look from translucent white over the gradient mesh instead.
+   Revert: restore ~/workspace/fscc-backups/index-v1.4.87-before-glass.html */
+:root{--ink:#14263f;--muted:#43536b;--line:rgba(11,61,145,.16);--card:rgba(255,255,255,.78);
+  --glass:linear-gradient(145deg,rgba(255,255,255,.84),rgba(255,255,255,.60));
+  --glass-strong:linear-gradient(145deg,rgba(255,255,255,.92),rgba(255,255,255,.78));
+  --glass-border:1px solid rgba(255,255,255,.78);
+  --glass-shadow:0 10px 30px rgba(11,61,145,.15),inset 0 1px 0 rgba(255,255,255,.92);
+  --mesh:radial-gradient(900px 520px at 12% -6%,rgba(37,99,235,.38),rgba(37,99,235,0) 62%),
+    radial-gradient(820px 520px at 96% 4%,rgba(245,179,1,.40),rgba(245,179,1,0) 60%),
+    radial-gradient(760px 620px at 88% 96%,rgba(20,184,166,.32),rgba(20,184,166,0) 62%),
+    radial-gradient(700px 560px at 4% 92%,rgba(168,85,247,.26),rgba(168,85,247,0) 62%),
+    linear-gradient(135deg,#cfe4ff 0%,#e3f2ff 42%,#fdf0d5 100%)}
+body{background:#dbeafe;color:var(--ink)}
+body::before{content:'';position:fixed;inset:0;z-index:-1;background:var(--mesh)}
+section:nth-of-type(even){background:transparent}
+::selection{background:rgba(245,179,1,.45)}
+
+/* Fixed public header: frosted bar */
+header.site{background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border-bottom:1px solid rgba(255,255,255,.85);box-shadow:0 10px 30px rgba(11,61,145,.16)}
+nav.main a:hover{background:rgba(255,255,255,.75);box-shadow:inset 0 -2px 0 var(--gold),0 4px 14px rgba(11,61,145,.12)}
+.nav-toggle{background:rgba(255,255,255,.72);border:1px solid rgba(11,61,145,.30)}
+@media(max-width:900px){nav.main{background:rgba(255,255,255,.94);border-bottom:1px solid rgba(255,255,255,.9)}}
+
+/* Hero: rich gradient with one frosted panel */
+.hero{background:radial-gradient(720px 420px at 92% -10%,rgba(245,179,1,.55),rgba(245,179,1,0) 60%),
+  radial-gradient(680px 460px at 0% 110%,rgba(20,184,166,.50),rgba(20,184,166,0) 62%),
+  linear-gradient(135deg,#0b3d91 0%,#1256c4 52%,#0e7c86 100%);border-bottom:1px solid rgba(255,255,255,.55)}
+.hero-in{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.42);border-radius:26px;padding:30px 32px;
+  -webkit-backdrop-filter:blur(10px) saturate(1.4);backdrop-filter:blur(10px) saturate(1.4);
+  box-shadow:0 24px 50px rgba(4,26,64,.35),inset 0 1px 0 rgba(255,255,255,.45)}
+.hero-logo{background:rgba(255,255,255,.88);border:1px solid rgba(255,255,255,.9);box-shadow:0 14px 34px rgba(4,26,64,.35)}
+
+/* Frosted cards everywhere (translucent, no per-card blur) */
+.card,.portal-section,.set-card,.portal-stat,.mcard,.acard,.subj-card,.tt-grp-card,.edap-tile,.edap-sumcard,
+.edap-modgroup,.glance-box,.tc-pct-chip,.receipt:not(.receipt-thermal),
+#adminPanel .dash-metric,#adminPanel .mod-tile,#adminPanel .admin-main .card,#adminPanel .admin-main .admin-row,
+#adminPanel .portal-stat,#adminPanel #atab-reports .portal-section.report-card{
+  background:var(--glass);border:var(--glass-border);border-radius:18px;box-shadow:var(--glass-shadow);color:var(--ink)}
+.card:hover{box-shadow:0 16px 38px rgba(11,61,145,.20),inset 0 1px 0 rgba(255,255,255,.95)}
+.set-card,.portal-section.report-card,#studentPanel .portal-section,#parentPanel .portal-section,#teacherPanel .portal-section{
+  border-top:5px solid var(--set-acc,#0b3d91)}
+.course-card,.faculty-card,.quote-card,.video-card,#about .card,#contact .card{border-top:4px solid var(--blue)}
+#adminPanel .dash-metric{border-top:4px solid var(--blue)}
+#adminPanel .dash-metric.teal{border-top-color:#14b8a6}
+#adminPanel .dash-metric.gold{border-top-color:#f59e0b}
+#adminPanel .dash-metric.green{border-top-color:#22c55e}
+#adminPanel .dash-metric.red{border-top-color:#ef4444}
+#adminPanel .portal-stat .v,#adminPanel .portal-stat .l{color:var(--ink)}
+.portal-stat{border-left:5px solid var(--blue)}
+.portal-stat.est{background:linear-gradient(145deg,rgba(255,248,220,.92),rgba(255,255,255,.70))}
+#adminPanel #atab-reports .portal-section.report-card h4{color:var(--set-acc-dark,#0b3d91)}
+#adminPanel #atab-reports .portal-section.report-card p{color:var(--muted)}
+.stat{border:1px solid rgba(255,255,255,.55);border-radius:18px;box-shadow:0 14px 32px rgba(11,61,145,.24),inset 0 1px 0 rgba(255,255,255,.5)}
+.faculty-photo{background:rgba(255,255,255,.8)}
+.slides{border:1px solid rgba(255,255,255,.8);border-radius:20px;box-shadow:var(--glass-shadow)}
+.slider-arrow{background:rgba(11,61,145,.62);border:1px solid rgba(255,255,255,.55);
+  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+footer{background:linear-gradient(135deg,rgba(11,61,145,.92),rgba(14,124,134,.88));border-top:1px solid rgba(255,255,255,.5)}
+
+/* Tables: glass shell, solid readable header, clear numbers */
+.table-scroll{background:var(--glass-strong);border:var(--glass-border);border-radius:18px;box-shadow:var(--glass-shadow)}
+th,#adminPanel table th{background:linear-gradient(135deg,rgba(11,61,145,.96),rgba(18,86,196,.94));color:#fff;
+  text-transform:none;font-size:inherit;letter-spacing:0}
+#adminPanel .admin-main table thead th{background:linear-gradient(135deg,rgba(11,61,145,.96),rgba(18,86,196,.94));color:#fff}
+td{border-bottom:1px solid rgba(11,61,145,.12);color:var(--ink)}
+tbody tr:nth-child(even),#adminPanel table tbody tr:nth-child(even){background:rgba(219,234,254,.42)}
+tbody tr:hover{background:rgba(255,255,255,.62)}
+.kv-table td{border-bottom:1px solid rgba(11,61,145,.12)}
+.student-fees-table tr.sf-total td{background:rgba(191,219,254,.75)}
+.admin-row{border-bottom:1px solid rgba(11,61,145,.12)}
+.ann-item{border-bottom:1px solid rgba(11,61,145,.12)}
+
+/* Buttons and tabs */
+.btn{border-radius:13px;border:1px solid rgba(255,255,255,.45);
+  background:linear-gradient(135deg,#0b3d91,#1565d8 60%,#0e7c86);box-shadow:0 10px 24px rgba(11,61,145,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+.btn:hover{background:linear-gradient(135deg,#1256c4,#1d6fd1 60%,#0aa5a0);box-shadow:0 14px 30px rgba(11,61,145,.36),inset 0 1px 0 rgba(255,255,255,.5)}
+#adminPanel .btn:not(.outline):not(.gold):not(.whatsapp){background:linear-gradient(135deg,#0b3d91,#1565d8 60%,#0e7c86);
+  border-color:rgba(255,255,255,.45);box-shadow:0 10px 24px rgba(11,61,145,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+#adminPanel .btn:not(.outline):not(.gold):not(.whatsapp):hover{background:linear-gradient(135deg,#1256c4,#1d6fd1 60%,#0aa5a0);
+  box-shadow:0 14px 30px rgba(11,61,145,.36),inset 0 1px 0 rgba(255,255,255,.5)}
+.btn.gold{background:linear-gradient(135deg,#f5b301,#ffc61a);box-shadow:0 10px 24px rgba(245,179,1,.38),inset 0 1px 0 rgba(255,255,255,.65)}
+.btn.outline,#adminPanel .btn.outline{background:rgba(255,255,255,.62);border:1px solid rgba(11,61,145,.38);color:var(--blue) !important;
+  box-shadow:0 6px 18px rgba(11,61,145,.14),inset 0 1px 0 rgba(255,255,255,.9)}
+.btn.outline:hover,#adminPanel .btn.outline:hover{background:rgba(255,255,255,.85)}
+#adminPanel #rpBtns .btn.outline{background:rgba(255,255,255,.62);color:var(--blue) !important;border:1px solid rgba(11,61,145,.38)}
+.tabs button,.edap-form-tabs button,.rv-bar .rv-tab{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);
+  color:var(--blue);border-radius:999px;box-shadow:0 4px 14px rgba(11,61,145,.10)}
+.tabs button.on,.edap-form-tabs button.on,.rv-bar .rv-tab.on{background:linear-gradient(135deg,#0b3d91,#0e7c86);color:#fff;border-color:rgba(255,255,255,.5)}
+.edap-pills button,.edap-dashnav button{background:rgba(255,255,255,.58);border:1px solid rgba(255,255,255,.85);border-radius:999px;color:var(--blue)}
+.edap-pills button.on,.edap-dashnav button.on{background:linear-gradient(135deg,#0b3d91,#0e7c86);color:#fff}
+
+/* Forms */
+input,select,textarea{accent-color:var(--blue)}
+.form-grid input,.form-grid textarea,.form-grid select,.modal-box input,.modal-box textarea,.modal-box select,
+.search-row input,.rv-pagenav input{background:rgba(255,255,255,.86);border:1.5px solid rgba(11,61,145,.28);border-radius:12px;color:var(--ink)}
+.form-grid input:focus,.form-grid textarea:focus,.form-grid select:focus,.modal-box input:focus,.modal-box textarea:focus,
+.modal-box select:focus,.search-row input:focus{border-color:var(--blue2);outline:3px solid rgba(37,99,235,.22);outline-offset:1px;background:rgba(255,255,255,.96)}
+.form-grid input[type=file]{background:rgba(255,255,255,.55);border-style:dashed}
+.edap-setlinks button{border-bottom:1px solid rgba(11,61,145,.10)}
+.edap-setlinks button:hover{background:rgba(255,255,255,.65);border-radius:8px}
+.edap-modlink{border-bottom:1px solid rgba(11,61,145,.10);border-radius:10px}
+.edap-modlink:hover{background:rgba(255,255,255,.68);color:var(--blue)}
+
+/* Modals, login, loading, toasts: one frosted layer at a time */
+.modal{background:radial-gradient(760px 480px at 90% 0%,rgba(245,179,1,.35),rgba(245,179,1,0) 60%),
+  radial-gradient(720px 520px at 0% 100%,rgba(20,184,166,.35),rgba(20,184,166,0) 62%),rgba(10,32,72,.48)}
+.modal-box,.tt-modal-box,#adminPanel .tt-modal-box,#adminPanel .glance-box{background:var(--glass-strong);
+  border:var(--glass-border);border-radius:22px;box-shadow:0 28px 64px rgba(4,26,64,.38),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}
+#tcDetailsModal .portal-section{background:transparent;border:0;box-shadow:none}
+#fsccLoading{background:rgba(219,234,254,.72);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+#fsccLoading .box{background:var(--glass-strong);border:var(--glass-border);border-radius:22px;box-shadow:var(--glass-shadow)}
+.toast{border:1px solid rgba(255,255,255,.55);border-radius:14px;box-shadow:0 14px 34px rgba(4,26,64,.32)}
+#updateToast{background:rgba(20,38,63,.92);border:1px solid rgba(255,255,255,.35);border-radius:14px}
+
+/* Portals: student / parent / teacher */
+body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,
+body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{background:var(--mesh)}
+#studentPanel .modal-box.portal-box,#parentPanel .modal-box.portal-box,#teacherPanel .modal-box.portal-box{
+  background:rgba(255,255,255,.46);border:var(--glass-border);border-radius:24px;
+  box-shadow:0 28px 64px rgba(11,61,145,.28),inset 0 1px 0 rgba(255,255,255,.85)}
+.portal-head{background:radial-gradient(560px 300px at 96% -20%,rgba(245,179,1,.55),rgba(245,179,1,0) 60%),
+  linear-gradient(120deg,rgba(11,61,145,.96),rgba(21,101,216,.94) 55%,rgba(10,165,160,.92));
+  border-bottom:1px solid rgba(255,255,255,.55)}
+.portal-head .portal-logo{background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.9)}
+.portal-body{background:transparent}
+.portal-kid{background:var(--glass);border:var(--glass-border);border-radius:16px;box-shadow:var(--glass-shadow)}
+.tc-pct-chip{border-left:5px solid var(--blue)}
+
+/* Admin shell: frosted sidebar and topbar over the mesh */
+#adminPanel{background:var(--mesh);color:var(--ink)}
+#adminPanel .admin-box{background:transparent;border:0;border-radius:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#adminPanel .admin-main{background:transparent}
+#adminPanel .admin-sidebar{background:rgba(255,255,255,.52);color:var(--ink);
+  -webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border-right:1px solid rgba(255,255,255,.85);box-shadow:14px 0 34px rgba(11,61,145,.14)}
+#adminPanel .admin-group{color:#5a6b85}
+#adminPanel .edap-modules button{color:var(--ink);border-radius:12px}
+#adminPanel .edap-modules button:hover{background:rgba(255,255,255,.72);transform:none;filter:none}
+#adminPanel .edap-modules button.on{background:linear-gradient(135deg,#0b3d91,#0e7c86);color:#fff;
+  box-shadow:0 8px 20px rgba(11,61,145,.30),inset 0 1px 0 rgba(255,255,255,.45)}
+#adminPanel .edap-modules button .material-symbols-outlined{color:var(--blue)}
+#adminPanel .edap-modules button.on .material-symbols-outlined{color:#fff}
+#adminPanel #adminTabs button{color:var(--ink);background:transparent;border-radius:12px}
+#adminPanel #adminTabs button:hover{transform:none;color:var(--blue);background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);filter:none}
+#adminPanel #adminTabs button.on{background:linear-gradient(135deg,#0b3d91,#0e7c86);color:#fff;border-color:rgba(255,255,255,.5)}
+.edap-topbar{background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5);
+  border-bottom:1px solid rgba(255,255,255,.85);box-shadow:0 10px 26px rgba(11,61,145,.12)}
+.edap-footer{background:rgba(255,255,255,.55);border-top:1px solid rgba(255,255,255,.85)}
+#adminPanel .atab-title{background:radial-gradient(520px 240px at 96% -30%,rgba(245,179,1,.55),rgba(245,179,1,0) 60%),
+  linear-gradient(90deg,rgba(11,61,145,.96) 0%,rgba(18,86,184,.94) 62%,rgba(14,124,134,.92) 100%);
+  border:1px solid rgba(255,255,255,.55);border-radius:16px;box-shadow:0 14px 32px rgba(11,61,145,.28),inset 0 1px 0 rgba(255,255,255,.45)}
+.bg-edwa-lightbg{background-color:rgba(255,255,255,.55)}
+.shadow{box-shadow:var(--glass-shadow)}
+
+/* Small screens: lighter blur, same look */
+@media(max-width:720px){
+  header.site,.edap-topbar,#adminPanel .admin-sidebar{-webkit-backdrop-filter:blur(8px) saturate(1.4);backdrop-filter:blur(8px) saturate(1.4)}
+  .hero-in{padding:22px 18px;border-radius:20px}
+  .card,.portal-section,.set-card,.portal-stat,.mcard{border-radius:16px}
+  .modal-box,.tt-modal-box{border-radius:18px}
+}
+
+/* Print: no glass, clean white exactly as before */
+@media print{
+  body{background:#fff !important}
+  body::before{display:none !important}
+  *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important}
+  #printArea .card,#printArea .portal-section,#printArea .receipt,#printArea .table-scroll{background:#fff !important;border-color:#dbe4f0}
+}
 
 </style>
 </head>
@@ -2280,7 +2461,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.87 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.88 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2360,7 +2541,7 @@ table{min-width:520px}
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.87';
+var APP_VERSION = '1.4.88';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
