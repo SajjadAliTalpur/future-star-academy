@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.97">
+<meta name="app-version" content="1.4.98">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2589,7 +2589,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.97 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.98 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2669,7 +2669,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.97';
+var APP_VERSION = '1.4.98';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9235,7 +9235,6 @@ function printThermalReceiptWindow(){
    unavailable, no printer is selected, or the transfer fails, an
    English toast explains and the isolated print window from
    v1.4.96 runs as fallback. A4 prints are untouched. */
-var receiptUsbDevice = null;
 function receiptAscii(value){
   var s = String(value == null ? '' : value);
   if(s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
@@ -9370,99 +9369,55 @@ function escposReceiptBytes(lines){
   bytes.push(0x1d, 0x56, 0x01);
   return new Uint8Array(bytes);
 }
-function receiptUsbFilters(){
-  return [
-    {classCode:7},
-    {vendorId:0x04b8}, {vendorId:0x0519}, {vendorId:0x0416},
-    {vendorId:0x0483}, {vendorId:0x28e9}, {vendorId:0x0fe6},
-    {vendorId:0x154f}, {vendorId:0x1d90}, {vendorId:0x067b}
-  ];
-}
-function receiptUsbEndpoint(device){
-  var configs = device.configurations || (device.configuration ? [device.configuration] : []);
-  var fallback = null;
-  for(var c = 0; c < configs.length; c++){
-    var interfaces = configs[c].interfaces || [];
-    for(var i = 0; i < interfaces.length; i++){
-      var alternates = interfaces[i].alternates || [];
-      for(var a = 0; a < alternates.length; a++){
-        var alt = alternates[a];
-        var endpoints = alt.endpoints || [];
-        for(var e = 0; e < endpoints.length; e++){
-          var ep = endpoints[e];
-          if(ep.direction !== 'out' || ep.type !== 'bulk') continue;
-          var found = {configurationValue:configs[c].configurationValue,
-            interfaceNumber:interfaces[i].interfaceNumber,
-            alternateSetting:alt.alternateSetting, endpointNumber:ep.endpointNumber};
-          if(alt.interfaceClass === 7) return found;
-          if(!fallback) fallback = found;
-        }
-      }
-    }
+/* v1.4.98: receipt print through the local helper. Direct USB
+   failed because the Windows usbprint driver blocks the WebUSB
+   claim, so Print sends the same ESC/POS bytes to the small
+   helper running on this PC (fscc-receipt-helper, run.bat) at
+   127.0.0.1:8765, which sends them to the POS-80 as a RAW job
+   through the same driver Excel uses. If the helper is not
+   running, an English toast explains and the isolated print
+   window runs as fallback. A4 prints are untouched. */
+function receiptBytesBase64(bytes){
+  var binary = '';
+  for(var i = 0; i < bytes.length; i += 8192){
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + 8192));
   }
-  return fallback;
+  return btoa(binary);
 }
-async function printReceiptUsb(rec, st, familyMode){
-  if(!navigator.usb || !navigator.usb.requestDevice) return {ok:false, reason:'unavailable'};
-  var device = receiptUsbDevice;
+async function printReceiptHelper(rec, st, familyMode){
+  var bytes = escposReceiptBytes(receiptTextLines(rec, st, familyMode));
+  var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
+  var timer = controller ? setTimeout(function(){ controller.abort(); }, 3000) : null;
   try{
-    if(!device && navigator.usb.getDevices){
-      var known = await navigator.usb.getDevices();
-      if(known && known.length) device = known[0];
-    }
-    if(!device){
-      try{
-        device = await navigator.usb.requestDevice({filters:receiptUsbFilters()});
-      }catch(e){
-        return {ok:false, reason:'denied'};
-      }
-    }
-    if(!device) return {ok:false, reason:'denied'};
-    receiptUsbDevice = device;
-    var target = receiptUsbEndpoint(device);
-    if(!target) return {ok:false, reason:'error'};
-    await device.open();
-    try{
-      if(!device.configuration || device.configuration.configurationValue !== target.configurationValue)
-        await device.selectConfiguration(target.configurationValue);
-      await device.claimInterface(target.interfaceNumber);
-      try{
-        if(target.alternateSetting) await device.selectAlternateInterface(target.interfaceNumber, target.alternateSetting);
-        var bytes = escposReceiptBytes(receiptTextLines(rec, st, familyMode));
-        for(var offset = 0; offset < bytes.length; offset += 2048){
-          var result = await device.transferOut(target.endpointNumber, bytes.slice(offset, offset + 2048));
-          if(result && result.status && result.status !== 'ok') throw new Error('USB transfer ' + result.status);
-        }
-      } finally {
-        try{ await device.releaseInterface(target.interfaceNumber); }catch(e){}
-      }
-    } finally {
-      try{ await device.close(); }catch(e){}
-    }
-    return {ok:true};
+    var res = await fetch('http://127.0.0.1:8765/print', {
+      method:'POST',
+      headers:{'Content-Type':'text/plain;charset=UTF-8'},
+      body:JSON.stringify({data:receiptBytesBase64(bytes)}),
+      signal:controller ? controller.signal : undefined
+    });
+    if(timer) clearTimeout(timer);
+    if(res && res.ok) return {ok:true};
+    return {ok:false, reason:'helper-error'};
   }catch(e){
-    receiptUsbDevice = null;
-    return {ok:false, reason:'error'};
+    if(timer) clearTimeout(timer);
+    return {ok:false, reason:'helper-off'};
   }
 }
 function printThermalReceipt(){
   if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
   var rec = lastReceipt.rec, st = lastReceipt.st, familyMode = receiptFamilyMode;
-  printReceiptUsb(rec, st, familyMode).then(function(result){
+  printReceiptHelper(rec, st, familyMode).then(function(result){
     if(result && result.ok){
       showToast('Receipt sent to the printer.', 'ok');
       return;
     }
-    var reason = result && result.reason;
-    if(reason === 'unavailable')
-      showToast('Direct USB printing is not available in this browser. Opening the print window instead.', 'err', 6000);
-    else if(reason === 'denied')
-      showToast('Printer was not selected. Opening the print window instead.', 'err', 6000);
+    if(result && result.reason === 'helper-error')
+      showToast('Receipt helper could not print. Check the helper window and the printer. Opening the print window instead.', 'err', 7000);
     else
-      showToast('Direct USB printing failed. Opening the print window instead.', 'err', 6000);
+      showToast('Receipt helper is not running. Start run.bat on this PC, then try again. Opening the print window instead.', 'err', 7000);
     printThermalReceiptWindow();
   }).catch(function(){
-    showToast('Direct USB printing failed. Opening the print window instead.', 'err', 6000);
+    showToast('Receipt helper is not running. Start run.bat on this PC, then try again. Opening the print window instead.', 'err', 7000);
     printThermalReceiptWindow();
   });
 }
