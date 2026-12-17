@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.88">
+<meta name="app-version" content="1.4.89">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1077,12 +1077,69 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
   .modal-box,.tt-modal-box{border-radius:18px}
 }
 
+
+/* ================= v1.4.89: GLASS POLISH (CSS only) =================
+   Sajjad liked the glass look but reported three things from the
+   Academic Management screenshot: the module title bar text was barely
+   visible (blue text left over from the old EDAP title style sitting on
+   the new blue-green gradient), the grouped-link cards had almost no
+   padding (the group divs never had any - they only became cards in
+   v1.4.88), and the cards did not feel like glass. Fixes: white bold
+   title text with shadow, comfortable padding on every card type and
+   list row, more translucent frosted cards with backdrop blur on the
+   main card surfaces (never on table rows), brighter top highlight,
+   deeper soft shadow and a slightly richer background mesh so the
+   frost shows. Print rules below still strip all glass. */
+:root{
+  --glass:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.46));
+  --glass-border:1px solid rgba(255,255,255,.92);
+  --glass-shadow:0 18px 42px rgba(11,61,145,.22),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.35);
+  --mesh:radial-gradient(900px 520px at 12% -6%,rgba(37,99,235,.52),rgba(37,99,235,0) 62%),
+    radial-gradient(820px 520px at 96% 4%,rgba(245,179,1,.52),rgba(245,179,1,0) 60%),
+    radial-gradient(760px 620px at 88% 96%,rgba(20,184,166,.46),rgba(20,184,166,0) 62%),
+    radial-gradient(700px 560px at 4% 92%,rgba(168,85,247,.38),rgba(168,85,247,0) 62%),
+    linear-gradient(135deg,#bcd9ff 0%,#d6ecff 42%,#fdeec9 100%)}
+/* Module title bar: white bold text, clearly readable on the gradient */
+#adminPanel .atab-title{color:#fff;font-size:1.18rem;font-weight:800;letter-spacing:.01em;
+  padding:16px 22px;margin:0 0 18px;text-shadow:0 1px 3px rgba(4,26,64,.55)}
+.atab-title{color:#fff;text-shadow:0 1px 3px rgba(4,26,64,.55)}
+/* Frosted main cards: real backdrop blur so the mesh shows through */
+.card,.portal-section,.set-card,.portal-stat,.edap-modgroup,.glance-box,
+#adminPanel .dash-metric,#adminPanel .mod-tile,#adminPanel .admin-main .card,
+#adminPanel #atab-reports .portal-section.report-card{
+  -webkit-backdrop-filter:blur(10px) saturate(1.55);backdrop-filter:blur(10px) saturate(1.55)}
+/* Comfortable padding on every card type */
+.portal-section,.set-card,.portal-section.report-card{padding:22px}
+.card,#adminPanel .admin-main .card{padding:22px}
+.edap-modgroup{padding:20px 22px}
+.portal-stat{padding:18px 20px}
+#adminPanel .dash-metric,#adminPanel .mod-tile{padding:18px}
+.edap-tile{padding:14px 8px}
+.edap-sumcard{padding:16px 18px}
+.mcard{padding:16px 18px}
+.glance-box{padding:20px}
+.acard,.subj-card,.tt-grp-card{padding:18px 20px}
+#adminPanel .admin-main .admin-row{padding:12px 16px}
+.edap-modgroups{gap:20px}
+.edap-modgroup h4{padding-bottom:8px;margin:0 0 10px}
+.edap-modlink{padding:11px 10px}
+.edap-setlinks button{padding:10px 10px}
+.portal-section>h4:first-child,.set-card>h4:first-child{margin-bottom:14px}
+@media(max-width:720px){
+  .card,.portal-section,.set-card,.portal-stat,.edap-modgroup,.glance-box{
+    -webkit-backdrop-filter:blur(6px) saturate(1.45);backdrop-filter:blur(6px) saturate(1.45)}
+  .portal-section,.set-card,.card,#adminPanel .admin-main .card{padding:18px}
+  .edap-modgroup{padding:16px 18px}
+  #adminPanel .atab-title{padding:14px 18px;font-size:1.08rem}
+}
+
 /* Print: no glass, clean white exactly as before */
 @media print{
   body{background:#fff !important}
   body::before{display:none !important}
   *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important}
   #printArea .card,#printArea .portal-section,#printArea .receipt,#printArea .table-scroll{background:#fff !important;border-color:#dbe4f0}
+  #printArea .card,#printArea .portal-section{padding:16px 18px}
 }
 
 </style>
@@ -2461,7 +2518,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.88 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.89 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2541,7 +2598,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.88';
+var APP_VERSION = '1.4.89';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
