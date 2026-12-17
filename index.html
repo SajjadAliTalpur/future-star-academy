@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.92">
+<meta name="app-version" content="1.4.93">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -285,10 +285,15 @@ nav.main a:last-child{border-bottom:0}
 .fb-banner{display:none;background:#fff3cd;color:#7a5b00;text-align:center;padding:8px 14px;font-size:.9rem;font-weight:600;border-bottom:2px solid #f5b301}
 .att-btn{margin:2px}
 .receipt{border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0;background:#fff}
-/* v1.4.92: receipt print area matches Sajjad's Excel Receipt sheet.
-   58mm paper in an 80mm printer, so the receipt starts at the left edge
-   and the printed content is 54mm wide, never centred on 80mm. */
-.receipt-thermal{width:54mm;max-width:54mm;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.3;color:#000;background:#fff;padding:1mm 1mm 1mm 2mm;margin:0;overflow:hidden}
+/* v1.4.93: POS-80 printer with 58mm paper loaded. The page given to the
+   driver is the printer width (80mm, height auto = exact content height,
+   so the roll stops at the cut line instead of feeding the whole roll),
+   while the receipt content stays 54mm wide at the left edge where the
+   58mm paper sits. No fixed height, no min-height, no page break after. */
+.receipt-thermal{width:54mm;max-width:54mm;height:auto;min-height:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif;font-size:10.5px;line-height:1.3;color:#000;background:#fff;padding:1mm 1mm 2mm 2mm;margin:0;overflow:visible;page-break-inside:auto;break-inside:auto;page-break-after:auto;break-after:auto}
+.receipt-thermal .th-subj{font-weight:700;margin-top:4px}
+.receipt-thermal .th-member{font-weight:700;margin-top:6px;border-top:1px dashed #000;padding-top:4px}
+.rc-preview-paper{width:54mm;max-width:100%;margin:0 auto;border:1px solid var(--line);background:#fff;box-shadow:0 4px 18px rgba(11,61,145,.18)}
 .receipt-thermal p{margin:2px 0;text-align:left;word-wrap:break-word;overflow-wrap:anywhere}
 .receipt-thermal .th-head{text-align:center;font-weight:700;font-size:11.5px;line-height:1.25}
 .receipt-thermal .th-sep{border-top:1px dashed #000;margin:4px 0 2px;height:0}
@@ -297,7 +302,7 @@ nav.main a:last-child{border-bottom:0}
 .receipt-thermal img{max-width:40mm;max-height:24px}
 .receipt-thermal table.th-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin:2px 0}
 .receipt-thermal table.th-table td{padding:1.5px 0;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere;border:0}
-.receipt-thermal table.th-table td.th-label{width:19mm;font-weight:600}
+.receipt-thermal table.th-table td.th-label{width:24mm;font-weight:600}
 .receipt-thermal table.th-table td.th-value{width:auto}
 .rc-result{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:9px 10px;border:1px solid var(--line);border-radius:10px;margin-top:8px;background:rgba(255,255,255,.72)}
 .rc-result-main{min-width:0}
@@ -660,8 +665,8 @@ body.portal-open .modal#adminPanel,body.portal-open .modal#studentPanel,body.por
 .print-head p{margin:2px 0 0;color:#dbe7ff;font-size:.85rem}
 @page ttlandscape{size:A4 landscape;margin:10mm}
 #printArea.tt-landscape{page:ttlandscape}
-@page thermal{size:58mm auto;margin:0}
-#printArea.thermal{page:thermal;width:58mm;max-width:58mm;padding:0;margin:0}
+@page thermal{size:80mm auto;margin:0}
+#printArea.thermal{page:thermal;width:54mm;max-width:54mm;height:auto;min-height:0;padding:0;margin:0;overflow:visible;page-break-after:auto;break-after:auto}
 /* ---------- v1.2.7: responsive (mobile + desktop) ---------- */
 @media(max-width:720px){
 section{padding:28px 0}
@@ -1152,8 +1157,10 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 
 /* Print: no glass, clean white exactly as before */
 @media print{
-  #printArea.thermal{width:58mm !important;max-width:58mm !important;padding:0 !important;margin:0 !important}
-  #printArea.thermal .receipt-thermal{width:54mm !important;max-width:54mm !important;margin:0 !important;box-shadow:none !important}
+  html,body{height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important;margin:0 !important;padding:0 !important}
+  #printArea.thermal{width:54mm !important;max-width:54mm !important;height:auto !important;min-height:0 !important;max-height:none !important;overflow:visible !important;padding:0 !important;margin:0 !important;page-break-after:auto !important;break-after:auto !important}
+  #printArea.thermal .receipt-thermal{width:54mm !important;max-width:54mm !important;height:auto !important;min-height:0 !important;margin:0 !important;box-shadow:none !important;page-break-inside:auto !important;break-inside:auto !important;page-break-after:auto !important;break-after:auto !important}
+  #printArea.thermal .receipt-thermal .th-sep:last-child{margin-bottom:0 !important}
   body{background:#fff !important}
   body::before{display:none !important}
   *{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important}
@@ -1938,12 +1945,14 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <div><label for="rcSearchQ">Find Receipt</label><input id="rcSearchQ" type="text" placeholder="e.g. FSCC-88, Abdul Rehman, 0307..." autocomplete="off"></div>
 </div>
 <div id="rcSearchResults" style="margin-top:6px"></div>
-<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap">
-<button class="btn small outline" id="rcPrintBtn" type="button">Print Receipt (A4)</button>
-<button class="btn small" id="rcThermalBtn" type="button">Print Receipt (58mm)</button>
+<div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+<button class="btn small" id="rcThermalBtn" type="button">Print</button>
+<button class="btn small outline" id="rcPrintBtn" type="button">Print (A4)</button>
+<label id="rcFamilyWrap" style="display:none;align-items:center;gap:6px;font-weight:600"><input id="rcFamilyReceipt" type="checkbox" onchange="setReceiptFamilyMode(this.checked)"> Family receipt</label>
 </div>
 <div class="msg" id="rcMsg"></div>
 <div id="receiptView" style="margin-top:10px"></div>
+<div id="rcPreviewModal" class="glance-modal" style="display:none;z-index:9999" onclick="if(event.target===this)closeReceiptPreview()"><div class="glance-box" style="max-width:420px;width:100%"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h4 style="margin:0">Receipt Preview</h4><button class="btn small outline" type="button" onclick="closeReceiptPreview()">Close</button></div><div id="rcPreviewBody" style="margin-top:12px"></div><div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><button class="btn small" type="button" onclick="printThermalReceipt()">Print</button><label id="rcFamilyWrapModal" style="display:none;align-items:center;gap:6px;font-weight:600"><input id="rcFamilyReceiptModal" type="checkbox" onchange="setReceiptFamilyMode(this.checked)"> Family receipt</label></div></div></div>
 </div>
 </div>
 
@@ -2538,7 +2547,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.92 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.93 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2618,7 +2627,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.92';
+var APP_VERSION = '1.4.93';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -3088,7 +3097,7 @@ function resetAdminTransient(){
     attSearchQ.att = ''; clearVal('attSearch');
     clearVal('grMemberSearch'); clearVal('tsGroupSearch');
     /* fee form */
-    clearVal('feeRoll'); clearVal('feeDate'); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); clearHtml('feeLastSave'); hideEl('feeLastSave'); clearHtml('feeDetailGrid'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('fee');
+    clearVal('feeRoll'); var _feeDateEl = $('feeDate'); if(_feeDateEl) _feeDateEl.value = todayStr(); clearVal('feeAmount'); clearVal('feeAdmFee'); clearVal('feeDiscount'); clearVal('feeBy'); clearHtml('feeName'); clearHtml('feePreview'); clearHtml('feeLastSave'); hideEl('feeLastSave'); clearHtml('feeDetailGrid'); feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('fee');
     /* custom challan */
     clearVal('chCuSearchQ'); clearHtml('chCuSearchList'); clearVal('chCuRoll'); clearVal('chCuMonth'); clearVal('chCuFee'); clearVal('chCuNote');
     arrFilterQ = ''; clearVal('arrFilterQ');
@@ -3143,7 +3152,7 @@ function resetTeacherTransient(){
   try{
     var clearVal = function(id){ var el = $(id); if(el) el.value = ''; };
     var clearHtml = function(id){ var el = $(id); if(el) el.innerHTML = ''; };
-    clearVal('tFeeRoll'); clearVal('tFeeDate'); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); clearHtml('tFeeLastSave'); var _tls = $('tFeeLastSave'); if(_tls) _tls.style.display = 'none'; feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('tFee');
+    clearVal('tFeeRoll'); var _tFeeDateEl = $('tFeeDate'); if(_tFeeDateEl) _tFeeDateEl.value = todayStr(); clearVal('tFeeAmount'); clearVal('tFeeAdmFee'); clearVal('tFeeBy'); clearHtml('tFeeName'); clearHtml('tFeePreview'); clearHtml('tFeeLastSave'); var _tls = $('tFeeLastSave'); if(_tls) _tls.style.display = 'none'; feeAllocSel = {fee:{}, tFee:{}}; if(typeof fillReceivedBy === 'function') fillReceivedBy('tFee');
     attSearchQ.tAtt = ''; clearVal('tAttSearch');
     clearVal('hwTitle'); clearVal('hwDetail'); clearVal('hwDate'); editingHw = null;
     var _hw = $('hwSaveBtn'); if(_hw) _hw.textContent = 'Save Homework / Test';
@@ -8856,49 +8865,190 @@ function receiptHTML(rec, st){
     + '<p style="border-top:1px dashed var(--line);padding-top:10px">Thank you. Please keep this receipt.</p></div>';
 }
 var lastReceipt = null;
-function showReceipt(rec, st){
-  lastReceipt = {rec:rec, st:st};
-  var area = $('printArea');
-  if(area){ area.className = ''; area.innerHTML = receiptHTML(rec, st); }
-  var v = $('receiptView');
-  if(v){ v.innerHTML = receiptHTML(rec, st); }
-}
-/* v1.4.92: thermal receipt - narrow two-column layout like Sajjad's
-   Excel Receipt sheet (Date / Roll No / Name / Course / Fees /
-   Admission / Received / Balance / Received by / Student Copy).
-   Content is 54mm wide and left aligned on 58mm paper. */
-function receiptThermalHTML(rec, st){
+var receiptFamilyMode = false;
+/* v1.4.93: one receipt lists every subject of the student with its own
+   fee, received and balance lines, then the total. Received per subject
+   follows the recorded subjectSettle choice when there is one, else the
+   same sequential settlement the fee preview uses. */
+function receiptSubjectRows(rec, st, credit){
   var lines = studentFeeLines(st);
   var complete = lines.length > 0 && lines.every(function(l){ return l.fee != null; });
-  var storedFee = st ? effectiveFee(st) : num(rec.monthly_fee);
-  var recLines = (rec && rec.lines && rec.lines.length) ? rec.lines : null;
-  var total = recLines ? recLines.reduce(function(a, l){ return a + num(l.amount); }, 0) : (complete ? lines.reduce(function(a, l){ return a + num(l.fee); }, 0) : storedFee);
-  var course = '';
-  if(complete) course = lines.map(function(l){ return l.name; }).join(', ');
-  else if(st && st.subjects && st.subjects.length) course = st.subjects.join(', ');
-  else course = (st && (st.course || st.className)) || rec.course || '';
+  if(!complete){
+    var fee = st ? effectiveFee(st) : num(rec && rec.monthly_fee);
+    var got = Math.min(num(credit), fee);
+    return [{name:(st && (st.course || st.className)) || (rec && rec.course) || 'Monthly fee', fee:fee, received:got, balance:Math.max(0, fee - got)}];
+  }
+  credit = num(credit);
+  var roll = st ? String(st.roll || '').toUpperCase() : '';
+  var settle = ((rec && rec.subjectSettle) || []).filter(function(x){
+    if(!x) return false;
+    if(x.roll) return String(x.roll).toUpperCase() === roll;
+    return true;
+  });
+  var receivedBy = {};
+  var sSum = settle.reduce(function(a, x){ return a + num(x.settled); }, 0);
+  if(settle.length && sSum <= credit + 1){
+    settle.forEach(function(x){ receivedBy[x.name] = (receivedBy[x.name] || 0) + num(x.settled); });
+    var extra = credit - sSum;
+    if(extra > 0.005 && sSum > 0 && typeof subjSplitProportional === 'function')
+      subjSplitProportional(st, extra).forEach(function(x){ receivedBy[x.name] = (receivedBy[x.name] || 0) + num(x.amount); });
+  } else if(typeof subjSplitSequential === 'function'){
+    subjSplitSequential(st, credit, 0).forEach(function(x){ receivedBy[x.name] = (receivedBy[x.name] || 0) + num(x.amount); });
+  } else {
+    var left = credit;
+    lines.forEach(function(l){ var take = Math.min(left, num(l.fee)); receivedBy[l.name] = take; left -= take; });
+  }
+  return lines.map(function(l){
+    var got = Math.min(num(receivedBy[l.name]), num(l.fee));
+    return {name:l.name, fee:num(l.fee), received:got, balance:Math.max(0, num(l.fee) - got)};
+  });
+}
+function receiptFamilyMembers(rec, st){
+  var members = [], seen = {};
+  function add(student, credit){
+    if(!student) return;
+    var key = String(student.roll || '').toUpperCase();
+    if(!key || seen[key]) return;
+    seen[key] = true;
+    members.push({st:student, credit:num(credit)});
+  }
+  var students = (typeof receiptPaymentStudents === 'function') ? receiptPaymentStudents(rec) : [];
+  var split = (rec && rec.familySplit && rec.familySplit.length && typeof resolvedFamilySplit === 'function') ? resolvedFamilySplit(rec) : [];
+  if(split.length){
+    split.forEach(function(fs){ if(!fs.stale) add(studentByRoll(fs.resolvedRoll || fs.roll), fs.amount); });
+  }
+  students.forEach(function(x){
+    add(x, String(x.roll).toUpperCase() === String(rec.student_roll_no || '').toUpperCase() ? num(rec.amount_received) : 0);
+  });
+  if(members.length < 2 && st && typeof familyOf === 'function'){
+    var fam = familyOf(st.roll);
+    if(fam && fam.members && fam.members.length > 1)
+      fam.members.forEach(function(m){ add(m, String(m.roll).toUpperCase() === String(rec.student_roll_no || '').toUpperCase() ? num(rec.amount_received) : 0); });
+  }
+  if(members.length < 2) return [];
+  /* Member balance from the family challan of the payment month when
+     there is one, else fee minus this payment credit. */
+  members.forEach(function(m){
+    var rows = receiptSubjectRows(rec, m.st, m.credit);
+    m.rows = rows;
+    m.fee = rows.reduce(function(a, r){ return a + r.fee; }, 0);
+    m.paid = m.credit;
+    m.balance = rows.reduce(function(a, r){ return a + r.balance; }, 0);
+    if(typeof familyChallanForMonth === 'function' && typeof familyMemberShare === 'function'){
+      var fc = familyChallanForMonth(m.st.roll, rec.month || String(rec.date || '').slice(0, 7));
+      var sh = fc ? familyMemberShare(fc, m.st.roll) : null;
+      if(sh){ m.fee = sh.total; m.balance = sh.balance; }
+    }
+  });
+  return members;
+}
+function receiptFamilyAvailable(rec, st){
+  return receiptFamilyMembers(rec, st).length > 1;
+}
+function syncReceiptFamilyToggle(){
+  var available = !!(lastReceipt && lastReceipt.familyAvailable);
+  [['rcFamilyWrap', 'rcFamilyReceipt'], ['rcFamilyWrapModal', 'rcFamilyReceiptModal']].forEach(function(pair){
+    var wrap = $(pair[0]), box = $(pair[1]);
+    if(wrap) wrap.style.display = available ? 'inline-flex' : 'none';
+    if(box){ box.checked = !!receiptFamilyMode; box.disabled = !available; }
+  });
+}
+function setReceiptFamilyMode(on){
+  receiptFamilyMode = !!on;
+  syncReceiptFamilyToggle();
+  renderReceiptPreview();
+}
+function showReceipt(rec, st){
+  var members = receiptFamilyMembers(rec, st);
+  var combined = members.length > 1 && ((rec.familySplit && rec.familySplit.length) || members.some(function(m){ return m.credit > 0 && String(m.st.roll).toUpperCase() !== String(rec.student_roll_no || '').toUpperCase(); }));
+  receiptFamilyMode = !!combined;
+  lastReceipt = {rec:rec, st:st, familyAvailable:members.length > 1};
+  syncReceiptFamilyToggle();
+  renderReceiptPreview();
+}
+function renderReceiptPreview(){
+  if(!lastReceipt) return;
+  var html = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
+  var area = $('printArea');
+  if(area){ area.className = 'thermal'; area.innerHTML = html; }
+  var v = $('receiptView');
+  if(v){ v.innerHTML = '<div class="rc-preview-paper">' + html + '</div>'; }
+  var body = $('rcPreviewBody');
+  if(body){ body.innerHTML = '<div class="rc-preview-paper">' + html + '</div>'; }
+}
+function openReceiptPreview(){
+  renderReceiptPreview();
+  var m = $('rcPreviewModal');
+  if(m) m.style.display = 'flex';
+}
+function closeReceiptPreview(){
+  var m = $('rcPreviewModal');
+  if(m) m.style.display = 'none';
+}
+/* v1.4.93: thermal receipt for the POS-80 printer with 58mm paper.
+   One receipt, every subject listed with fee / received / balance and
+   the total. Family receipt lists every member with their subjects. */
+function receiptThermalHTML(rec, st, familyMode){
   function row(label, value){
     return '<tr><td class="th-label">' + esc(label) + '</td><td class="th-value">' + value + '</td></tr>';
   }
+  function subjectRowsHTML(rows){
+    var out = '';
+    rows.forEach(function(r){
+      out += '<p class="th-subj">' + esc(r.name) + '</p>';
+      out += '<table class="th-table"><tbody>';
+      out += row('Fee', rs(r.fee));
+      out += row('Received', rs(r.received));
+      out += row('Balance', rs(r.balance));
+      out += '</tbody></table>';
+    });
+    return out;
+  }
+  var members = familyMode ? receiptFamilyMembers(rec, st) : [];
+  var isFamily = members.length > 1;
   var h = '<div class="receipt-thermal">';
   h += '<p class="th-head">Future Star<br>Computer Center<br>Shahdadpur<br>' + esc(challanPhonesText()) + '</p>';
   h += '<div class="th-sep"></div>';
   h += '<table class="th-table"><tbody>';
   h += row('Receipt No', esc(rec.receipt_no || '-'));
   h += row('Date', esc(rec.date || '-'));
-  h += row('Roll No', esc(rec.student_roll_no || (st ? st.roll : '') || '-'));
-  h += row('Name', esc(st ? st.name : (rec.student_name || '-')));
-  if(st && st.father_name) h += row('Father', esc(st.father_name));
-  h += row('Course', esc(course || '-'));
-  if(recLines && recLines.length > 1){
-    recLines.forEach(function(l){ h += row(l.label, '<b>' + rs(l.amount) + '</b>'); });
+  if(isFamily){
+    h += row('Family', members.map(function(m){ return esc(m.st.name) + ' (' + esc(m.st.roll) + ')'; }).join(', '));
+    if(st && st.father_name) h += row('Father', esc(st.father_name));
+  } else {
+    h += row('Roll No', esc(rec.student_roll_no || (st ? st.roll : '') || '-'));
+    h += row('Name', esc(st ? st.name : (rec.student_name || '-')));
+    if(st && st.father_name) h += row('Father', esc(st.father_name));
   }
-  h += row('Fees', '<b>' + rs(total) + '</b>');
+  h += '</tbody></table>';
+  var totalFee = 0, totalBalance = 0;
+  if(isFamily){
+    members.forEach(function(m){
+      h += '<p class="th-member">' + esc(m.st.name) + ' (' + esc(m.st.roll) + ')</p>';
+      h += subjectRowsHTML(m.rows);
+      h += '<table class="th-table"><tbody>';
+      h += row('Member Fee', '<b>' + rs(m.fee) + '</b>');
+      h += row('Member Paid', '<b>' + rs(m.paid) + '</b>');
+      h += row('Member Balance', '<b>' + rs(m.balance) + '</b>');
+      h += '</tbody></table>';
+      totalFee += m.fee;
+      totalBalance += m.balance;
+    });
+  } else {
+    var rows = receiptSubjectRows(rec, st, num(rec.amount_received));
+    h += subjectRowsHTML(rows);
+    totalFee = rows.reduce(function(a, r){ return a + r.fee; }, 0);
+    totalBalance = Math.max(0, num(rec.balance_after));
+    if(rec.balance_after == null) totalBalance = rows.reduce(function(a, r){ return a + r.balance; }, 0);
+  }
+  h += '<div class="th-sep"></div>';
+  h += '<table class="th-table"><tbody>';
+  h += row('Total Fees', '<b>' + rs(totalFee) + '</b>');
   h += row('Admission', '<b>' + rs(num(rec.admission_fee)) + '</b>');
   h += row('Received', '<b>' + rs(num(rec.amount_received) + num(rec.admission_fee)) + '</b>');
   if(num(rec.discount) > 0) h += row('Discount', '<b>' + rs(rec.discount) + '</b>');
   if(num(rec.advance) > 0) h += row('Advance', '<b>' + rs(rec.advance) + '</b>');
-  h += row('Balance', '<b>' + rs(Math.max(0, num(rec.balance_after))) + '</b>');
+  h += row('Balance', '<b>' + rs(totalBalance) + '</b>');
   h += row('Received by', esc(rec.received_by || '-'));
   h += '</tbody></table>';
   if(rec.reversed) h += '<p><b>REVERSED - this payment was reversed and is no longer valid.</b></p>';
@@ -8913,7 +9063,7 @@ function printThermalReceipt(){
   if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
   var area = $('printArea'); if(!area) return;
   area.className = 'thermal';
-  area.innerHTML = receiptThermalHTML(lastReceipt.rec, lastReceipt.st);
+  area.innerHTML = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
   window.print();
 }
 function printReceipt(){
@@ -8996,7 +9146,7 @@ function renderReceiptSearch(){
     h += '<div class="rc-result"><div class="rc-result-main"><b>' + esc(names) + '</b>'
       + '<small>Receipt ' + esc(p.receipt_no || '-') + ' - ' + esc(p.date || '-') + ' - Received ' + rs(num(p.amount_received) + num(p.admission_fee)) + (p.reversed ? ' - <b style="color:red">Reversed</b>' : '') + '</small></div>'
       + '<div class="rc-result-actions"><button class="btn small outline" type="button" onclick="openReceiptSearchResult(\'' + esc(p.id) + '\', false)">Preview</button>'
-      + '<button class="btn small" type="button" onclick="openReceiptSearchResult(\'' + esc(p.id) + '\', true)">Print 58mm</button></div></div>';
+      + '<button class="btn small" type="button" onclick="openReceiptSearchResult(\'' + esc(p.id) + '\', true)">Print</button></div></div>';
   });
   el.innerHTML = h;
 }
@@ -9008,6 +9158,7 @@ function openReceiptSearchResult(id, printNow){
   showReceipt(p, st);
   setMsg('rcMsg', 'Receipt ' + (p.receipt_no || '-') + ' (' + (p.date || '-') + ') loaded.', 'ok');
   if(printNow) printThermalReceipt();
+  else openReceiptPreview();
 }
 function loadSingleReceipt(){
   var qEl = $('rcSearchQ');
@@ -13664,7 +13815,6 @@ function edapChallanCopyHTML(c, logoSrc, chNo, rows, tag, familyNote){
     + '<p class="ch-instr"><b>Instructions for Parents:</b><br>' + instr + '</p>'
     + '<div class="ch-sign">' + principalSignatureBoxHTML() + '</div>'
     + '<div class="ch-barcode">' + edapBarcodeHTML(chNo) + '</div>'
-    + '<p class="ch-printed">Printed On: ' + new Date().toLocaleString('en-US', {weekday:'long', day:'2-digit', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit', hour12:true}) + '</p>'
     + '</div>';
 }
 function chMonthName(month){
