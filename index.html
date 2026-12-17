@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.89">
+<meta name="app-version" content="1.4.90">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1527,6 +1527,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <div class="atab-title">Dashboard</div>
 <div id="dashBody"></div>
 <div id="glanceModal" class="glance-modal" style="display:none"><div class="glance-box"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h4 id="glanceTitle" style="margin:0"></h4><button class="btn small outline" type="button" onclick="closeGlanceModal()">Close</button></div><div id="glanceList" style="margin-top:10px"></div></div></div>
+<div id="subjAllocModal" class="glance-modal" style="display:none;z-index:9999"><div class="glance-box" style="max-width:760px;width:100%"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h4 style="margin:0">Subject Allocation</h4><button class="btn small outline" type="button" onclick="closeSubjectAllocEdit()">Close</button></div><div id="subjAllocBody" style="margin-top:10px"></div></div></div>
 <div id="stuViewModal" class="glance-modal" style="display:none"><div class="glance-box" style="max-width:640px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h4 id="stuViewTitle" style="margin:0"></h4><div style="display:flex;gap:8px"><button class="btn small" type="button" onclick="printStudentDetails()">Print</button><button class="btn small outline" type="button" onclick="closeStudentView()">Close</button></div></div><div id="stuViewBody" style="margin-top:10px"></div></div></div>
 </div>
 
@@ -2518,7 +2519,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.89 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.90 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2598,7 +2599,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.89';
+var APP_VERSION = '1.4.90';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -7098,13 +7099,22 @@ function paymentSubjectSlices(p){
   credits.forEach(function(cr){
     var st = studentByRoll(cr.roll);
     var split = null;
-    if(credits.length === 1 && p.subjectSettle && p.subjectSettle.length){
-      var sSum = p.subjectSettle.reduce(function(a, x){ return a + num(x.settled); }, 0);
-      if(sSum > 0 && sSum <= num(cr.amount) + 1){
-        split = p.subjectSettle.filter(function(x){ return num(x.settled) > 0; })
+    /* v1.4.90: recorded subjectSettle is per student (rows carry the
+       roll; older rows without a roll belong to a single-credit
+       payment). A family payment can now settle each member's
+       subjects exactly as chosen, including a subject left at Rs 0. */
+    var _settleRows = (p.subjectSettle || []).filter(function(x){
+      if(!x) return false;
+      if(x.roll) return String(x.roll).toUpperCase() === String(cr.roll).toUpperCase();
+      return credits.length === 1;
+    });
+    if(_settleRows.length){
+      var sSum = _settleRows.reduce(function(a, x){ return a + num(x.settled); }, 0);
+      if(sSum <= num(cr.amount) + 1){
+        split = _settleRows.filter(function(x){ return num(x.settled) > 0; })
           .map(function(x){ return {name:x.name, amount:num(x.settled)}; });
         var extra = num(cr.amount) - sSum;
-        if(extra > 0.005) subjSplitProportional(st, extra).forEach(function(x){ split.push(x); });
+        if(extra > 0.005 && sSum > 0) subjSplitProportional(st, extra).forEach(function(x){ split.push(x); });
       }
     }
     if(!split) split = subjSplitSequential(st, cr.amount, 0);
@@ -7344,6 +7354,13 @@ function studentByRoll(roll){
    months this payment adjusts against. feeAllocSel[p] = {challanId: true}.
    Transient - cleared on tab switch / Cancel / new student pick. */
 var feeAllocSel = {fee:{}, tFee:{}};
+/* v1.4.90: subject allocation choice for a partial payment (Abdul
+   Rehman FSCC-88: English Rs 1,500 + DIT Rs 2,000, partial Rs 2,000
+   was meant for DIT but sequential settlement put Rs 1,500 into
+   English first). feeSubjAlloc[p] = {key, values:{'ROLL|Subject':amt},
+   touched} - transient, reset for a new student / after save. */
+var feeSubjAlloc = {fee:null, tFee:null};
+var subjAllocEdit = null;
 /* v1.4.53: human month names for tick rows - never a raw YYYY-MM code. */
 function monthName(ym){
   var parts = String(ym || '').split('-');
@@ -7614,6 +7631,9 @@ function feeAllocUpdate(p){
     var take = r ? r.amount : 0, disc = r ? (r.discount || 0) : 0;
     sp.textContent = 'allocated ' + rs(take) + ' · still due ' + rs(Math.max(0, m.balance - take - disc));
   });
+  /* v1.4.90: month ticks change the per-student credits, so the
+     subject allocation rows follow them. */
+  renderFeeSubjectAlloc(p, st);
 }
 /* v1.4.53 (Feature B): apply ticked allocation rows to the live challans
    (in-memory only - savePayment persists the same rows to Firestore).
@@ -7637,6 +7657,7 @@ function fillFeeForm(p, roll){
   if(p === 'tFee' && !teacherCanCollectFee()){ if(g('Name')) g('Name').textContent = 'Fee collection is not allowed for your login - the admin can allow it from the Teachers tab.'; return null; }
   if(!st){ if(g('Name')) g('Name').textContent = 'No student found with this roll number.'; return null; }
   feeAllocSel[p] = {};
+  feeSubjAlloc[p] = null;
   /* v1.4.77: the last-payment summary belongs to the previous save -
      a newly picked student starts without it. refreshFeeFormAfterSave
      re-shows it after re-filling the same student. */
@@ -7658,7 +7679,8 @@ function fillFeeForm(p, roll){
     + feeFamilyInfoHTML(st)
     + '<div id="' + p + 'Preview" class="fee-preview"></div>'
     + '<div id="' + p + 'AllocWrap">' + feeAllocListHTML(p, st) + '</div>'
-    + '<div id="' + p + 'AllocPreview" class="fee-preview"></div>';
+    + '<div id="' + p + 'AllocPreview" class="fee-preview"></div>'
+    + '<div id="' + p + 'SubjAllocWrap"></div>';
   if(feeIncomplete(st)) g('Name').innerHTML += '<p class="hint">Subject fees incomplete - using saved fee.</p>';
   if(g('Amount')) g('Amount').value = bal > 0 ? bal : '';
   updateFeePreview(p);
@@ -7693,6 +7715,550 @@ function subjectSettlementText(st, amount){
   if(!s.rows.length || num(amount) <= 0) return '';
   return 'Settles: ' + s.rows.map(function(r){ return esc(r.name) + ' ' + rs(r.settled); }).join(' · ');
 }
+
+/* ---------- v1.4.90: choose which subjects a payment satisfies ----------
+   When a student has more than one subject, Fee Collection (admin and
+   teacher) shows one allocation row per subject: subject fee, already
+   settled this month, remaining, and an editable amount. The default
+   is the old sequential order; Full / Only this / the tick box change
+   it in one click (Abdul Rehman: Only this on DIT puts the whole
+   partial Rs 2,000 into DIT and Rs 0 into English). The allocation
+   total must equal the cash received - discount and admission fee are
+   separate and never part of this total. Family payments get rows per
+   member. The choice is saved as subjectSettle rows with the roll, so
+   Finance, Teacher Pay and the Subject-wise report all honour it
+   through paymentSubjectSlices. */
+function subjectAlreadySettled(roll, month, excludePaymentId){
+  var out = {};
+  (fbData.payments || []).forEach(function(q){
+    if(!q || q.reversed || q.month !== month) return;
+    if(excludePaymentId && q.id === excludePaymentId) return;
+    paymentSubjectSlices(q).cash.forEach(function(e){
+      if(e.admission) return;
+      if(String(e.roll).toUpperCase() !== String(roll).toUpperCase()) return;
+      out[e.subject] = (out[e.subject] || 0) + num(e.amount);
+    });
+  });
+  return out;
+}
+function subjectAllocLines(st){
+  var lines = st ? studentFeeLines(st) : [];
+  if(lines.length < 2) return [];
+  if(lines.some(function(l){ return l.fee == null; })) return [];
+  return lines;
+}
+function defaultSubjectAlloc(st, amount, already){
+  /* Sequential by remaining subject fee; any excess (arrears months or
+     advance) spreads by subject-fee weight, like subjSplitSequential. */
+  var lines = subjectAllocLines(st);
+  var out = {};
+  if(!lines.length) return out;
+  var left = num(amount);
+  lines.forEach(function(l){
+    var rem = Math.max(0, num(l.fee) - num((already || {})[l.name]));
+    var take = Math.min(left, rem);
+    out[l.name] = take; left -= take;
+  });
+  if(left > 0.005){
+    var caps = lines.map(function(l){ return Math.max(0, num(l.fee) - num((already || {})[l.name])); });
+    var capSum = caps.reduce(function(a, b){ return a + b; }, 0);
+    if(capSum <= 0.005){
+      var feeSum = lines.reduce(function(a, l){ return a + num(l.fee); }, 0);
+      lines.forEach(function(l){ out[l.name] += feeSum > 0 ? left * num(l.fee) / feeSum : left / lines.length; });
+    } else {
+      lines.forEach(function(l, i){ out[l.name] += left * caps[i] / capSum; });
+    }
+  }
+  /* Whole rupees, total kept exact. */
+  var rounded = {}, rSum = 0, last = null;
+  lines.forEach(function(l){ rounded[l.name] = Math.round(out[l.name]); rSum += rounded[l.name]; if(rounded[l.name] > 0) last = l.name; });
+  var diff = Math.round(num(amount)) - rSum;
+  if(diff !== 0){
+    var key = last || lines[lines.length - 1].name;
+    rounded[key] = Math.max(0, rounded[key] + diff);
+  }
+  return rounded;
+}
+function feeSubjectCredits(p, st, amount){
+  /* Cash credit per student, from the ticked challans (family split),
+     with any excess over the ticked balances (advance) staying with
+     the payer, so the credits always add up to the cash received. */
+  var rows = feeAllocCompute(p, st).rows.filter(function(r){ return num(r.amount) > 0; });
+  var credits = feeFamilySplitForRows(rows, st.roll);
+  if(!credits.length){
+    var adj = rows.reduce(function(a, r){ return a + num(r.amount); }, 0);
+    credits = [{roll:st.roll, amount:adj}];
+  }
+  var merged = [], seen = {};
+  credits.forEach(function(c){
+    var k = String(c.roll).toUpperCase();
+    if(seen[k] == null){ seen[k] = merged.length; merged.push({roll:c.roll, amount:0}); }
+    merged[seen[k]].amount += num(c.amount);
+  });
+  var total = merged.reduce(function(a, c){ return a + c.amount; }, 0);
+  var excess = num(amount) - total;
+  if(excess > 0.005){
+    var pk = String(st.roll).toUpperCase();
+    if(seen[pk] == null){ seen[pk] = merged.length; merged.push({roll:st.roll, amount:0}); }
+    merged[seen[pk]].amount += excess;
+  }
+  return merged.filter(function(c){ return c.amount > 0.005; });
+}
+function feeSubjectAllocModel(p, st){
+  var g = function(id){ return $(p + id); };
+  var amount = num(g('Amount') ? g('Amount').value : 0);
+  var month = monthOf((g('Date') && g('Date').value) || todayStr());
+  var credits = amount > 0 ? feeSubjectCredits(p, st, amount) : [];
+  var groups = credits.map(function(cr){
+    var cst = studentByRoll(cr.roll);
+    var lines = subjectAllocLines(cst);
+    var already = lines.length ? subjectAlreadySettled(cr.roll, month, '') : {};
+    return {roll:cr.roll, student:cst, credit:cr.amount, lines:lines, already:already,
+      defaults:lines.length ? defaultSubjectAlloc(cst, cr.amount, already) : {}};
+  });
+  return {amount:amount, month:month, credits:credits, groups:groups,
+    hasMulti:groups.some(function(gr){ return gr.lines.length > 0; })};
+}
+function feeSubjectAllocState(p, model){
+  var key = model.groups.map(function(gr){ return String(gr.roll).toUpperCase(); }).join(',');
+  var cur = feeSubjAlloc[p];
+  if(!cur || cur.key !== key){
+    cur = {key:key, values:{}, touched:false};
+    feeSubjAlloc[p] = cur;
+  }
+  if(!cur.touched){
+    cur.values = {};
+    model.groups.forEach(function(gr){
+      gr.lines.forEach(function(l){ cur.values[String(gr.roll).toUpperCase() + '|' + l.name] = num(gr.defaults[l.name]); });
+    });
+  }
+  return cur;
+}
+function feeSubjectAllocTotals(p, model){
+  var state = feeSubjectAllocState(p, model);
+  var total = 0, perCredit = {};
+  model.groups.forEach(function(gr){
+    if(!gr.lines.length){ total += gr.credit; perCredit[String(gr.roll).toUpperCase()] = gr.credit; return; }
+    var sum = 0;
+    gr.lines.forEach(function(l){ sum += num(state.values[String(gr.roll).toUpperCase() + '|' + l.name]); });
+    perCredit[String(gr.roll).toUpperCase()] = sum;
+    total += sum;
+  });
+  return {total:total, perCredit:perCredit, state:state};
+}
+function feeSubjectAllocValidate(p, st, amount){
+  var model = feeSubjectAllocModel(p, st);
+  var t = feeSubjectAllocTotals(p, model);
+  var rows = [];
+  for(var i = 0; i < model.groups.length; i++){
+    var gr = model.groups[i];
+    if(!gr.lines.length){
+      var subs = gr.student ? effectiveSubjects(gr.student) : [];
+      rows.push({roll:gr.roll, name:subs[0] || (gr.student ? (gr.student.course || gr.student.className || '') : ''),
+        fee:null, outstanding:Math.round(gr.credit), settled:Math.round(gr.credit)});
+      continue;
+    }
+    var sum = t.perCredit[String(gr.roll).toUpperCase()];
+    var bad = gr.lines.some(function(l){ return num(t.state.values[String(gr.roll).toUpperCase() + '|' + l.name]) < 0; });
+    if(bad) return {ok:false, rows:[], total:t.total,
+      msg:'Subject allocation cannot be negative. Please enter zero or a positive amount for every subject.'};
+    if(Math.abs(sum - gr.credit) > 0.5){
+      var who = model.groups.length > 1 && gr.student ? ' for ' + gr.student.name + ' (' + gr.roll + ')' : '';
+      return {ok:false, rows:[], total:t.total,
+        msg:'Subject allocation' + who + ' adds up to ' + rs(sum) + ', but the cash for this student is ' + rs(gr.credit)
+          + '. Please adjust the subject amounts so they add up to the cash received. Discount and admission fee are separate.'};
+    }
+    gr.lines.forEach(function(l){
+      rows.push({roll:gr.roll, name:l.name, fee:num(l.fee),
+        outstanding:Math.max(0, Math.round(num(l.fee) - num(gr.already[l.name]))),
+        settled:Math.round(num(t.state.values[String(gr.roll).toUpperCase() + '|' + l.name]))});
+    });
+  }
+  if(Math.abs(t.total - num(amount)) > 0.5){
+    return {ok:false, rows:[], total:t.total,
+      msg:'Subject allocation total is ' + rs(t.total) + ', but cash received is ' + rs(amount)
+        + '. Please adjust the subject amounts so they add up to the cash received. Discount and admission fee are separate.'};
+  }
+  return {ok:true, rows:rows, total:t.total, msg:''};
+}
+function feeSubjectAllocSummaryText(p, st){
+  var model = feeSubjectAllocModel(p, st);
+  if(!model.hasMulti || model.amount <= 0) return '';
+  var t = feeSubjectAllocTotals(p, model);
+  var parts = [];
+  model.groups.forEach(function(gr){
+    gr.lines.forEach(function(l){
+      var v = num(t.state.values[String(gr.roll).toUpperCase() + '|' + l.name]);
+      if(v > 0) parts.push((model.groups.length > 1 && gr.student ? gr.student.name + ' ' : '') + l.name + ' ' + rs(v));
+    });
+  });
+  return parts.length ? 'Settles: ' + parts.join(' + ') : '';
+}
+function renderFeeSubjectAlloc(p, st){
+  var wrap = $(p + 'SubjAllocWrap'); if(!wrap) return;
+  var model = feeSubjectAllocModel(p, st);
+  if(!model.hasMulti || model.amount <= 0){ wrap.innerHTML = ''; return; }
+  var t = feeSubjectAllocTotals(p, model);
+  var discount = num($(p + 'Discount') ? $(p + 'Discount').value : 0);
+  var admFee = num($(p + 'AdmFee') ? $(p + 'AdmFee').value : 0);
+  var h = '<h5 style="margin:12px 0 4px">Which subjects should this payment satisfy? '
+    + '<span style="color:var(--muted);font-weight:400">(change the amounts, or use Full / Only this - the total must equal the cash received)</span></h5>';
+  model.groups.forEach(function(gr){
+    if(!gr.lines.length) return;
+    if(model.groups.length > 1 && gr.student)
+      h += '<p class="note" style="margin:8px 0 2px"><b>' + esc(gr.student.name) + ' (' + esc(gr.roll) + ')</b> - cash for this student ' + rs(gr.credit) + '</p>';
+    h += '<div class="table-scroll"><table><thead><tr><th></th><th>Subject</th><th>Subject Fee</th><th>Already Settled</th><th>Remaining</th><th>Allocate (Rs)</th><th></th></tr></thead><tbody>';
+    gr.lines.forEach(function(l){
+      var key = String(gr.roll).toUpperCase() + '|' + l.name;
+      var val = num(t.state.values[key]);
+      var already = num(gr.already[l.name]);
+      var rem = Math.max(0, num(l.fee) - already);
+      var idBase = p + 'Subj-' + String(gr.roll).toUpperCase() + '-' + l.name.replace(/[^A-Za-z0-9]+/g, '-');
+      h += '<tr><td><input type="checkbox" id="' + idBase + '-tick"' + (val > 0 ? ' checked' : '')
+        + ' onchange="feeSubjectAllocToggle(\'' + p + '\',\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\',this.checked)"></td>'
+        + '<td><b>' + esc(l.name) + '</b></td><td>' + rs(l.fee) + '</td><td>' + rs(already) + '</td><td>' + rs(rem) + '</td>'
+        + '<td><input type="number" min="0" step="1" id="' + idBase + '" value="' + Math.round(val) + '" style="width:110px"'
+        + ' oninput="feeSubjectAllocInput(\'' + p + '\',\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\',this.value)"></td>'
+        + '<td style="white-space:nowrap"><button class="btn small outline" type="button" onclick="feeSubjectAllocFull(\'' + p + '\',\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\')">Full</button> '
+        + '<button class="btn small outline" type="button" onclick="feeSubjectAllocOnly(\'' + p + '\',\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\')">Only this</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  });
+  var okTotal = Math.abs(t.total - model.amount) <= 0.5;
+  h += '<p class="note" id="' + p + 'SubjAllocTotal" style="margin:6px 0 0">Allocated: <b>' + rs(t.total) + '</b> of cash received <b>' + rs(model.amount) + '</b>'
+    + (okTotal ? ' - ready to save.' : ' - <b style="color:#b00020">please adjust so the allocation equals the cash received.</b>')
+    + ((discount > 0 || admFee > 0) ? ' Discount and admission fee are separate and are not part of this allocation.' : '')
+    + '</p>';
+  wrap.innerHTML = h;
+}
+function feeSubjectAllocRefreshInputs(p, st){
+  var model = feeSubjectAllocModel(p, st);
+  var t = feeSubjectAllocTotals(p, model);
+  model.groups.forEach(function(gr){
+    gr.lines.forEach(function(l){
+      var idBase = p + 'Subj-' + String(gr.roll).toUpperCase() + '-' + l.name.replace(/[^A-Za-z0-9]+/g, '-');
+      var el = $(idBase); if(el && document.activeElement !== el) el.value = Math.round(num(t.state.values[String(gr.roll).toUpperCase() + '|' + l.name]));
+      var tick = $(idBase + '-tick'); if(tick) tick.checked = num(t.state.values[String(gr.roll).toUpperCase() + '|' + l.name]) > 0;
+    });
+  });
+  var tot = $(p + 'SubjAllocTotal');
+  if(tot){
+    var okTotal = Math.abs(t.total - model.amount) <= 0.5;
+    tot.innerHTML = 'Allocated: <b>' + rs(t.total) + '</b> of cash received <b>' + rs(model.amount) + '</b>'
+      + (okTotal ? ' - ready to save.' : ' - <b style="color:#b00020">please adjust so the allocation equals the cash received.</b>');
+  }
+  var pv = $(p + 'Preview');
+  if(pv && model.hasMulti){
+    var settleTxt = feeSubjectAllocSummaryText(p, st);
+    var spans = pv.querySelectorAll('span');
+    if(spans.length && settleTxt) spans[spans.length - 1].textContent = settleTxt;
+  }
+}
+function feeSubjectAllocStudent(p){
+  var rollEl = $(p + 'Roll'); if(!rollEl || !rollEl.value) return null;
+  return studentByRoll(rollEl.value.trim().toUpperCase());
+}
+function feeSubjectAllocInput(p, roll, subject, value){
+  var st = feeSubjectAllocStudent(p); if(!st) return;
+  var model = feeSubjectAllocModel(p, st);
+  var state = feeSubjectAllocState(p, model);
+  state.touched = true;
+  state.values[String(roll).toUpperCase() + '|' + subject] = num(value);
+  feeSubjectAllocRefreshInputs(p, st);
+}
+function feeSubjectAllocSetGroup(p, roll, values){
+  var st = feeSubjectAllocStudent(p); if(!st) return;
+  var model = feeSubjectAllocModel(p, st);
+  var state = feeSubjectAllocState(p, model);
+  state.touched = true;
+  Object.keys(values).forEach(function(name){
+    state.values[String(roll).toUpperCase() + '|' + name] = num(values[name]);
+  });
+  feeSubjectAllocRefreshInputs(p, st);
+}
+function feeSubjectAllocFull(p, roll, subject){
+  var st = feeSubjectAllocStudent(p); if(!st) return;
+  var model = feeSubjectAllocModel(p, st);
+  var gr = null;
+  model.groups.forEach(function(x){ if(String(x.roll).toUpperCase() === String(roll).toUpperCase()) gr = x; });
+  if(!gr || !gr.lines.length) return;
+  var line = null;
+  gr.lines.forEach(function(l){ if(l.name === subject) line = l; });
+  if(!line) return;
+  var rem = Math.max(0, num(line.fee) - num(gr.already[subject]));
+  var target = Math.min(rem > 0 ? rem : num(line.fee), gr.credit);
+  var rest = gr.credit - target;
+  var others = gr.lines.filter(function(l){ return l.name !== subject; });
+  var values = {};
+  values[subject] = target;
+  var left = rest;
+  others.forEach(function(l){
+    var r = Math.max(0, num(l.fee) - num(gr.already[l.name]));
+    var take = Math.min(left, r);
+    values[l.name] = take; left -= take;
+  });
+  if(left > 0.005 && others.length){
+    var feeSum = others.reduce(function(a, l){ return a + num(l.fee); }, 0);
+    others.forEach(function(l){ values[l.name] += feeSum > 0 ? left * num(l.fee) / feeSum : left / others.length; });
+  }
+  if(left > 0.005 && !others.length) values[subject] += left;
+  feeSubjectAllocSetGroup(p, roll, values);
+}
+function feeSubjectAllocOnly(p, roll, subject){
+  var st = feeSubjectAllocStudent(p); if(!st) return;
+  var model = feeSubjectAllocModel(p, st);
+  var gr = null;
+  model.groups.forEach(function(x){ if(String(x.roll).toUpperCase() === String(roll).toUpperCase()) gr = x; });
+  if(!gr || !gr.lines.length) return;
+  var values = {};
+  gr.lines.forEach(function(l){ values[l.name] = (l.name === subject) ? gr.credit : 0; });
+  feeSubjectAllocSetGroup(p, roll, values);
+}
+function feeSubjectAllocToggle(p, roll, subject, checked){
+  if(checked){ feeSubjectAllocFull(p, roll, subject); return; }
+  var st = feeSubjectAllocStudent(p); if(!st) return;
+  var model = feeSubjectAllocModel(p, st);
+  var state = feeSubjectAllocState(p, model);
+  var freed = num(state.values[String(roll).toUpperCase() + '|' + subject]);
+  var gr = null;
+  model.groups.forEach(function(x){ if(String(x.roll).toUpperCase() === String(roll).toUpperCase()) gr = x; });
+  if(!gr) return;
+  var values = {};
+  gr.lines.forEach(function(l){ values[l.name] = num(state.values[String(roll).toUpperCase() + '|' + l.name]); });
+  values[subject] = 0;
+  var left = freed;
+  gr.lines.forEach(function(l){
+    if(l.name === subject || left <= 0.005) return;
+    var room = Math.max(0, num(l.fee) - num(gr.already[l.name]) - num(values[l.name]));
+    var take = Math.min(left, room);
+    values[l.name] += take; left -= take;
+  });
+  if(left > 0.005){
+    var others = gr.lines.filter(function(l){ return l.name !== subject; });
+    if(others.length) values[others[0].name] += left;
+    else values[subject] = freed;
+  }
+  feeSubjectAllocSetGroup(p, roll, values);
+}
+/* ---------- v1.4.90: fix the subject allocation of a saved payment ----
+   Amount, receipt number and date never change - only subjectSettle
+   is updated, so Teacher Pay, the expense pool and reports move the
+   money between subjects (Abdul Rehman: English Rs 1,500 + DIT Rs 500
+   becomes DIT Rs 2,000 + English Rs 0). */
+function paymentAllocGroups(pay){
+  var grouped = {}, order = [];
+  paymentSubjectSlices(pay).cash.forEach(function(e){
+    if(e.admission) return;
+    var k = String(e.roll).toUpperCase();
+    if(!grouped[k]){ grouped[k] = {roll:e.roll, credit:0, current:{}}; order.push(k); }
+    grouped[k].credit += num(e.amount);
+    grouped[k].current[e.subject] = (grouped[k].current[e.subject] || 0) + num(e.amount);
+  });
+  return order.map(function(k){
+    var gr = grouped[k];
+    gr.student = studentByRoll(gr.roll);
+    gr.lines = subjectAllocLines(gr.student);
+    gr.already = gr.lines.length ? subjectAlreadySettled(gr.roll, pay.month, pay.id) : {};
+    return gr;
+  });
+}
+function paymentHasSubjectChoice(pay){
+  if(!pay || pay.reversed) return false;
+  return paymentAllocGroups(pay).some(function(gr){ return gr.lines.length > 0; });
+}
+function subjectAllocSummary(rows){
+  return (rows || []).map(function(r){
+    return (r.roll ? r.roll + ' ' : '') + r.name + ' ' + rs(r.settled);
+  }).join(' + ');
+}
+function openSubjectAllocEdit(paymentId){
+  var pay = (fbData.payments || []).find(function(x){ return x.id === paymentId; });
+  if(!pay || pay.reversed) return;
+  if(typeof fb !== 'undefined' && fb.role !== 'admin'){ showToast('Only an admin can change a subject allocation.', 'err'); return; }
+  var groups = paymentAllocGroups(pay);
+  if(!groups.some(function(gr){ return gr.lines.length; })){
+    showToast('This payment has no multi-subject student, so there is no subject allocation to change.', 'err');
+    return;
+  }
+  subjAllocEdit = {paymentId:paymentId, groups:groups, values:{}};
+  groups.forEach(function(gr){
+    gr.lines.forEach(function(l){
+      subjAllocEdit.values[String(gr.roll).toUpperCase() + '|' + l.name] = num(gr.current[l.name]);
+    });
+  });
+  renderSubjectAllocEdit();
+  var m = $('subjAllocModal'); if(m) m.style.display = 'flex';
+}
+function closeSubjectAllocEdit(){
+  subjAllocEdit = null;
+  var m = $('subjAllocModal'); if(m) m.style.display = 'none';
+}
+function renderSubjectAllocEdit(){
+  var body = $('subjAllocBody'); if(!body || !subjAllocEdit) return;
+  var pay = (fbData.payments || []).find(function(x){ return x.id === subjAllocEdit.paymentId; });
+  if(!pay){ closeSubjectAllocEdit(); return; }
+  var payer = studentByRoll(pay.student_roll_no);
+  var h = '<p class="note" style="margin-top:0">Receipt <b>' + esc(pay.receipt_no || '-') + '</b> - '
+    + esc(payer ? payer.name : pay.student_roll_no) + ' (' + esc(pay.student_roll_no) + '), ' + esc(pay.date || '')
+    + ', cash received <b>' + rs(pay.amount_received) + '</b>. The amount, receipt number and date will not change - only which subjects this money satisfies.</p>';
+  subjAllocEdit.groups.forEach(function(gr){
+    if(!gr.lines.length) return;
+    if(subjAllocEdit.groups.length > 1 && gr.student)
+      h += '<p class="note" style="margin:8px 0 2px"><b>' + esc(gr.student.name) + ' (' + esc(gr.roll) + ')</b> - cash for this student ' + rs(gr.credit) + '</p>';
+    h += '<div class="table-scroll"><table><thead><tr><th>Subject</th><th>Subject Fee</th><th>Already Settled</th><th>Remaining</th><th>Allocate (Rs)</th><th></th></tr></thead><tbody>';
+    gr.lines.forEach(function(l){
+      var key = String(gr.roll).toUpperCase() + '|' + l.name;
+      var already = num(gr.already[l.name]);
+      var rem = Math.max(0, num(l.fee) - already);
+      var idBase = 'subjAllocEdit-' + String(gr.roll).toUpperCase() + '-' + l.name.replace(/[^A-Za-z0-9]+/g, '-');
+      h += '<tr><td><b>' + esc(l.name) + '</b></td><td>' + rs(l.fee) + '</td><td>' + rs(already) + '</td><td>' + rs(rem) + '</td>'
+        + '<td><input type="number" min="0" step="1" id="' + idBase + '" value="' + Math.round(num(subjAllocEdit.values[key])) + '" style="width:110px"'
+        + ' oninput="subjAllocEditInput(\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\',this.value)"></td>'
+        + '<td style="white-space:nowrap"><button class="btn small outline" type="button" onclick="subjAllocEditFull(\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\')">Full</button> '
+        + '<button class="btn small outline" type="button" onclick="subjAllocEditOnly(\'' + esc(gr.roll) + '\',\'' + esc(l.name) + '\')">Only this</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  });
+  h += '<p class="note" id="subjAllocEditTotal" style="margin:8px 0 0"></p>'
+    + '<div style="margin-top:12px;display:flex;gap:10px;flex-wrap:wrap">'
+    + '<button class="btn small" type="button" onclick="saveSubjectAllocEdit()">Save Subject Allocation</button>'
+    + '<button class="btn small outline" type="button" onclick="closeSubjectAllocEdit()">Cancel</button></div>'
+    + '<div class="msg" id="subjAllocEditMsg"></div>';
+  body.innerHTML = h;
+  subjAllocEditRefresh();
+}
+function subjAllocEditTotals(){
+  var total = 0, perCredit = {};
+  if(!subjAllocEdit) return {total:0, perCredit:perCredit};
+  subjAllocEdit.groups.forEach(function(gr){
+    if(!gr.lines.length){ total += gr.credit; perCredit[String(gr.roll).toUpperCase()] = gr.credit; return; }
+    var sum = 0;
+    gr.lines.forEach(function(l){ sum += num(subjAllocEdit.values[String(gr.roll).toUpperCase() + '|' + l.name]); });
+    perCredit[String(gr.roll).toUpperCase()] = sum;
+    total += sum;
+  });
+  return {total:total, perCredit:perCredit};
+}
+function subjAllocEditRefresh(){
+  if(!subjAllocEdit) return;
+  var pay = (fbData.payments || []).find(function(x){ return x.id === subjAllocEdit.paymentId; });
+  subjAllocEdit.groups.forEach(function(gr){
+    gr.lines.forEach(function(l){
+      var el = $('subjAllocEdit-' + String(gr.roll).toUpperCase() + '-' + l.name.replace(/[^A-Za-z0-9]+/g, '-'));
+      if(el && document.activeElement !== el) el.value = Math.round(num(subjAllocEdit.values[String(gr.roll).toUpperCase() + '|' + l.name]));
+    });
+  });
+  var tot = $('subjAllocEditTotal');
+  if(tot && pay){
+    var t = subjAllocEditTotals();
+    var okTotal = Math.abs(t.total - num(pay.amount_received)) <= 0.5;
+    tot.innerHTML = 'Allocated: <b>' + rs(t.total) + '</b> of cash received <b>' + rs(pay.amount_received) + '</b>'
+      + (okTotal ? ' - ready to save.' : ' - <b style="color:#b00020">please adjust so the allocation equals the cash received.</b>');
+  }
+}
+function subjAllocEditInput(roll, subject, value){
+  if(!subjAllocEdit) return;
+  subjAllocEdit.values[String(roll).toUpperCase() + '|' + subject] = num(value);
+  subjAllocEditRefresh();
+}
+function subjAllocEditGroup(roll){
+  if(!subjAllocEdit) return null;
+  var gr = null;
+  subjAllocEdit.groups.forEach(function(x){ if(String(x.roll).toUpperCase() === String(roll).toUpperCase()) gr = x; });
+  return gr;
+}
+function subjAllocEditOnly(roll, subject){
+  var gr = subjAllocEditGroup(roll); if(!gr) return;
+  gr.lines.forEach(function(l){
+    subjAllocEdit.values[String(roll).toUpperCase() + '|' + l.name] = (l.name === subject) ? gr.credit : 0;
+  });
+  subjAllocEditRefresh();
+  renderSubjectAllocEdit();
+}
+function subjAllocEditFull(roll, subject){
+  var gr = subjAllocEditGroup(roll); if(!gr) return;
+  var line = null;
+  gr.lines.forEach(function(l){ if(l.name === subject) line = l; });
+  if(!line) return;
+  var rem = Math.max(0, num(line.fee) - num(gr.already[subject]));
+  var target = Math.min(rem > 0 ? rem : num(line.fee), gr.credit);
+  var left = gr.credit - target;
+  subjAllocEdit.values[String(roll).toUpperCase() + '|' + subject] = target;
+  gr.lines.forEach(function(l){
+    if(l.name === subject) return;
+    var r = Math.max(0, num(l.fee) - num(gr.already[l.name]));
+    var take = Math.min(left, r);
+    subjAllocEdit.values[String(roll).toUpperCase() + '|' + l.name] = take;
+    left -= take;
+  });
+  if(left > 0.005){
+    var others = gr.lines.filter(function(l){ return l.name !== subject; });
+    if(others.length) subjAllocEdit.values[String(roll).toUpperCase() + '|' + others[0].name] += left;
+    else subjAllocEdit.values[String(roll).toUpperCase() + '|' + subject] += left;
+  }
+  renderSubjectAllocEdit();
+}
+async function saveSubjectAllocEdit(){
+  if(!subjAllocEdit) return;
+  var pay = (fbData.payments || []).find(function(x){ return x.id === subjAllocEdit.paymentId; });
+  if(!pay || pay.reversed){ closeSubjectAllocEdit(); return; }
+  if(typeof fb !== 'undefined' && fb.role !== 'admin'){ setMsg('subjAllocEditMsg', 'Only an admin can change a subject allocation.', 'err'); return; }
+  if(!fbNeedLive()){ setMsg('subjAllocEditMsg', 'Live data is unavailable. Please try again when the connection returns.', 'err'); return; }
+  var t = subjAllocEditTotals();
+  var rows = [], problem = '';
+  subjAllocEdit.groups.forEach(function(gr){
+    if(problem) return;
+    if(!gr.lines.length){
+      var subs = gr.student ? effectiveSubjects(gr.student) : [];
+      rows.push({roll:gr.roll, name:subs[0] || '', fee:null, outstanding:Math.round(gr.credit), settled:Math.round(gr.credit)});
+      return;
+    }
+    var sum = t.perCredit[String(gr.roll).toUpperCase()];
+    if(gr.lines.some(function(l){ return num(subjAllocEdit.values[String(gr.roll).toUpperCase() + '|' + l.name]) < 0; })){
+      problem = 'Subject allocation cannot be negative. Please enter zero or a positive amount for every subject.';
+      return;
+    }
+    if(Math.abs(sum - gr.credit) > 0.5){
+      problem = 'Subject allocation' + (subjAllocEdit.groups.length > 1 && gr.student ? ' for ' + gr.student.name + ' (' + gr.roll + ')' : '')
+        + ' adds up to ' + rs(sum) + ', but the cash for this student is ' + rs(gr.credit)
+        + '. Please adjust the subject amounts so they add up to the cash received.';
+      return;
+    }
+    gr.lines.forEach(function(l){
+      rows.push({roll:gr.roll, name:l.name, fee:num(l.fee),
+        outstanding:Math.max(0, Math.round(num(l.fee) - num(gr.already[l.name]))),
+        settled:Math.round(num(subjAllocEdit.values[String(gr.roll).toUpperCase() + '|' + l.name]))});
+    });
+  });
+  if(!problem && Math.abs(t.total - num(pay.amount_received)) > 0.5)
+    problem = 'Subject allocation total is ' + rs(t.total) + ', but cash received is ' + rs(pay.amount_received) + '. The total cannot change.';
+  if(problem){ setMsg('subjAllocEditMsg', problem, 'err'); return; }
+  var oldRows = [];
+  subjAllocEdit.groups.forEach(function(gr){
+    if(!gr.lines.length) return;
+    gr.lines.forEach(function(l){
+      oldRows.push({roll:gr.roll, name:l.name, settled:Math.round(num(gr.current[l.name]))});
+    });
+  });
+  var payer = studentByRoll(pay.student_roll_no);
+  var who = (payer ? payer.name : pay.student_roll_no) + ' (' + pay.student_roll_no + ')';
+  if(!confirm('Change the subject allocation for ' + who + ', receipt ' + (pay.receipt_no || '-')
+    + '?\n\nOld: ' + subjectAllocSummary(oldRows)
+    + '\nNew: ' + subjectAllocSummary(rows.filter(function(r){ return subjAllocEdit.groups.some(function(gr){ return gr.lines.length && String(gr.roll).toUpperCase() === String(r.roll).toUpperCase(); }); }))
+    + '\n\nThe amount ' + rs(pay.amount_received) + ', receipt number and date will not change.')) return;
+  try{
+    await fb.db.collection('academy_payments').doc(pay.id).update({subjectSettle:rows});
+    pay.subjectSettle = rows;
+    auditLog('subject-allocation', 'Subject allocation changed: ' + who + ', receipt ' + (pay.receipt_no || '-')
+      + ', ' + rs(pay.amount_received) + '. Old: ' + subjectAllocSummary(oldRows)
+      + '. New: ' + subjectAllocSummary(rows) + '.', 'payment', pay.id);
+    closeSubjectAllocEdit();
+    showToast('Subject allocation saved - amount, receipt and date unchanged.', 'ok', 3000);
+    try{ renderPaymentsList(); renderStudentChallanHistory(); renderAdminFinance(); }catch(e){}
+  }catch(e){
+    setMsg('subjAllocEditMsg', 'Could not save: ' + fbErrText(e), 'err');
+  }
+}
 function updateFeePreview(p){
   var g = function(id){ return $(p + id); };
   var pv = g('Preview'); if(!pv) return;
@@ -7706,9 +8272,10 @@ function updateFeePreview(p){
   var paying = amount + admFee;
   var left = bal - paying - discount;
   var _famSplit = feeFamilySplitForRows(feeAllocCompute(p, st).rows, st.roll);
-  var settleTxt = _famSplit.length
-    ? 'Settles family: ' + _famSplit.map(function(fs){ var mst = studentByRoll(fs.roll); return esc(mst ? mst.name : fs.roll) + ' ' + rs(fs.amount); }).join(' + ')
-    : subjectSettlementText(st, amount);
+  var settleTxt = feeSubjectAllocSummaryText(p, st)
+    || (_famSplit.length
+      ? 'Settles family: ' + _famSplit.map(function(fs){ var mst = studentByRoll(fs.roll); return esc(mst ? mst.name : fs.roll) + ' ' + rs(fs.amount); }).join(' + ')
+      : subjectSettlementText(st, amount));
   pv.innerHTML = '<span>Total dues: <b>' + rs(bal) + '</b></span>'
     + '<span>Paying now: <b>' + rs(paying) + '</b>' + (discount > 0 ? ' <span style="color:var(--muted)">(incl. ' + rs(discount) + ' discount)</span>' : '') + '</span>'
     + '<span>Balance left after this payment: <b>' + rs(left < 0 ? 0 : left) + '</b>' + (left < 0 ? ' <span style="color:#b00020">(overpaid ' + rs(-left) + ' - will be saved as advance)</span>' : '') + '</span>' + (settleTxt ? '<span>' + settleTxt + '</span>' : '');
@@ -7718,6 +8285,7 @@ function updateFeePreview(p){
    and any typed amount, back to a fresh empty search. Saves nothing. */
 function cancelFeeForm(){
   feeAllocSel = {fee:{}, tFee:{}};
+  feeSubjAlloc = {fee:null, tFee:null};
   clearFeeForm('fee');
   var q = $('feeSearchQ'); if(q) q.focus();
   var _dg = $('feeDetailGrid'); if(_dg) _dg.innerHTML = '';
@@ -7922,6 +8490,7 @@ function refreshFeeFormAfterSave(p, st){
 }
 function clearFeeForm(p){
   feeAllocSel[p] = {};
+  feeSubjAlloc[p] = null;
   var g = function(id){ return $(p + id); };
   ['Roll','Date','Amount','AdmFee','Discount','By'].forEach(function(id){ var el = g(id); if(el) el.value = ''; });
   fillReceivedBy(p);
@@ -7953,6 +8522,10 @@ async function savePayment(p){
   var date = (g('Date') && g('Date').value) || todayStr();
   var by = (g('By') && g('By').value.trim()) || loggedCollectorName();
   var month = monthOf(date);
+  /* v1.4.90: the chosen subject allocation must add up to the cash
+     received before anything is saved. */
+  var _subjAlloc = feeSubjectAllocValidate(p, st, amount);
+  if(!_subjAlloc.ok){ setMsg(p + 'Msg', _subjAlloc.msg, 'err'); return; }
   var _saveKey = p + ':' + roll + ':' + amount;
   if(feeSaving[_saveKey] || Object.keys(feeSaving).some(function(k){ return k.indexOf(p + ':') === 0; })){ setMsg(p + 'Msg', 'This fee is already saving - please wait for it to finish.', 'err'); return; }
   feeSaving[_saveKey] = true;
@@ -7964,7 +8537,7 @@ async function savePayment(p){
     var over = advanceForPayment(st, amount, admFee, discount);
     var rec = {receipt_no:receiptNo, date:date, student_roll_no:st.roll, student_name:st.name, father_name:st.father_name || '', month:month, period:fbData.feePeriod || currentFeePeriod(), challanId:(pendingChallanId || ''), monthly_fee:effectiveFee(st),
       admission_fee:admFee, discount:discount, amount_received:amount, old_dues_at_time:oldDues, balance_after:balanceAfter, advance:over, received_by:by, course:st.course || st.className || ''};
-    rec.subjectSettle = subjectSettlementFor(st, amount).rows;
+    rec.subjectSettle = _subjAlloc.rows;
     var _payRef = await fb.db.collection('academy_payments').add(rec);
     rec.id = _payRef.id;
     fbData.payments.push(rec);
@@ -8085,6 +8658,7 @@ function renderPaymentsList(){
       var st = studentByRoll(p.student_roll_no);
       h += '<tr><td>' + esc(p.date) + '</td><td>' + esc(p.receipt_no || '-') + '</td><td>' + esc(p.student_roll_no) + ' ' + esc(st ? st.name : '') + fatherSuffix(st) + '</td><td>' + rs(num(p.amount_received) + num(p.admission_fee)) + '</td><td>' + (p.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td>'
         + '<button class="btn small outline" type="button" onclick="showPaymentReceipt(\'' + p.id + '\')">Receipt</button> '
+        + (paymentHasSubjectChoice(p) ? '<button class="btn small outline" type="button" onclick="openSubjectAllocEdit(\'' + p.id + '\')">Subject Allocation</button> ' : '')
         + (p.reversed ? '' : '<button class="btn small outline" type="button" onclick="reversePayment(\'' + p.id + '\')">Reverse</button>')
         + '</td></tr>';
     });
@@ -9858,7 +10432,7 @@ function renderSubjectCollectionReport(){
     + '<td><b>' + rs(t.academyShare) + '</b></td></tr></tfoot></table></div>';
   html += '<p class="note">Total Expected Collection is the total of this month\'s challans split by each student\'s subject fees. '
     + 'Collected is cash received in this month, credited to each student (family payments split between siblings) '
-    + 'and settled across subjects in allocation order, so a partial payment settles the first subject first. '
+    + 'and settled across subjects as chosen in Fee Collection (a partial payment can be put into any subject). '
     + 'Remaining is the balance still due on this month\'s challans. Collected can include arrears of earlier '
     + 'months or advance cash, so Total Expected Collection minus Collected may not equal Remaining. Teacher share uses the '
     + 'subject share % on collected money; owner-taught subjects go 100% to the owner, DIT/CIT and subjects '
@@ -13155,6 +13729,22 @@ function renderStudentChallanHistory(){
       if(!isChallanVoided(c) && (num(c.paid) > 0 || num(c.discount) > 0)) acts += '<button class="btn small outline" type="button" onclick="reverseChallan(\'' + c.id + '\')">Reverse</button> ';
       if(!isChallanVoided(c)) acts += '<button class="btn small outline" type="button" onclick="voidChallan(\'' + c.id + '\')">Void</button>';
       h += '<tr><td>' + esc(c.month) + (c.family ? ' <span class="badge sample">family</span>' : '') + (c.custom ? ' <span class="badge sample">custom</span>' : '') + '</td><td>' + esc(chNo) + '</td><td>' + esc(challanCreatedText(c)) + '</td><td>' + rs(c.total) + '</td><td>' + rs(c.paid) + '</td><td><b>' + rs(effectiveChallanBalance(c)) + '</b></td><td>' + esc(challanStatusLabel(c)) + '</td><td style="white-space:nowrap">' + acts + '</td></tr>';
+      /* v1.4.90: payments against this challan, with the subject
+         allocation fix for a partial payment put into the wrong
+         subject (amount, receipt and date never change). */
+      (fbData.payments || []).filter(function(pay){
+        if(pay.reversed) return false;
+        if(pay.challanId === c.id) return true;
+        return (pay.challanAlloc || []).some(function(a){ return a.challanId === c.id; });
+      }).forEach(function(pay){
+        var allocTxt = paymentSubjectSlices(pay).cash.filter(function(e){ return !e.admission && num(e.amount) > 0; })
+          .map(function(e){ return esc(e.subject) + ' ' + rs(e.amount); }).join(' + ');
+        h += '<tr><td></td><td colspan="3"><small>Receipt ' + esc(pay.receipt_no || '-') + ' - ' + esc(pay.date || '')
+          + ' - ' + rs(pay.amount_received) + (allocTxt ? ' (' + allocTxt + ')' : '') + '</small></td>'
+          + '<td colspan="3"></td><td style="white-space:nowrap">'
+          + (paymentHasSubjectChoice(pay) ? '<button class="btn small outline" type="button" onclick="openSubjectAllocEdit(\'' + pay.id + '\')">Subject Allocation</button>' : '')
+          + '</td></tr>';
+      });
     });
     h += '</tbody></table></div>';
   });
@@ -13420,7 +14010,7 @@ function studentFeeHTML(st, pfx){
   html += '</tbody></table></div>'
     + (!chs.length ? '<p class="kv-hint">No challan created for you yet this month - the admin creates challans at the start of each month.</p>' : '');
   var _lp = pays.length ? pays[0].p : null;
-  if(_lp && _lp.subjectSettle && _lp.subjectSettle.length) html += '<p class="kv-hint">Last payment settled: ' + _lp.subjectSettle.map(function(s2){ return esc(s2.name) + ' ' + rs(s2.settled); }).join(' · ') + '.</p>';
+  if(_lp && _lp.subjectSettle && _lp.subjectSettle.length) html += '<p class="kv-hint">Last payment settled: ' + _lp.subjectSettle.filter(function(s2){ return num(s2.settled) > 0; }).map(function(s2){ return esc(s2.name) + ' ' + rs(s2.settled); }).join(' · ') + '.</p>';
   if(chs.length){
     html += '<div class="table-scroll"><table class="marks"><thead><tr><th>Month</th><th>Fee</th><th>Arrears</th><th>Total</th><th>Paid</th><th>Balance</th><th>Status</th></tr></thead><tbody>';
     chs.sort(function(a, b){ return (a.c.month < b.c.month ? -1 : 1); }).forEach(function(e){
