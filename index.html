@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.95">
+<meta name="app-version" content="1.4.96">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2589,7 +2589,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.95 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.96 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2669,7 +2669,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.95';
+var APP_VERSION = '1.4.96';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9146,14 +9146,81 @@ function applyThermalPrintPage(){
   }, 120000);
   return 210;
 }
-function printThermalReceipt(){
-  if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
+/* v1.4.96: isolated receipt print window. In-page printing still
+   fed the whole blank roll on the POS-80 even with the exact
+   driver form size, while Excel prints the same receipt fine.
+   The portal document carries the glass theme and every portal,
+   modal and toast rule into the print job. So Print now opens a
+   new minimal window whose document contains only the receipt
+   HTML with inline CSS: an unnamed @page of exactly 80mm by
+   210mm with margin 0 (the smallest POS-80 driver form), a 54mm
+   body at the left edge for the 58mm paper loaded, and forced
+   black text on white. Nothing else exists in that document.
+   It prints after load and closes after printing. If the popup
+   is blocked, an English toast explains and the previous
+   in-page print runs as fallback. Preview, family receipt and
+   subject lines are unchanged; A4 prints are untouched. */
+function receiptPrintDocumentHTML(html){
+  return '<!DOCTYPE html><html><head><meta charset="utf-8">'
+    + '<title>Receipt</title><style>'
+    + '@page{size:80mm 210mm;margin:0}'
+    + '*{box-sizing:border-box}'
+    + 'html,body{margin:0;padding:0;background:#fff;color:#000}'
+    + 'body{width:54mm;max-width:54mm;font-family:Arial,Helvetica,sans-serif;font-size:12px;line-height:1.35}'
+    + '.receipt-thermal{width:54mm;max-width:54mm;height:auto;min-height:0;margin:0;padding:1mm 1mm 2mm 2mm;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}'
+    + '.receipt-thermal *{color:#000 !important;background:#fff !important;opacity:1 !important;visibility:visible !important;text-shadow:none !important}'
+    + '.receipt-thermal p{margin:2px 0;text-align:left;word-wrap:break-word;overflow-wrap:anywhere}'
+    + '.receipt-thermal .th-head{text-align:center;font-weight:700;font-size:13px;line-height:1.3}'
+    + '.receipt-thermal .th-sep{border-top:1px dashed #000;margin:4px 0 2px;height:0}'
+    + '.receipt-thermal .th-subj{font-weight:700;margin-top:4px}'
+    + '.receipt-thermal .th-member{font-weight:700;margin-top:6px;border-top:1px dashed #000;padding-top:4px}'
+    + '.receipt-thermal .th-line{margin:2px 0}'
+    + '.receipt-thermal .th-sig{text-align:left;margin-top:6px}'
+    + '.receipt-thermal img{max-width:40mm;max-height:24px}'
+    + '.receipt-thermal table.th-table{width:100%;min-width:0;table-layout:fixed;border-collapse:collapse;margin:2px 0}'
+    + '.receipt-thermal table.th-table td{padding:1.5px 0;vertical-align:top;word-wrap:break-word;overflow-wrap:anywhere;border:0}'
+    + '.receipt-thermal table.th-table td.th-label{width:22mm;font-weight:600}'
+    + '.receipt-thermal table.th-table td.th-value{width:auto}'
+    + '@media print{html,body{width:54mm;max-width:54mm;margin:0;padding:0}}'
+    + '</style></head><body>' + html + '</body></html>';
+}
+function printThermalReceiptInPage(html){
   var area = $('printArea'); if(!area) return;
-  var html = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
   area.className = 'thermal';
   area.innerHTML = html;
   applyThermalPrintPage();
   window.print();
+}
+function printThermalReceipt(){
+  if(!lastReceipt){ showToast('Please open a receipt first.', 'err'); return; }
+  var html = receiptThermalHTML(lastReceipt.rec, lastReceipt.st, receiptFamilyMode);
+  var win = null;
+  try{ win = window.open('', '_blank', 'width=420,height=640'); }catch(e){ win = null; }
+  if(!win || win.closed){
+    showToast('Print window was blocked. Allow popups for this site. Printing from this page instead.', 'err', 6000);
+    printThermalReceiptInPage(html);
+    return;
+  }
+  var printed = false;
+  function doPrint(){
+    if(printed) return;
+    printed = true;
+    try{ win.focus(); }catch(e){}
+    win.print();
+  }
+  try{
+    win.onafterprint = function(){ setTimeout(function(){ try{ win.close(); }catch(e){} }, 500); };
+    win.onload = function(){ setTimeout(doPrint, 50); };
+    win.document.open();
+    win.document.write(receiptPrintDocumentHTML(html));
+    win.document.close();
+  }catch(e){
+    try{ win.close(); }catch(e2){}
+    showToast('Print window could not be prepared. Printing from this page instead.', 'err', 6000);
+    printThermalReceiptInPage(html);
+    return;
+  }
+  setTimeout(doPrint, 300);
 }
 function printReceipt(){
   clearThermalPrintPage();
