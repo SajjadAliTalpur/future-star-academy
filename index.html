@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.98">
+<meta name="app-version" content="1.4.99">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2589,7 +2589,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.98 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.99 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2669,7 +2669,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.4.98';
+var APP_VERSION = '1.4.99';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -9279,69 +9279,126 @@ function receiptLabelValue(lines, label, value){
     receiptWrapText(value, 32, '  ').forEach(function(l){ lines.push(l); });
   }
 }
+/* v1.4.99: designed helper receipt. Centered academy logo as a
+   1-bit ESC/POS raster (GS v 0, ordered dither so the blue and
+   yellow logo still reads on thermal paper), centered bold
+   academy name and details, and table style rows with borders
+   and vertical separators in the same 32 columns. Subject rows
+   carry Fee, Received and Balance columns, totals are boxed,
+   family members get their own sections. A line starting with
+   the \x01 marker prints bold. If the logo cannot load it is
+   skipped and the receipt still prints. The local helper is
+   unchanged, it passes the bytes through. */
+function receiptPadRight(value, width){
+  var s = receiptAscii(value);
+  if(s.length > width) s = s.slice(0, width);
+  return s + new Array(width - s.length + 1).join(' ');
+}
+function receiptPadLeft(value, width){
+  var s = receiptAscii(value);
+  if(s.length > width) s = s.slice(s.length - width);
+  return new Array(width - s.length + 1).join(' ') + s;
+}
+function receiptAmount(value){
+  return receiptAscii(rs(value)).replace(/^Rs\s*/, '');
+}
 function receiptTextLines(rec, st, familyMode){
   var lines = [];
   var dash = new Array(33).join('-');
-  function subjectLines(rows){
+  var infoBorder = '+' + new Array(14).join('-') + '+' + new Array(17).join('-') + '+';
+  var subjBorder = '+' + new Array(13).join('-') + '+' + new Array(6).join('-') + '+' +
+                   new Array(6).join('-') + '+' + new Array(6).join('-') + '+';
+  function bold(line){ lines.push('\x01' + line); }
+  function infoRow(label, value, isBold){
+    var labelLines = receiptWrapText(label, 13);
+    var valueLines = receiptWrapText(value, 16);
+    var count = Math.max(labelLines.length, valueLines.length);
+    for(var i = 0; i < count; i++){
+      var row = '|' + receiptPadRight(labelLines[i] || '', 13) + '|' +
+                receiptPadRight(valueLines[i] || '', 16) + '|';
+      if(isBold) bold(row); else lines.push(row);
+    }
+  }
+  function subjectTable(rows){
+    lines.push(subjBorder);
+    bold('|' + receiptPadRight('Subject', 12) + '|' + receiptPadLeft('Fee', 5) + '|' +
+         receiptPadLeft('Recd', 5) + '|' + receiptPadLeft('Bal.', 5) + '|');
+    lines.push(subjBorder);
     rows.forEach(function(r){
-      receiptWrapText(r.name, 32).forEach(function(l){ lines.push(l); });
-      receiptLabelValue(lines, 'Fee', rs(r.fee));
-      receiptLabelValue(lines, 'Received', rs(r.received));
-      receiptLabelValue(lines, 'Balance', rs(r.balance));
+      var nameLines = receiptWrapText(r.name, 12);
+      nameLines.forEach(function(name, i){
+        lines.push('|' + receiptPadRight(name, 12) + '|' +
+          receiptPadLeft(i === 0 ? receiptAmount(r.fee) : '', 5) + '|' +
+          receiptPadLeft(i === 0 ? receiptAmount(r.received) : '', 5) + '|' +
+          receiptPadLeft(i === 0 ? receiptAmount(r.balance) : '', 5) + '|');
+      });
     });
+    lines.push(subjBorder);
+  }
+  function memberHeading(value){
+    lines.push(infoBorder);
+    receiptWrapText(value, 30).forEach(function(part){
+      var left = Math.floor((30 - part.length) / 2);
+      bold('|' + new Array(left + 1).join(' ') + part +
+           new Array(30 - left - part.length + 1).join(' ') + '|');
+    });
+    lines.push(infoBorder);
   }
   var members = familyMode ? receiptFamilyMembers(rec, st) : [];
   var isFamily = members.length > 1;
-  receiptCenterLine('Future Star').forEach(function(l){ lines.push(l); });
-  receiptCenterLine('Computer Center').forEach(function(l){ lines.push(l); });
-  receiptCenterLine('Shahdadpur').forEach(function(l){ lines.push(l); });
+  receiptCenterLine('Future Star').forEach(bold);
+  receiptCenterLine('Computer & Tuition Center').forEach(bold);
+  receiptCenterLine('Shahdadpur').forEach(bold);
   receiptWrapText(challanPhonesText(), 32).forEach(function(l){
     receiptCenterLine(l).forEach(function(c){ lines.push(c); });
   });
-  lines.push(dash);
-  receiptLabelValue(lines, 'Receipt No', rec.receipt_no || '-');
-  receiptLabelValue(lines, 'Date', rec.date || '-');
+  lines.push(infoBorder);
+  infoRow('Receipt No', rec.receipt_no || '-');
+  infoRow('Date', rec.date || '-');
   if(isFamily){
-    receiptLabelValue(lines, 'Family', members.map(function(m){ return m.st.name + ' (' + m.st.roll + ')'; }).join(', '));
-    if(st && st.father_name) receiptLabelValue(lines, 'Father', st.father_name);
+    infoRow('Family', members.map(function(m){ return m.st.name + ' (' + m.st.roll + ')'; }).join(', '));
+    if(st && st.father_name) infoRow('Father', st.father_name);
   } else {
-    receiptLabelValue(lines, 'Roll No', rec.student_roll_no || (st ? st.roll : '') || '-');
-    receiptLabelValue(lines, 'Name', st ? st.name : (rec.student_name || '-'));
-    if(st && st.father_name) receiptLabelValue(lines, 'Father', st.father_name);
+    infoRow('Roll No', rec.student_roll_no || (st ? st.roll : '') || '-');
+    infoRow('Name', st ? st.name : (rec.student_name || '-'));
+    if(st && st.father_name) infoRow('Father', st.father_name);
   }
+  lines.push(infoBorder);
   var totalFee = 0, totalBalance = 0;
   if(isFamily){
     members.forEach(function(m){
-      lines.push(dash);
-      receiptWrapText(m.st.name + ' (' + m.st.roll + ')', 32).forEach(function(l){ lines.push(l); });
-      subjectLines(m.rows);
-      receiptLabelValue(lines, 'Member Fee', rs(m.fee));
-      receiptLabelValue(lines, 'Member Paid', rs(m.paid));
-      receiptLabelValue(lines, 'Member Balance', rs(m.balance));
+      memberHeading(m.st.name + ' (' + m.st.roll + ')');
+      subjectTable(m.rows);
+      lines.push(infoBorder);
+      infoRow('Member Fee', rs(m.fee));
+      infoRow('Member Paid', rs(m.paid));
+      infoRow('Member Bal.', rs(m.balance));
+      lines.push(infoBorder);
       totalFee += m.fee;
       totalBalance += m.balance;
     });
   } else {
     var rows = receiptSubjectRows(rec, st, num(rec.amount_received));
-    subjectLines(rows);
+    subjectTable(rows);
     totalFee = rows.reduce(function(a, r){ return a + r.fee; }, 0);
     totalBalance = Math.max(0, num(rec.balance_after));
     if(rec.balance_after == null) totalBalance = rows.reduce(function(a, r){ return a + r.balance; }, 0);
   }
-  lines.push(dash);
-  receiptLabelValue(lines, 'Total Fees', rs(totalFee));
-  receiptLabelValue(lines, 'Admission', rs(num(rec.admission_fee)));
-  receiptLabelValue(lines, 'Received', rs(num(rec.amount_received) + num(rec.admission_fee)));
-  if(num(rec.discount) > 0) receiptLabelValue(lines, 'Discount', rs(rec.discount));
-  if(num(rec.advance) > 0) receiptLabelValue(lines, 'Advance', rs(rec.advance));
-  receiptLabelValue(lines, 'Balance', rs(totalBalance));
-  receiptLabelValue(lines, 'Received by', rec.received_by || '-');
+  lines.push(infoBorder);
+  infoRow('Total Fees', rs(totalFee), true);
+  infoRow('Admission', rs(num(rec.admission_fee)));
+  infoRow('Received', rs(num(rec.amount_received) + num(rec.admission_fee)), true);
+  if(num(rec.discount) > 0) infoRow('Discount', rs(rec.discount));
+  if(num(rec.advance) > 0) infoRow('Advance', rs(rec.advance));
+  infoRow('Balance', rs(totalBalance), true);
+  infoRow('Received by', rec.received_by || '-');
+  lines.push(infoBorder);
   if(rec.reversed) receiptWrapText('REVERSED - this payment was reversed and is no longer valid.', 32).forEach(function(l){ lines.push(l); });
   if(principalSignatureImgHTML(24)){
     lines.push('');
     lines.push('Principal Signature');
   }
-  receiptCenterLine('Student Copy').forEach(function(l){ lines.push(l); });
+  receiptCenterLine('Student Copy').forEach(bold);
   if(data.receiptNote) receiptWrapText(data.receiptNote, 32).forEach(function(l){ lines.push(l); });
   if(data.receiptInstructions){
     lines.push('Instructions:');
@@ -9352,19 +9409,89 @@ function receiptTextLines(rec, st, familyMode){
   lines.push(dash);
   return lines;
 }
-function escposReceiptBytes(lines){
-  var bytes = [0x1b, 0x40, 0x1b, 0x45, 0x01];
-  var headerDone = false;
-  lines.forEach(function(line){
-    if(!headerDone && /^-{10,}$/.test(line)){
-      bytes.push(0x1b, 0x45, 0x00);
-      headerDone = true;
+function receiptRasterFromPixels(pixels, width, height){
+  var bytesPerRow = Math.ceil(width / 8);
+  var out = [0x1d, 0x76, 0x30, 0x00,
+             bytesPerRow & 0xff, (bytesPerRow >> 8) & 0xff,
+             height & 0xff, (height >> 8) & 0xff];
+  var bayer = [[0,8,2,10],[12,4,14,6],[3,11,1,9],[15,7,13,5]];
+  for(var y = 0; y < height; y++){
+    for(var bx = 0; bx < bytesPerRow; bx++){
+      var byte = 0;
+      for(var bit = 0; bit < 8; bit++){
+        var x = bx * 8 + bit;
+        if(x >= width) break;
+        var i = (y * width + x) * 4;
+        var alpha = pixels[i + 3] / 255;
+        var lum = (0.299 * pixels[i] + 0.587 * pixels[i + 1] + 0.114 * pixels[i + 2]) * alpha +
+                  255 * (1 - alpha);
+        var threshold = 150 + (bayer[y % 4][x % 4] - 7.5) * 7;
+        if(lum < threshold) byte |= (0x80 >> bit);
+      }
+      out.push(byte);
     }
-    var s = receiptAscii(line) || '';
+  }
+  return new Uint8Array(out);
+}
+var receiptLogoRasterPromise = null;
+function receiptLogoRasterBytes(){
+  if(receiptLogoRasterPromise) return receiptLogoRasterPromise;
+  receiptLogoRasterPromise = new Promise(function(resolve){
+    var done = false;
+    function finish(bytes){
+      if(done) return;
+      done = true;
+      if(!bytes) receiptLogoRasterPromise = null;
+      resolve(bytes || null);
+    }
+    try{
+      var el = document.querySelector('img.logo') || document.querySelector('.hero-logo');
+      var src = el && el.src;
+      if(!src || typeof Image === 'undefined'){ finish(null); return; }
+      var timer = setTimeout(function(){ finish(null); }, 1500);
+      var img = new Image();
+      img.onload = function(){
+        clearTimeout(timer);
+        try{
+          var width = 168;
+          var height = Math.max(1, Math.round(width * (img.naturalHeight || img.height || width) /
+                                               (img.naturalWidth || img.width || width)));
+          if(height > 168){ width = Math.max(8, Math.round(width * 168 / height)); height = 168; }
+          width = Math.ceil(width / 8) * 8;
+          var canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          var ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, width, height);
+          ctx.drawImage(img, 0, 0, width, height);
+          var pixels = ctx.getImageData(0, 0, width, height).data;
+          finish(receiptRasterFromPixels(pixels, width, height));
+        }catch(e){ finish(null); }
+      };
+      img.onerror = function(){ clearTimeout(timer); finish(null); };
+      img.src = src;
+    }catch(e){ finish(null); }
+  });
+  return receiptLogoRasterPromise;
+}
+function escposReceiptBytes(lines, logoRaster){
+  var bytes = [0x1b, 0x40];
+  if(logoRaster && logoRaster.length){
+    bytes.push(0x1b, 0x61, 0x01);
+    for(var k = 0; k < logoRaster.length; k++) bytes.push(logoRaster[k]);
+    bytes.push(0x0a, 0x1b, 0x61, 0x00);
+  }
+  lines.forEach(function(line){
+    var s = String(line == null ? '' : line);
+    var isBold = s.charAt(0) === '\x01';
+    if(isBold) s = s.slice(1);
+    if(isBold) bytes.push(0x1b, 0x45, 0x01);
+    s = receiptAscii(s);
     for(var i = 0; i < s.length; i++) bytes.push(s.charCodeAt(i) & 0x7f);
     bytes.push(0x0a);
+    if(isBold) bytes.push(0x1b, 0x45, 0x00);
   });
-  if(!headerDone) bytes.push(0x1b, 0x45, 0x00);
   bytes.push(0x1b, 0x64, 0x03);
   bytes.push(0x1d, 0x56, 0x01);
   return new Uint8Array(bytes);
@@ -9385,7 +9512,9 @@ function receiptBytesBase64(bytes){
   return btoa(binary);
 }
 async function printReceiptHelper(rec, st, familyMode){
-  var bytes = escposReceiptBytes(receiptTextLines(rec, st, familyMode));
+  var logoRaster = null;
+  try{ logoRaster = await receiptLogoRasterBytes(); }catch(e){ logoRaster = null; }
+  var bytes = escposReceiptBytes(receiptTextLines(rec, st, familyMode), logoRaster);
   var controller = (typeof AbortController !== 'undefined') ? new AbortController() : null;
   var timer = controller ? setTimeout(function(){ controller.abort(); }, 3000) : null;
   try{
