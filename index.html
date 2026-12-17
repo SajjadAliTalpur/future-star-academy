@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.4.81">
+<meta name="app-version" content="1.4.82">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2257,7 +2257,7 @@ table{min-width:520px}
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.4.81 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.4.82 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-gold" id="challanReceiptCard">
@@ -2336,8 +2336,8 @@ table{min-width:520px}
 
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
-   Must match <meta name="app-version"> and the visible "Roll tool v1.4.81" stamp. */
-var APP_VERSION = '1.4.81';
+   Must match <meta name="app-version"> and the visible "Roll tool v1.4.82" stamp. */
+var APP_VERSION = '1.4.82';
 /* v1.4.53: icon font gate - Material Symbols ligature names render as plain
    words until the webfont loads (FOUC on slow connections). Icons stay hidden
    (visibility keeps their layout space) until the font is really loaded; if
@@ -6280,6 +6280,10 @@ async function fbLoadFinance(){
     if(chSnap){ fbData.challans = []; chSnap.forEach(function(d){ var o = d.data(); o.id = d.id; if(o.status === 'void') o.voided = true; fbData.challans.push(o); }); }
     var avSnap = await _finGet('advances', function(){ return fb.db.collection('academy_advances').get(); });
     if(avSnap){ fbData.advances = []; avSnap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.advances.push(o); }); }
+    /* v1.4.82: a challan whose payment was reversed but whose paid
+       amount was never restored (Iman Fatima FSCC-44) must show Unpaid
+       again on load, in memory, with no data migration. */
+    try{ healStaleReversedChallans(); }catch(e){}
     var exmSnap = await _finGet('exams', function(){ return fb.db.collection('academy_exams').get(); });
     if(exmSnap){ fbData.exams = []; exmSnap.forEach(function(d){ var o = d.data(); o.id = d.id; fbData.exams.push(o); }); }
     var mkSnap = await _finGet('marks', function(){ return fb.db.collection('academy_marks').get(); });
@@ -7759,6 +7763,31 @@ async function reversePayment(id){
         _ch.status = (effectiveChallanBalance(_ch) <= 0) ? 'paid' : (_ch.paid > 0 || num(_ch.discount) > 0 ? 'partial' : 'unpaid');
         try{ await fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status}); }catch(e){}
       }
+    } else {
+      /* v1.4.82: orphan payment - no challanAlloc and no challanId (the
+         allocation patch after the payment was created never landed),
+         yet a challan of this student for this month was marked paid.
+         Restore that challan, oldest first, up to the payment amount,
+         so reversing the payment brings the balance back. */
+      var _payer = paymentPayerRoll(p);
+      var _orphans = (fbData.challans || []).filter(function(c){
+        if(!c || isChallanVoided(c) || c.status === 'closed' || c.month !== p.month) return false;
+        if(num(c.paid) <= 0 && num(c.discount) <= 0) return false;
+        if(String(c.roll || '').toUpperCase() === _payer) return true;
+        return (c.members || []).some(function(m){ return String(m.roll).toUpperCase() === _payer; });
+      }).sort(function(a, b){ return (a.month < b.month ? -1 : (a.month > b.month ? 1 : 0)); });
+      var _leftAmt = num(p.amount_received), _leftDisc = num(p.discount);
+      for(var _oi = 0; _oi < _orphans.length && (_leftAmt > 0 || _leftDisc > 0); _oi++){
+        var _oc = _orphans[_oi];
+        var _take = Math.min(_leftAmt, num(_oc.paid));
+        var _takeDisc = Math.min(_leftDisc, num(_oc.discount));
+        if(_take <= 0 && _takeDisc <= 0) continue;
+        _oc.paid = Math.max(0, num(_oc.paid) - _take);
+        _oc.discount = Math.max(0, num(_oc.discount) - _takeDisc);
+        _oc.status = (effectiveChallanBalance(_oc) <= 0) ? 'paid' : (num(_oc.paid) > 0 || num(_oc.discount) > 0 ? 'partial' : 'unpaid');
+        try{ await fb.db.collection('academy_challans').doc(_oc.id).update({paid:_oc.paid, discount:_oc.discount, status:_oc.status}); }catch(e){}
+        _leftAmt -= _take; _leftDisc -= _takeDisc;
+      }
     }
     /* v1.4.53: if this payment created an advance, undo it - settled parts
        come back off the challans they settled, the rest is voided. */
@@ -7782,6 +7811,7 @@ async function reversePayment(id){
     auditLog('reverse', 'Payment reversed: receipt ' + (p.receipt_no || '') + ' (' + p.student_roll_no + ', ' + rs(num(p.amount_received) + num(p.admission_fee)) + ')' + (reason ? ' - ' + reason : '') + '.', 'payment', id);
     setMsg('feeMsg', 'Payment reversed. The amount is due again.', 'ok');
     renderAdminFinance();
+    try{ renderChallans(); renderChallanManager(); renderStudentChallanHistory(); renderPaymentsList(); }catch(e){}
   }catch(e){ setMsg('feeMsg', 'Could not reverse: ' + fbErrText(e), 'err'); }
 }
 function renderDues(course, shift){
@@ -9005,60 +9035,200 @@ function renderChallanManager(){
   h += '</tbody></table></div>';
   el.innerHTML = h;
 }
+/* v1.4.82: reverse bug (Iman Fatima FSCC-44, Dec challan Rs 1,000).
+   The Manager lists challans of ALL months, but fbData.payments only
+   holds ONE month (FB_MONTH, which a Reports month load can move).
+   reverseChallan searched only the loaded payments, found no
+   allocation, changed nothing, and still toasted success with a
+   balance of Rs 0 - while the payment itself was already reversed,
+   so Fee Collection showed Received Rs 0 and Balance due Rs 0.
+   Fix: fetch this challan's payments from Firestore before reversing
+   (by month, by challanId and by payer roll, so a payment made in a
+   later month is found too), restore paid/discount from the actual
+   slices, heal a stale paid amount whose payment is already
+   reversed, and never toast success when nothing was restored. */
+function challanSliceOf(p, c){
+  if(!p || !c) return null;
+  var rows = p.challanAlloc || [];
+  var amt = 0, disc = 0, found = false;
+  rows.forEach(function(r){
+    if(r && r.challanId === c.id){ found = true; amt += num(r.amount); disc += num(r.discount); }
+  });
+  if(found) return {amount:amt, discount:disc, kind:'alloc'};
+  if(!rows.length && p.challanId && p.challanId === c.id){
+    return {amount:num(p.amount_received), discount:num(p.discount), kind:'direct'};
+  }
+  return null;
+}
+function challanAdvanceSettled(c){
+  var t = 0;
+  (fbData.advances || []).forEach(function(a){
+    if(!a || a.reversed || a.void) return;
+    (a.settlements || []).forEach(function(x){ if(x && x.challanId === c.id) t += num(x.amount); });
+  });
+  return t;
+}
+/* In-memory heal, no data migration: when the loaded month's payments
+   prove a challan's paid amount is stale (its payment is reversed and
+   no live payment or advance supports the paid figure), show the
+   balance as due again on every surface. Only fires when the figures
+   fully account for the paid amount, so a live payment from another
+   month can never be wiped by this. */
+function healStaleReversedChallans(){
+  (fbData.challans || []).forEach(function(c){
+    if(!c || isChallanVoided(c) || c.status === 'closed' || c.month !== FB_MONTH) return;
+    if(num(c.paid) <= 0 && num(c.discount) <= 0) return;
+    var live = 0, liveDisc = 0, rev = 0, revDisc = 0;
+    (fbData.payments || []).forEach(function(p){
+      var sl = challanSliceOf(p, c); if(!sl) return;
+      if(p.reversed){ rev += sl.amount; revDisc += sl.discount; }
+      else { live += sl.amount; liveDisc += sl.discount; }
+    });
+    if(rev <= 0 && revDisc <= 0) return;
+    var adv = challanAdvanceSettled(c);
+    if(num(c.paid) > live + adv + rev) return;
+    if(num(c.discount) > liveDisc + revDisc) return;
+    var excess = Math.min(rev, Math.max(0, num(c.paid) - live - adv));
+    var excessDisc = Math.min(revDisc, Math.max(0, num(c.discount) - liveDisc));
+    if(excess <= 0 && excessDisc <= 0) return;
+    c.paid = Math.max(0, num(c.paid) - excess);
+    c.discount = Math.max(0, num(c.discount) - excessDisc);
+    c.status = (effectiveChallanBalance(c) <= 0) ? 'paid' : (num(c.paid) > 0 || num(c.discount) > 0 ? 'partial' : 'unpaid');
+  });
+}
+/* Fetch every payment that could touch this challan, without merging
+   other months into fbData.payments (month reports assume the loaded
+   list is one month). Loaded objects are reused so the screens that
+   hold them see the reversal. Returns null when the fetch fails. */
+async function fetchChallanPayments(c){
+  if(!fb.db) return null;
+  var rolls = [];
+  function addRoll(r){ r = String(r || '').toUpperCase(); if(r && rolls.indexOf(r) < 0) rolls.push(r); }
+  addRoll(c.roll);
+  (c.members || []).forEach(function(m){ addRoll(m.roll); });
+  var queries = [
+    fb.db.collection('academy_payments').where('month', '==', c.month).get(),
+    fb.db.collection('academy_payments').where('challanId', '==', c.id).get()
+  ];
+  rolls.forEach(function(r){
+    queries.push(fb.db.collection('academy_payments').where('student_roll_no', '==', r).get());
+  });
+  var snaps;
+  try{ snaps = await Promise.all(queries); }catch(e){ return null; }
+  var byId = {};
+  (fbData.payments || []).forEach(function(p){ if(p && p.id) byId[p.id] = p; });
+  snaps.forEach(function(snap){
+    snap.forEach(function(d){
+      var o = d.data(); o.id = d.id;
+      if(byId[o.id]){ Object.assign(byId[o.id], o); }
+      else byId[o.id] = o;
+    });
+  });
+  return Object.keys(byId).map(function(k){ return byId[k]; });
+}
 async function reverseChallan(id){
   var c = fbData.challans.find(function(x){ return x.id === id; }); if(!c) return;
   if(isChallanVoided(c)){ setMsg('chMgrMsg', 'This challan is already voided.', 'err'); return; }
-  if(num(c.paid) <= 0 && num(c.discount) <= 0){ setMsg('chMgrMsg', 'This challan has no payments to reverse.', 'err'); return; }
+  try{ healStaleReversedChallans(); }catch(e){}
+  if(num(c.paid) <= 0 && num(c.discount) <= 0){ setMsg('chMgrMsg', 'This challan has no payments to reverse - it is already unpaid.', 'err'); return; }
   if(!confirm('Reverse this settled challan? Its payments will be reversed and the balance will come back.')) return;
   if(!fbNeedLive()){ setMsg('chMgrMsg', 'Live data is unavailable - please try again when the connection returns.', 'err'); return; }
-  var allocs = [];
-  fbData.payments.forEach(function(p){
-    if(p.reversed) return;
-    if(p.challanAlloc){
-      p.challanAlloc.forEach(function(a){ if(a.challanId === id) allocs.push({p:p, a:a, kind:'alloc'}); });
-    } else if(p.challanId === id){
-      allocs.push({p:p, a:{challanId:id, amount:num(p.amount_received), discount:num(p.discount)}, kind:'direct'});
-    }
+  var payments = await fetchChallanPayments(c);
+  if(!payments){ setMsg('chMgrMsg', 'Could not load the payments for this challan - nothing was reversed. Please try again.', 'err'); return; }
+  var liveSlices = [], revAmt = 0, revDisc = 0;
+  payments.forEach(function(p){
+    var sl = challanSliceOf(p, c); if(!sl) return;
+    if(p.reversed){ revAmt += sl.amount; revDisc += sl.discount; }
+    else liveSlices.push({p:p, amount:sl.amount, discount:sl.discount, kind:sl.kind});
   });
-  for(var i = 0; i < allocs.length; i++){
-    var item = allocs[i], p = item.p, a = item.a;
-    var sliceAmt = num(a.amount), sliceDisc = num(a.discount);
-    if(item.kind === 'alloc' && p.challanAlloc.length > 1){
-      p.challanAlloc = p.challanAlloc.filter(function(x){ return x.challanId !== id; });
-      p.amount_received = num(p.amount_received) - sliceAmt;
-      p.discount = num(p.discount) - sliceDisc;
-      p.challanId = p.challanAlloc.length ? p.challanAlloc[0].challanId : '';
-      try{ await fb.db.collection('academy_payments').doc(p.id).update({amount_received:p.amount_received, discount:p.discount, challanAlloc:p.challanAlloc, challanId:p.challanId}); }catch(e){}
-    } else {
-      p.reversed = true;
-      try{ await fb.db.collection('academy_payments').doc(p.id).update({reversed:true}); }catch(e){}
-    }
-    c.paid = num(c.paid) - sliceAmt;
-    c.discount = num(c.discount) - sliceDisc;
+  if(!liveSlices.length && revAmt <= 0 && revDisc <= 0){
+    /* Orphan payment: no allocation was ever recorded, but the challan
+       was marked paid. The payer's live payment for this month is the
+       money on this challan. */
+    var rolls = [String(c.roll || '').toUpperCase()];
+    (c.members || []).forEach(function(m){ rolls.push(String(m.roll).toUpperCase()); });
+    payments.forEach(function(p){
+      if(p.reversed || (p.challanAlloc && p.challanAlloc.length) || p.challanId) return;
+      if(p.month !== c.month) return;
+      if(rolls.indexOf(paymentPayerRoll(p)) < 0) return;
+      if(num(p.amount_received) > 0 || num(p.discount) > 0){
+        liveSlices.push({p:p, amount:Math.min(num(p.amount_received), num(c.paid)), discount:Math.min(num(p.discount), num(c.discount)), kind:'orphan'});
+      }
+    });
   }
-  /* v1.4.53: restore any advance that had settled into this challan - the
+  var errors = [], restoredAmt = 0, restoredDisc = 0;
+  for(var i = 0; i < liveSlices.length; i++){
+    var item = liveSlices[i], p = item.p;
+    try{
+      if(item.kind === 'alloc' && p.challanAlloc && p.challanAlloc.length > 1){
+        /* One challan of a multi-challan payment: take only its slice
+           out, the rest of the payment stays live. */
+        p.challanAlloc = p.challanAlloc.filter(function(x){ return x.challanId !== id; });
+        p.amount_received = Math.max(0, num(p.amount_received) - item.amount);
+        p.discount = Math.max(0, num(p.discount) - item.discount);
+        p.challanId = p.challanAlloc.length ? p.challanAlloc[0].challanId : '';
+        var _split = feeFamilySplitForRows(p.challanAlloc, p.student_roll_no);
+        p.familySplit = _split;
+        var _lines = feeReceiptLinesForRows(p.challanAlloc);
+        p.lines = _lines;
+        await fb.db.collection('academy_payments').doc(p.id).update({amount_received:p.amount_received, discount:p.discount, challanAlloc:p.challanAlloc, challanId:p.challanId, familySplit:_split, lines:_lines});
+      } else {
+        p.reversed = true;
+        await fb.db.collection('academy_payments').doc(p.id).update({reversed:true, reversedBy:fb.userName || 'admin', reverseReason:'Challan reversed'});
+      }
+      restoredAmt += item.amount;
+      restoredDisc += item.discount;
+    }catch(e){ errors.push('payment ' + (p.receipt_no || p.id)); }
+  }
+  /* Restore any advance that had settled into this challan - the
      credit goes back to the student's advance balance. */
-  var _advRestore = 0;
-  (fbData.advances || []).forEach(function(a){
-    if(a.reversed || a.void || !(a.settlements || []).length) return;
-    var _mine = (a.settlements || []).filter(function(x){ return x.challanId === id; });
-    if(!_mine.length) return;
-    _mine.forEach(function(x){ _advRestore += num(x.amount); });
-    a.remaining = num(a.remaining) + _mine.reduce(function(t, x){ return t + num(x.amount); }, 0);
-    a.settlements = (a.settlements || []).filter(function(x){ return x.challanId !== id; });
-    try{ fb.db.collection('academy_advances').doc(a.id).update({remaining:num(a.remaining), settlements:a.settlements}); }catch(e){}
+  var advRestore = 0;
+  var advList = (fbData.advances || []).filter(function(a){
+    return a && !a.reversed && !a.void && (a.settlements || []).some(function(x){ return x.challanId === id; });
   });
-  if(_advRestore > 0){ c.paid = Math.max(0, num(c.paid) - _advRestore); c.advanceApplied = Math.max(0, num(c.advanceApplied || 0) - _advRestore); }
-  if(c.paid < 0) c.paid = 0;
-  if(c.discount < 0) c.discount = 0;
+  for(var ai = 0; ai < advList.length; ai++){
+    var a = advList[ai];
+    var mine = (a.settlements || []).filter(function(x){ return x.challanId === id; });
+    var mineAmt = mine.reduce(function(t, x){ return t + num(x.amount); }, 0);
+    a.remaining = num(a.remaining) + mineAmt;
+    a.settlements = (a.settlements || []).filter(function(x){ return x.challanId !== id; });
+    try{
+      await fb.db.collection('academy_advances').doc(a.id).update({remaining:num(a.remaining), settlements:a.settlements});
+      advRestore += mineAmt;
+    }catch(e){ errors.push('advance ' + (a.receipt_no || a.id)); }
+  }
+  /* Stale paid amount: the payment was already reversed earlier but
+     the challan was never restored (Iman Fatima). The reversed slices
+     prove how much must come back. With no slices at all and the
+     payment fetch successful, no live payment supports the paid
+     figure, so reversing brings the whole balance back. */
+  var liveAmt = liveSlices.reduce(function(t, x){ return t + x.amount; }, 0);
+  var liveDisc = liveSlices.reduce(function(t, x){ return t + x.discount; }, 0);
+  var staleAmt = 0, staleDisc = 0;
+  if(revAmt > 0 || revDisc > 0){
+    staleAmt = Math.min(revAmt, Math.max(0, num(c.paid) - liveAmt - advRestore));
+    staleDisc = Math.min(revDisc, Math.max(0, num(c.discount) - liveDisc));
+  } else if(!liveSlices.length){
+    staleAmt = Math.max(0, num(c.paid) - advRestore);
+    staleDisc = Math.max(0, num(c.discount));
+  }
+  c.paid = Math.max(0, num(c.paid) - restoredAmt - advRestore - staleAmt);
+  c.discount = Math.max(0, num(c.discount) - restoredDisc - staleDisc);
+  if(advRestore > 0) c.advanceApplied = Math.max(0, num(c.advanceApplied || 0) - advRestore);
   var bal = effectiveChallanBalance(c);
   c.status = bal <= 0 ? 'paid' : (num(c.paid) > 0 || num(c.discount) > 0 ? 'partial' : 'unpaid');
-  try{ await fb.db.collection('academy_challans').doc(c.id).update({paid:c.paid, discount:c.discount, status:c.status, advanceApplied:num(c.advanceApplied || 0)}); }catch(e){}
-  auditLog('Challan reversed', 'Challan ' + c.id + ' (' + c.month + ') reversed - balance ' + rs(effectiveChallanBalance(c)) + ' is due again.', 'challan', c.id);
-  setMsg('chMgrMsg', 'Challan reversed - its balance of ' + rs(effectiveChallanBalance(c)) + ' is due again.', 'ok');
+  try{
+    await fb.db.collection('academy_challans').doc(c.id).update({paid:c.paid, discount:c.discount, status:c.status, advanceApplied:num(c.advanceApplied || 0)});
+  }catch(e){ errors.push('challan record'); }
+  auditLog('Challan reversed', 'Challan ' + c.id + ' (' + c.month + ') reversed - balance ' + rs(bal) + ' is due again.', 'challan', c.id);
+  if(errors.length){
+    setMsg('chMgrMsg', 'Challan reversed with a problem saving: ' + errors.join(', ') + '. Balance due is ' + rs(bal) + ' - please reload and check.', 'err');
+  } else {
+    setMsg('chMgrMsg', 'Challan reversed - its balance of ' + rs(bal) + ' is due again.', 'ok');
+  }
   renderChallans();
   renderChallanManager();
-  try{ renderStudentChallanHistory(); }catch(e){}
+  try{ renderStudentChallanHistory(); renderPaymentsList(); }catch(e){}
   renderAdminFinance();
 }
 /* Task 3: one row-builder for every report (CSV, PDF and Excel all use it). */
