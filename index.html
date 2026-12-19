@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.0">
+<meta name="app-version" content="1.5.1">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -1226,6 +1226,38 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 .fee-alloc-side table{min-width:0}
 .fee-alloc-side .table-scroll{overflow-x:auto}
 @media(max-width:1100px){.fee-layout{grid-template-columns:1fr}.fee-alloc-side{position:static}}
+
+/* v1.5.1: Students at a Glance glassmorphism, matching the site glass.
+   Stronger tint and blur than a plain portal-section so the mesh shows
+   through, inner stat cards stay translucent instead of flat white. */
+#adminPanel .portal-section.glance-section,.portal-section.glance-section{
+  background:linear-gradient(145deg,rgba(255,255,255,.58),rgba(219,234,254,.34) 55%,rgba(254,243,199,.36));
+  border:1px solid rgba(255,255,255,.88);border-radius:20px;
+  box-shadow:0 18px 42px rgba(11,61,145,.20),inset 0 1px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(255,255,255,.35);
+  -webkit-backdrop-filter:blur(16px) saturate(1.65);backdrop-filter:blur(16px) saturate(1.65);
+  color:var(--ink)}
+.glance-section>h4:first-child{color:var(--blue);text-shadow:0 1px 0 rgba(255,255,255,.75)}
+#adminPanel .glance-section .portal-stat,.glance-section .portal-stat{
+  background:linear-gradient(145deg,rgba(255,255,255,.66),rgba(255,255,255,.36));
+  border:1px solid rgba(255,255,255,.85);border-left:5px solid var(--blue);border-radius:16px;
+  box-shadow:0 10px 26px rgba(11,61,145,.14),inset 0 1px 0 rgba(255,255,255,.95);
+  -webkit-backdrop-filter:blur(12px) saturate(1.55);backdrop-filter:blur(12px) saturate(1.55);
+  transition:transform .15s ease,box-shadow .15s ease}
+.glance-section .portal-stat.gold{border-left-color:var(--gold)}
+.glance-section .portal-stat.teal{border-left-color:#0aa5a0}
+.glance-section .portal-stat:hover{transform:translateY(-2px);
+  box-shadow:0 16px 34px rgba(11,61,145,.22),inset 0 1px 0 rgba(255,255,255,.98)}
+.glance-section .portal-stat .v{color:var(--blue)}
+.glance-section .portal-stat.gold .v{color:#b45309}
+.glance-section .portal-stat.teal .v{color:#0a7d78}
+.glance-section .portal-stat .l{color:var(--ink)}
+.glance-row{background:linear-gradient(145deg,rgba(255,255,255,.55),rgba(255,255,255,.30));
+  border:1px solid rgba(255,255,255,.75);border-radius:14px;padding:10px 12px;margin-bottom:8px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.9);
+  -webkit-backdrop-filter:blur(10px) saturate(1.5);backdrop-filter:blur(10px) saturate(1.5)}
+.glance-row:last-child{border-bottom:1px solid rgba(255,255,255,.75)}
+@media(max-width:720px){.glance-section,.glance-section .portal-stat,.glance-row{
+  -webkit-backdrop-filter:blur(8px) saturate(1.45);backdrop-filter:blur(8px) saturate(1.45)}}
 </style>
 </head>
 <body>
@@ -2605,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.0 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.1 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2700,7 +2732,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.0';
+var APP_VERSION = '1.5.1';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -10405,7 +10437,7 @@ function studentsAtAGlanceHTML(){
     var c = active.filter(function(s){ return studentHasSubject(s, n); }).length;
     if(c > 0) cards += '<div class="portal-stat" role="button" tabindex="0" style="cursor:pointer" onclick="showGlanceModal(\'subject:' + n.replace(/['"]/g, '') + '\')"><div class="v">' + c + '</div><div class="l">' + esc(n) + '</div></div>';
   });
-  return '<div class="portal-section"><h4>Students at a Glance</h4><div class="portal-stats">' + cards + '</div></div>';
+  return '<div class="portal-section glance-section"><h4>Students at a Glance</h4><div class="portal-stats">' + cards + '</div></div>';
 }
 /* v1.4.53: Students-at-a-Glance cards are clickable - show the students counted. */
 function showGlanceModal(filter){
@@ -10649,7 +10681,10 @@ function renderDashboard(){
   var _marked = pres + abs + lea;
   var _presentPct = _marked ? Math.round(pres / _marked * 100) : 0;
   var _totBG = boys + girls;
-  var notMarked = Math.max(0, scheduledCount - todayMarked);
+  /* v1.5.1: N.Marked counts every active student not marked today.
+     Before, it used only students in today's timetable slots, so a
+     Saturday with 9 scheduled students showed 9 while 95 were unmarked. */
+  var notMarked = Math.max(0, total - todayMarked);
   var attRows = [['Present', pres], ['Absent', abs], ['Leave', lea], ['Not marked yet', notMarked]];
   var todayClassRows = todaySlots.map(function(x){
     return '<tr><td>' + esc(fmtTime12(x.start)) + '-' + esc(fmtTime12(x.end)) + '</td><td>' + esc(x.subject) + '</td><td>' + esc(x.teacher || '') + '</td><td>' + esc(x.section || '') + '</td></tr>';
@@ -10671,6 +10706,7 @@ function renderDashboard(){
     + '<div class="edap-tile t-purple" role="button" tabindex="0" onclick="goAtab(\'leaves\')"><span class="material-symbols-outlined">event_busy</span><div class="num">' + lea + '</div><div class="lbl">Leave</div></div>'
     + '<div class="edap-tile t-red" role="button" tabindex="0" onclick="goAtab(\'attendance\')"><span class="material-symbols-outlined">help</span><div class="num">' + notMarked + '</div><div class="lbl">N.Marked</div></div>'
     + '</div>'
+    + studentsAtAGlanceHTML()
     + '<div class="edap-gauge-wrap">'
     + '<div class="edap-gauge"><h4>Present</h4>' + edapGaugeSVG(_presentPct) + '</div>'
     + '<div class="edap-gb-bars"><h4>Students by Gender</h4>'
@@ -10680,8 +10716,7 @@ function renderDashboard(){
     + '<div id="dashRevPanel">' + feeFunnelHTML(_fin.income, _dueTotal, _dueCount) + '</div>'
     + '<div class="dash-charts">' + donutSegHTML('Attendance Today', [{label:'Present', v:pres, color:'#22c55e'}, {label:'Absent', v:abs, color:'#ef4444'}, {label:'Leave', v:lea, color:'#f59e0b'}]) + donutSegHTML('Students by Gender', [{label:'Boys', v:boys, color:'#3498db'}, {label:'Girls', v:girls, color:'#ec4899'}]) + '</div>'
     + dashboardModulesHTML(total, _fin.income, _teacherCount)
-    + studentsAtAGlanceHTML()
-    + '<div class="grid two" id="dashAttPanel">' + dashBars('Attendance Today', 'fact_check', attRows, scheduledCount || todayMarked, ['teal', 'red', 'amber', ''], false, (typeof donutInlineHTML === 'function' ? donutInlineHTML([{label:'Present', v:pres, color:'#22c55e'}, {label:'Absent', v:abs, color:'#ef4444'}, {label:'Leave', v:lea, color:'#f59e0b'}, {label:'Not marked yet', v:notMarked, color:'#94a3b8'}]) : ''))
+    + '<div class="grid two" id="dashAttPanel">' + dashBars('Attendance Today', 'fact_check', attRows, total, ['teal', 'red', 'amber', ''], false, (typeof donutInlineHTML === 'function' ? donutInlineHTML([{label:'Present', v:pres, color:'#22c55e'}, {label:'Absent', v:abs, color:'#ef4444'}, {label:'Leave', v:lea, color:'#f59e0b'}, {label:'Not marked yet', v:notMarked, color:'#94a3b8'}]) : ''))
     + '<div class="card"><h3 style="margin-top:0;color:var(--blue)"><span class="material-symbols-outlined">schedule</span> Today\'s Classes - ' + esc(todayName) + '</h3>'
     + (todayClassRows ? '<div class="table-scroll tt-compact"><table><thead><tr><th>Time</th><th>Subject</th><th>Teacher</th><th>Section</th></tr></thead><tbody>' + todayClassRows + '</tbody></table></div>' : '<p class="note">No classes scheduled for today.</p>') + '</div></div>'
     + '<h4 class="dash-sec">Insights</h4>'
