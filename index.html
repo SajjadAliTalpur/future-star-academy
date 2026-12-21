@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.3">
+<meta name="app-version" content="1.5.4">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -282,7 +282,7 @@ nav.main a:last-child{border-bottom:0}
 .nav-toggle{width:36px;height:36px;font-size:1.1rem}
 }
 
-/* v1.5.3: online/offline sync indicator */
+/* v1.5.4: online/offline sync indicator */
 .sync-pill{position:fixed;right:14px;bottom:14px;z-index:9999;padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:700;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
 .sync-pill .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex-shrink:0}
 .sync-pill.online{background:#1a7f37}.sync-pill.offline{background:#b45309}.sync-pill.syncing{background:#1565d8}
@@ -2643,7 +2643,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.3 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.4 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2738,7 +2738,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.3';
+var APP_VERSION = '1.5.4';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -6003,7 +6003,7 @@ function sha256Sync(ascii){
   return result;
 }
 
-/* v1.5.3: offline mode. Firestore persistence (enabled in fbInit) caches
+/* v1.5.4: offline mode. Firestore persistence (enabled in fbInit) caches
    students/challans/payments on this device and queues writes made while
    offline; they sync to the database automatically when internet returns.
    A write promise only resolves after the server accepts it, so offline
