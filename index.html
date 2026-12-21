@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.4">
+<meta name="app-version" content="1.5.5">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -282,11 +282,6 @@ nav.main a:last-child{border-bottom:0}
 .nav-toggle{width:36px;height:36px;font-size:1.1rem}
 }
 
-/* v1.5.4: online/offline sync indicator */
-.sync-pill{position:fixed;right:14px;bottom:14px;z-index:9999;padding:8px 14px;border-radius:999px;font-size:.82rem;font-weight:700;color:#fff;box-shadow:0 4px 16px rgba(0,0,0,.25);display:flex;align-items:center;gap:8px}
-.sync-pill .dot{width:10px;height:10px;border-radius:50%;background:#fff;flex-shrink:0}
-.sync-pill.online{background:#1a7f37}.sync-pill.offline{background:#b45309}.sync-pill.syncing{background:#1565d8}
-@media print{.sync-pill{display:none !important}}
 .fb-banner{display:none;background:#fff3cd;color:#7a5b00;text-align:center;padding:8px 14px;font-size:.9rem;font-weight:600;border-bottom:2px solid #f5b301}
 .att-btn{margin:2px}
 .receipt{border:1px solid var(--line);border-radius:12px;padding:18px;margin:12px 0;background:#fff}
@@ -1232,7 +1227,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 .fee-alloc-side .table-scroll{overflow-x:auto}
 @media(max-width:1100px){.fee-layout{grid-template-columns:1fr}.fee-alloc-side{position:static}}
 
-/* v1.5.1: Students at a Glance glassmorphism, matching the site glass.
+/* v1.5.5: Students at a Glance glassmorphism, matching the site glass.
    Stronger tint and blur than a plain portal-section so the mesh shows
    through, inner stat cards stay translucent instead of flat white. */
 #adminPanel .portal-section.glance-section,.portal-section.glance-section{
@@ -1287,7 +1282,6 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 </header>
 
 <div class="fb-banner" id="fbBanner"></div>
-<div class="sync-pill online" id="syncPill" role="status"><span class="dot"></span><span id="syncPillText">Online - All data synced</span></div>
 
 <section class="hero" id="home">
 <div class="wrap hero-in">
@@ -2643,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.4 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.5 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2738,7 +2732,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.4';
+var APP_VERSION = '1.5.5';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -5942,7 +5936,7 @@ function rs(n){ return 'Rs ' + Math.round(num(n)).toLocaleString('en-PK'); }
 function fbErrText(e){ var m = (e && e.message) ? String(e.message) : 'Unknown error'; if(e && e.code === 'permission-denied') return 'Permission denied. Please sign in again or ask the admin to check the database rules.'; if(e && e.code === 'unavailable') return 'Could not reach the live database. Your data is still on this page - please try again when the connection returns.'; return m; }
 function showFbBanner(){
   var b = $('fbBanner'); if(!b) return;
-  if(!fb.ready){ b.style.display = ''; b.textContent = 'Live data unavailable - showing saved copy. Attendance and fee collection still work offline and will sync when internet returns.'; }
+  if(!fb.ready){ b.style.display = ''; b.textContent = 'Live data unavailable - showing saved copy. Attendance, fees and reports need the live database.'; }
   else { b.style.display = 'none'; }
 }
 /* SHA-256: crypto.subtle first, plain-JS fallback */
@@ -6002,100 +5996,6 @@ function sha256Sync(ascii){
   }
   return result;
 }
-
-/* v1.5.4: offline mode. Firestore persistence (enabled in fbInit) caches
-   students/challans/payments on this device and queues writes made while
-   offline; they sync to the database automatically when internet returns.
-   A write promise only resolves after the server accepts it, so offline
-   saves must not await it or the form would hang. fsccWrite tracks every
-   queued write for the sync pill and lets the screen carry on at once. */
-var fsccSync = {tracked:0, snapPending:{}, listenersOn:false};
-function fsccIsOnline(){ return (typeof navigator === 'undefined') || navigator.onLine !== false; }
-function fsccPendingCount(){
-  var snap = 0;
-  Object.keys(fsccSync.snapPending).forEach(function(k){ snap += fsccSync.snapPending[k] || 0; });
-  return Math.max(fsccSync.tracked, snap);
-}
-function fsccSyncState(){
-  var pending = fsccPendingCount();
-  if(!fsccIsOnline()) return {cls:'offline', text: pending > 0 ? ('Offline - ' + pending + ' change' + (pending === 1 ? '' : 's') + ' pending, will sync when internet returns') : 'Offline - changes will sync when internet returns'};
-  if(pending > 0) return {cls:'syncing', text:'Syncing - ' + pending + ' pending'};
-  return {cls:'online', text:'Online - All data synced'};
-}
-function fsccUpdateSyncPill(){
-  try{
-    var pill = $('syncPill'), txt = $('syncPillText');
-    if(!pill || !txt) return;
-    var st = fsccSyncState();
-    pill.className = 'sync-pill ' + st.cls;
-    txt.textContent = st.text;
-  }catch(e){}
-}
-function fsccWrite(promise){
-  fsccSync.tracked++;
-  fsccUpdateSyncPill();
-  var done = function(){ fsccSync.tracked = Math.max(0, fsccSync.tracked - 1); fsccUpdateSyncPill(); };
-  try{ promise.then(done, done); }catch(e){ done(); return Promise.resolve(); }
-  if(!fsccIsOnline()) return Promise.resolve();
-  return Promise.race([promise, new Promise(function(res){ setTimeout(res, 6000); })]);
-}
-function fsccOfflineToast(what){
-  if(!fsccIsOnline()) showToast(what + ' saved offline. It will sync when internet returns.', 'ok', 6000);
-}
-function fsccInitSyncWatch(){
-  fsccUpdateSyncPill();
-  if(fsccSync.listenersOn) return;
-  fsccSync.listenersOn = true;
-  window.addEventListener('online', function(){ fsccUpdateSyncPill(); showToast('Internet is back. Syncing pending changes.', 'ok', 4000); fsccSyncReceiptCounter(); });
-  window.addEventListener('offline', function(){ fsccUpdateSyncPill(); showToast('Internet disconnected. You can keep working, changes will sync later.', 'err', 6000); });
-  if(!fb.db) return;
-  ['academy_payments', 'academy_challans', 'academy_attendance'].forEach(function(coll){
-    try{
-      fb.db.collection(coll).onSnapshot({includeMetadataChanges:true}, function(snap){
-        var n = 0;
-        snap.forEach(function(d){ if(d.metadata && d.metadata.hasPendingWrites) n++; });
-        fsccSync.snapPending[coll] = n;
-        fsccUpdateSyncPill();
-      }, function(){});
-    }catch(e){}
-  });
-}
-/* Offline receipt numbers: the counter transaction cannot run offline, so
-   take the next number after the highest receipt already on this device and
-   remember it locally. When internet returns the server counter is raised
-   to match, so the next online receipt never repeats an offline number. */
-function fsccOfflineReceiptNo(month){
-  var y = month.slice(0, 4), m = month.slice(5, 7);
-  var prefix = 'FSCC-' + y + '-' + m + '-';
-  var max = 0;
-  (fbData.payments || []).forEach(function(pay){
-    var r = String(pay.receipt_no || '');
-    if(r.indexOf(prefix) === 0) max = Math.max(max, num(r.slice(prefix.length)));
-  });
-  try{
-    var saved = JSON.parse(localStorage.getItem('fsccOfflineReceipts') || '{}');
-    if(saved.month === month) max = Math.max(max, num(saved.counter));
-    var counter = max + 1;
-    localStorage.setItem('fsccOfflineReceipts', JSON.stringify({month:month, counter:counter}));
-    return prefix + ('00' + counter).slice(-3);
-  }catch(e){
-    return prefix + ('00' + (max + 1)).slice(-3);
-  }
-}
-function fsccSyncReceiptCounter(){
-  try{
-    if(!fb.db || !fsccIsOnline()) return;
-    var saved = JSON.parse(localStorage.getItem('fsccOfflineReceipts') || '{}');
-    if(!saved.month || !saved.counter) return;
-    var ref = fb.db.collection('academy_settings').doc('receipts');
-    fb.db.runTransaction(function(tx){
-      return tx.get(ref).then(function(doc){
-        var cur = (doc.exists && doc.data().month === saved.month) ? num(doc.data().counter) : 0;
-        if(saved.counter > cur) tx.set(ref, {month:saved.month, counter:saved.counter});
-      });
-    }).then(function(){ try{ localStorage.removeItem('fsccOfflineReceipts'); }catch(e){} }).catch(function(){});
-  }catch(e){}
-}
 function fbInit(){
   showFbBanner();
   try{
@@ -6104,10 +6004,9 @@ function fbInit(){
     fb.auth = firebase.auth();
     try{ fb.auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL); }catch(e){}
     fb.db = firebase.firestore();
-    try{ var _pp = fb.db.enablePersistence({synchronizeTabs:true}); if(_pp && _pp.catch) _pp.catch(function(e){ fb.persistence = false; }); fb.persistence = true; }catch(e){ fb.persistence = false; }
+    try{ fb.db.enablePersistence({synchronizeTabs:true}); }catch(e){}
     try{ fb.secondary = firebase.initializeApp(FB_CONFIG, 'secondary'); }catch(e){ fb.secondary = firebase.app('secondary'); }
     fb.ready = true;
-    fsccUpdateSyncPill();
     fb.auth.onAuthStateChanged(fbOnAuth);
     restoreLocalAdmin();
     if(fb.role === 'admin' || fb.role === 'teacher') fbLoadContacts();
@@ -6437,7 +6336,6 @@ function fbOnAuth(user){
   fb.authChecked = true;
   if(!user){ fb.user = null; fb.userName = ''; currentTeacher = null; if(!localAdminValid()){ fb.role = null; } updateAuthButtons(); return; }
   fb.user = user;
-  try{ fsccInitSyncWatch(); }catch(e){}
   fb.db.collection('profiles').doc(user.uid).get().then(function(doc){
     if(doc.exists){
       var p = doc.data();
@@ -7709,7 +7607,6 @@ function expensePoolBreakdownHTML(s){
   return html;
 }
 async function nextReceiptNo(month){
-  if(!fsccIsOnline()) return fsccOfflineReceiptNo(month);
   var ref = fb.db.collection('academy_settings').doc('receipts');
   var y = month.slice(0, 4), m = month.slice(5, 7);
   var no = await fb.db.runTransaction(function(tx){
@@ -7771,16 +7668,14 @@ async function createAutoPrevDuesChallan(st){
   if(!st || !st.roll || num(st.old_dues) <= 0) return null;
   var existing = (fbData.challans || []).find(function(c){ return c.roll === st.roll && !c.family && c.autoOldDues && !isChallanVoided(c) && c.status !== 'closed'; });
   if(existing) return existing;
-  if(!fb.db || !fb.ready) return null;
+  if(!fbNeedLive()) return null;
   var month = prevMonthOf(FB_MONTH);
   if(!month) return null;
   var rec = buildChallan(st, month, 0, [{month:'', amount:num(st.old_dues), label:'Previous dues'}], true, '');
   rec.autoOldDues = true;
   try{
-    var ref = fb.db.collection('academy_challans').doc();
-    rec.id = ref.id;
-    await fsccWrite(ref.set(rec));
-    fbData.challans.push(rec);
+    var ref = await fb.db.collection('academy_challans').add(rec);
+    rec.id = ref.id; fbData.challans.push(rec);
     var _s = settleAdvanceForChallan(rec);
     if(_s.applied) await persistAdvanceSettlement(rec, _s);
     return rec;
@@ -8913,7 +8808,7 @@ async function savePayment(p){
   if(!st){ setMsg(p + 'Msg', 'Please enter a valid roll number first.', 'err'); return; }
   var amount = num(g('Amount').value);
   if(amount <= 0){ setMsg(p + 'Msg', 'Please enter an amount greater than zero.', 'err'); return; }
-  if(!fb.db || !fb.ready){ setMsg(p + 'Msg', 'Saved data is not ready yet. Please open this page once with internet, then fee collection also works offline. Your form is still filled in.', 'err'); return; }
+  if(!fbNeedLive()){ setMsg(p + 'Msg', 'Live data is unavailable. Fee collection needs the live database - your form is still filled in, please try again when the connection returns.', 'err'); return; }
   var admFee = num(g('AdmFee') ? g('AdmFee').value : 0);
   var discount = num(g('Discount') ? g('Discount').value : 0);
   var date = (g('Date') && g('Date').value) || todayStr();
@@ -8935,9 +8830,8 @@ async function savePayment(p){
     var rec = {receipt_no:receiptNo, date:date, student_roll_no:st.roll, student_name:st.name, father_name:st.father_name || '', month:month, period:fbData.feePeriod || currentFeePeriod(), challanId:(pendingChallanId || ''), monthly_fee:effectiveFee(st),
       admission_fee:admFee, discount:discount, amount_received:amount, old_dues_at_time:oldDues, balance_after:balanceAfter, advance:over, received_by:by, course:st.course || st.className || ''};
     rec.subjectSettle = _subjAlloc.rows;
-    var _payRef = fb.db.collection('academy_payments').doc();
+    var _payRef = await fb.db.collection('academy_payments').add(rec);
     rec.id = _payRef.id;
-    await fsccWrite(_payRef.set(rec));
     fbData.payments.push(rec);
     if(pendingChallanId){
       var _pc = fbData.challans.find(function(x){ return x.id === pendingChallanId; });
@@ -8970,12 +8864,12 @@ async function savePayment(p){
         var _upd = applyFeeAllocRows(_rows);
         for(var _ai = 0; _ai < _upd.length; _ai++){
           var _ac2 = _upd[_ai];
-          try{ await fsccWrite(fb.db.collection('academy_challans').doc(_ac2.id).update({paid:num(_ac2.paid), discount:num(_ac2.discount), status:_ac2.status})); }catch(e){}
+          try{ await fb.db.collection('academy_challans').doc(_ac2.id).update({paid:num(_ac2.paid), discount:num(_ac2.discount), status:_ac2.status}); }catch(e){}
         }
         var _payPatch = {challanId:rec.challanId, challanAlloc:rec.challanAlloc};
         if(rec.familySplit) _payPatch.familySplit = rec.familySplit;
         if(rec.lines) _payPatch.lines = rec.lines;
-        try{ await fsccWrite(fb.db.collection('academy_payments').doc(rec.id).update(_payPatch)); }catch(e){}
+        try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch); }catch(e){}
       }
       pendingChallanId = null;
       feeAllocSel[p] = {};
@@ -8985,11 +8879,11 @@ async function savePayment(p){
         _ch.paid = num(_ch.paid) + amount;
         _ch.discount = num(_ch.discount) + discount;
         _ch.status = (effectiveChallanBalance(_ch) <= 0) ? 'paid' : 'partial';
-        try{ await fsccWrite(fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status})); }catch(e){}
+        try{ await fb.db.collection('academy_challans').doc(_ch.id).update({paid:_ch.paid, discount:_ch.discount, status:_ch.status}); }catch(e){}
         var _payPatch3 = {};
         if(rec.familySplit) _payPatch3.familySplit = rec.familySplit;
         if(rec.lines) _payPatch3.lines = rec.lines;
-        if(Object.keys(_payPatch3).length){ try{ await fsccWrite(fb.db.collection('academy_payments').doc(rec.id).update(_payPatch3)); }catch(e){} }
+        if(Object.keys(_payPatch3).length){ try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch3); }catch(e){} }
       }
       pendingChallanId = null;
       feeAllocSel[p] = {};
@@ -9007,21 +8901,20 @@ async function savePayment(p){
         if(_lines2.length && (_alloc.length > 1 || _famSplit2.length)) rec.lines = _lines2; else delete rec.lines;
         for(var _ai = 0; _ai < _alloc.length; _ai++){
           var _ac = fbData.challans.find(function(x){ return x.id === _alloc[_ai].challanId; });
-          if(_ac){ try{ await fsccWrite(fb.db.collection('academy_challans').doc(_ac.id).update({paid:num(_ac.paid), discount:num(_ac.discount), status:_ac.status})); }catch(e){} }
+          if(_ac){ try{ await fb.db.collection('academy_challans').doc(_ac.id).update({paid:num(_ac.paid), discount:num(_ac.discount), status:_ac.status}); }catch(e){} }
         }
         var _payPatch2 = {challanId:rec.challanId, challanAlloc:rec.challanAlloc};
         if(rec.familySplit) _payPatch2.familySplit = rec.familySplit;
         if(rec.lines) _payPatch2.lines = rec.lines;
-        try{ await fsccWrite(fb.db.collection('academy_payments').doc(rec.id).update(_payPatch2)); }catch(e){}
+        try{ await fb.db.collection('academy_payments').doc(rec.id).update(_payPatch2); }catch(e){}
       }
       feeAllocSel[p] = {};
     }
     if(over > 0){
       var _adv = {student_roll_no:st.roll, student_name:st.name, father_name:st.father_name || '', amount:over, remaining:over, date:date, receipt_no:receiptNo, paymentId:rec.id, month:month, period:fbData.feePeriod || currentFeePeriod(), settlements:[], createdAt:firebase.firestore.FieldValue.serverTimestamp()};
       try{
-        var _advRef = fb.db.collection('academy_advances').doc();
-        _adv.id = _advRef.id;
-        await fsccWrite(_advRef.set(_adv)); (fbData.advances = fbData.advances || []).push(_adv);
+        var _advRef = await fb.db.collection('academy_advances').add(_adv);
+        _adv.id = _advRef.id; (fbData.advances = fbData.advances || []).push(_adv);
       }catch(e){ setMsg(p + 'Msg', 'Fee saved, but the advance of ' + rs(over) + ' could not be recorded - please note it down.', 'err'); }
     }
     auditLog('fee', 'Fee collected: ' + st.name + ' (' + st.roll + ') paid ' + rs(amount + admFee) + ', receipt ' + receiptNo + '.', 'payment', receiptNo);
@@ -9031,7 +8924,7 @@ async function savePayment(p){
        toast and in a summary line that stays until the next student. */
     var _remaining = Math.max(0, feeCollectionDue(st));
     var _receivedTotal = amount + admFee;
-    showToast(feeCollectedMessage(_receivedTotal, _remaining, over) + (fsccIsOnline() ? '' : ' Saved offline, will sync when internet returns.'), 'ok', fsccIsOnline() ? 3000 : 6000);
+    showToast(feeCollectedMessage(_receivedTotal, _remaining, over), 'ok', 3000);
     showReceipt(rec, st);
     renderAdminFinance();
     /* v1.4.77: keep the student selected with refreshed balances
@@ -10788,7 +10681,7 @@ function renderDashboard(){
   var _marked = pres + abs + lea;
   var _presentPct = _marked ? Math.round(pres / _marked * 100) : 0;
   var _totBG = boys + girls;
-  /* v1.5.1: N.Marked counts every active student not marked today.
+  /* v1.5.5: N.Marked counts every active student not marked today.
      Before, it used only students in today's timetable slots, so a
      Saturday with 9 scheduled students showed 9 while 95 were unmarked. */
   var notMarked = Math.max(0, total - todayMarked);
@@ -12561,7 +12454,7 @@ function attSaveClick(p, viewer, btn){
   }catch(e){ done(); throw e; }
 }
 async function attSave(p, viewer){
-  if(!fb.db || !fb.ready){ setMsg(p + 'Msg', 'Saved data is not ready yet. Please open this page once with internet, then attendance also works offline.', 'err'); return; }
+  if(!fbNeedLive()){ setMsg(p + 'Msg', 'Live data is unavailable. Attendance needs the live database.', 'err'); return; }
   var dateEl = $(p + 'Date');
   var groups = attGroupsFor(viewer);
   var g = null;
@@ -12578,18 +12471,10 @@ async function attSave(p, viewer){
       var id = date + '_' + gs.day.slice(0, 3) + '_' + (gs.start || 'GRP').replace(/[^0-9APM]/gi, '') + '_' + st.roll;
       batch.set(fb.db.collection('academy_attendance').doc(id), {date:date, slot:gs.slotLabel, group:g.name, subject:gs.subject, student_roll_no:st.roll, status:status, marked_by:fb.user ? fb.user.uid : 'admin'});
     });
-    students.forEach(function(st){
-      var status2 = attMarks[st.roll] || 'Present';
-      var id2 = date + '_' + gs.day.slice(0, 3) + '_' + (gs.start || 'GRP').replace(/[^0-9APM]/gi, '') + '_' + st.roll;
-      var rec2 = {id:id2, date:date, slot:gs.slotLabel, group:g.name, subject:gs.subject, student_roll_no:st.roll, status:status2, marked_by:fb.user ? fb.user.uid : 'admin'};
-      var ex2 = (fbData.attendance || []).find(function(x){ return x.id === id2; });
-      if(ex2){ ex2.status = status2; } else { fbData.attendance.push(rec2); }
-    });
-    await fsccWrite(batch.commit());
+    await batch.commit();
     auditLog('attendance', 'Attendance saved for ' + students.length + ' students (' + date + ', ' + g.name + ').', 'attendance', date);
-    setMsg(p + 'Msg', 'Attendance saved for ' + students.length + ' students (' + date + ', ' + g.name + ').' + (fsccIsOnline() ? '' : ' Saved offline, will sync when internet returns.'), 'ok');
-    fsccOfflineToast('Attendance');
-    if(fsccIsOnline()) await fbLoadFinance();
+    setMsg(p + 'Msg', 'Attendance saved for ' + students.length + ' students (' + date + ', ' + g.name + ').', 'ok');
+    await fbLoadFinance();
   }catch(e){ setMsg(p + 'Msg', 'Could not save: ' + fbErrText(e) + ' Your marks are still on this page - please try again.', 'err'); }
 }
 function attMonthlyReport(month, teacher){
