@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.10">
+<meta name="app-version" content="1.5.11">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2637,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.10 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.11 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2735,7 +2735,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.10';
+var APP_VERSION = '1.5.11';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -5899,7 +5899,7 @@ function normalizeAdminSession(){
   return false;
 }
 var SHARE_LS_KEY = 'fscc_share_rules_v1';
-var SHARE_DEFAULTS = {English:{teacherPct:70, basis:'received+adm'}, Maths:{teacherPct:70, basis:'received'}, Biology:{teacherPct:75, basis:'received'}};
+var SHARE_DEFAULTS = {English:{teacherPct:70, basis:'received'}, Maths:{teacherPct:70, basis:'received'}, Biology:{teacherPct:75, basis:'received'}};
 /* ---------- v1.2.6: dynamic subjects ---------- */
 var SUBJ_LS_KEY = 'fscc_subjects_v1';
 var SUBJECTS_SEED = [
@@ -5971,18 +5971,21 @@ function normShareRules(r){
     var s = (r && r[k]) || {};
     var raw = s.teacherPct;
     var pct = (raw === null || raw === undefined || raw === '' || isNaN(Number(raw))) ? NaN : Number(raw);
-    if(isNaN(pct) || pct < 0 || pct > 100) pct = SHARE_DEFAULTS[k].teacherPct;
-    var basis = (s.basis === 'received+adm' || s.basis === 'received') ? s.basis : SHARE_DEFAULTS[k].basis;
+    if(isNaN(pct) || pct < 0 || pct > 100) pct = (SHARE_DEFAULTS[k] && SHARE_DEFAULTS[k].teacherPct != null) ? SHARE_DEFAULTS[k].teacherPct : 70;
+    /* v1.5.11: admission fee always goes 100% to the expense/common
+       pool, so no share basis may include it - a stored admission-including basis
+       (English) is normalised to received here. */
+    var basis = 'received';
     out[k] = {teacherPct:pct, basis:basis};
   });
   return out;
 }
 function shareBase(p, basis){
-  var r = num(p.amount_received);
-  if(basis === 'received+adm') r += num(p.admission_fee);
-  return r;
+  /* v1.5.11: admission fee is never part of a teacher share base -
+     it goes 100% to the expense/common pool (see shiftSplitFor). */
+  return num(p.amount_received);
 }
-var fbData = {payments:[], teacherPayments:[], drawings:[], expenses:[], attendance:[], months:{}, teachers:[], subjects:loadSubjects(), homework:[], challans:[], advances:[], exams:[], marks:[], audit:[], profiles:[], leaves:[], topics:[], shareRules:{English:{teacherPct:70, basis:'received+adm'}, Maths:{teacherPct:70, basis:'received'}, Biology:{teacherPct:75, basis:'received'}}, morningPartnerPct:0, feePeriod:currentFeePeriod(), feePeriods:[], feePeriodStudents:{}};
+var fbData = {payments:[], teacherPayments:[], drawings:[], expenses:[], attendance:[], months:{}, teachers:[], subjects:loadSubjects(), homework:[], challans:[], advances:[], exams:[], marks:[], audit:[], profiles:[], leaves:[], topics:[], shareRules:{English:{teacherPct:70, basis:'received'}, Maths:{teacherPct:70, basis:'received'}, Biology:{teacherPct:75, basis:'received'}}, morningPartnerPct:0, feePeriod:currentFeePeriod(), feePeriods:[], feePeriodStudents:{}};
 try{ var _sr = JSON.parse(localStorage.getItem(SHARE_LS_KEY) || 'null'); if(_sr) fbData.shareRules = normShareRules(_sr); }catch(e){}
 var MORNING_PCT_LS_KEY = 'fscc_morning_pct_v1';
 try{ var _mp = JSON.parse(localStorage.getItem(MORNING_PCT_LS_KEY) || 'null'); if(_mp != null) fbData.morningPartnerPct = Math.max(0, Math.min(100, num(_mp))); }catch(e){}
@@ -7397,8 +7400,10 @@ function isFundingTicked(name){ return expenseFundingSubjects().indexOf(String(n
    in allocation order: the recorded subjectSettle when the payment
    credits one student, else sequential settlement by subject fee
    (subjSplitSequential, the same order the fee preview shows).
-   Admission fee is its own slice under the subject whose share basis
-   includes it (English received+adm), else the payer's main subject.
+   v1.5.11: admission fee is its own 'Admission Fee' slice, never
+   under a subject - Sajjad's rule is that every admission fee goes
+   100% to the expense/common pool, whichever subject/shift it came
+   with (English included: no 70% teacher share on admission).
    Discount is split after the cash and is never cash income. */
 function realSubjectTeacher(subject){
   var subj = subjectByName(subject);
@@ -7482,16 +7487,10 @@ function paymentSubjectSlices(p){
     }
   });
   if(num(p.admission_fee) > 0){
-    var payer = studentByRoll(payerRoll);
-    var admSubject = '';
-    if(payer){
-      effectiveSubjects(payer).forEach(function(n){
-        var rule = (fbData.shareRules || {})[n];
-        if(!admSubject && rule && rule.basis === 'received+adm') admSubject = n;
-      });
-      if(!admSubject) admSubject = payer.course || payer.className || '';
-    }
-    cash.push({roll:payerRoll, subject:admSubject || 'Admission Fee', amount:num(p.admission_fee), admission:true});
+    /* v1.5.11: subject is always 'Admission Fee' so no teacher,
+       morning, programming, office or unassigned branch can claim
+       it - shiftSplitFor sends this slice 100% to the pool. */
+    cash.push({roll:payerRoll, subject:'Admission Fee', amount:num(p.admission_fee), admission:true});
   }
   return {cash:cash, discount:discount};
 }
@@ -7503,6 +7502,8 @@ function shiftSplitFor(month){
      pool unless the admin ticks that subject in Expenses Funding) and income
      that belongs to no pool at all (unticked subjects, Board Admission). */
   var partnerSubjectIncome = 0, partnerSubjectByName = {}, unassignedIncome = 0;
+  /* v1.5.11: every admission fee, 100% into the expense/common pool. */
+  var admissionIncome = 0;
   /* v1.4.84: gross collected on owner-taught subjects per teacher
      (all shifts), so Teacher Pay shows Ahmed / Sajjad collected
      instead of Rs 0 while their subject fees are coming in. */
@@ -7520,10 +7521,15 @@ function shiftSplitFor(month){
     if(p.type === 'board'){
       var bAmt = num(p.amount_received) + num(p.admission_fee);
       income += bAmt;
-      incomeByCourse['Board Admission'] = (incomeByCourse['Board Admission'] || 0) + bAmt;
+      incomeByCourse['Board Admission'] = (incomeByCourse['Board Admission'] || 0) + num(p.amount_received);
       /* v1.4.53: Board Admission is not a listed funding subject - it never
-         enters the common pool or the expenses pool. */
-      unassignedIncome += bAmt;
+         enters the common pool or the expenses pool. v1.5.11: but its
+         admission fee still goes 100% to the pool, like every admission. */
+      unassignedIncome += num(p.amount_received);
+      if(num(p.admission_fee) > 0){
+        admissionIncome += num(p.admission_fee);
+        incomeByCourse['Admission Fee'] = (incomeByCourse['Admission Fee'] || 0) + num(p.admission_fee);
+      }
       return;
     }
     /* v1.4.84: per-subject slices, the same allocation the Subject-wise
@@ -7536,6 +7542,11 @@ function shiftSplitFor(month){
       if(amt <= 0) return;
       income += amt;
       incomeByCourse[e.subject || 'Other'] = (incomeByCourse[e.subject || 'Other'] || 0) + amt;
+      /* v1.5.11: admission fee slice - 100% expense/common pool.
+         Checked before morning / programming / office / teacher /
+         ticked / unassigned, so no branch can divert it and no
+         teacher (English 70% included) earns a share on it. */
+      if(e.admission){ admissionIncome += amt; return; }
       var st = studentByRoll(e.roll);
       var subj = subjectByName(e.subject || '');
       if(subj && subj.teacher && isOwnerTeacher(subj.teacher))
@@ -7600,7 +7611,8 @@ function shiftSplitFor(month){
   var programmingInPool = progTicked ? programmingTotal : 0;
   /* v1.4.81: Difference Added for THIS month joins the pool - it first
      satisfies expenses, the remainder splits equally between owners. */
-  var basePool = tickedSubjectsShare + teacherCommission + differenceAdded;
+  /* v1.5.11: admissionIncome joins the pool in full. */
+  var basePool = tickedSubjectsShare + teacherCommission + differenceAdded + admissionIncome;
   var fundingPool = basePool + programmingInPool;
   var expenseCovered = Math.min(expense, fundingPool);
   var expenseUncovered = expense - expenseCovered;
@@ -7658,7 +7670,7 @@ function shiftSplitFor(month){
     distributable:distributable, ownerShare:ownerShare, taken:taken, inHand:income + differenceAdded - expense - teacherPaidTotal - _takenTotal,
     toGive:toGive, toGiveTotal:toGiveTotal,
     ownerTotals:ownerTotals, partnerTotals:partnerTotals, owners:owners, morningLeadName:lead ? lead.name : '', morningOtherNames:morningOthers.map(function(p){ return p.name; }), morningLeadTotal:morningLeadTotal, morningOtherTotal:morningOtherTotal, programmingOwnerName:progOwner ? progOwner.name : '', morningShares:partners.map(function(p){ return {name:p.name, amount:morningByKey[partnerKey(p.name)] || 0}; }),
-    partnerSubjectIncome:partnerSubjectIncome, partnerSubjectByName:partnerSubjectByName, ownerSubjectByName:ownerSubjectByName, unassignedIncome:unassignedIncome,
+    partnerSubjectIncome:partnerSubjectIncome, partnerSubjectByName:partnerSubjectByName, ownerSubjectByName:ownerSubjectByName, unassignedIncome:unassignedIncome, admissionIncome:admissionIncome,
     expenseFundingSubjects:expenseFundingSubjects(), expenseFundingPool:fundingPool, expenseCovered:expenseCovered, expenseUncovered:expenseUncovered, tickedAcademyShare:tickedAcademyShare, tickedSubjectsShare:tickedSubjectsShare, teacherCommission:teacherCommission, differenceAdded:differenceAdded, programmingInPool:programmingInPool, expensePoolRemaining:expensePoolRemaining, commonPoolLabel:expenseFundingSubjects().join(' / ')};
 }
 
@@ -7673,8 +7685,10 @@ function expensePoolBreakdownHTML(s){
   var prog = num(s.programmingInPool);
   var pool = num(s.expenseFundingPool != null ? s.expenseFundingPool : (ticked + commission + prog));
   var diff = num(s.differenceAdded);
+  var adm = num(s.admissionIncome);
   var html = '<p style="margin:6px 0">Expense pool: ticked subjects (' + esc(s.commonPoolLabel || 'DIT / CIT') + ') <b>' + rs(ticked) + '</b>'
     + ' + teacher commission (academy share) <b>' + rs(commission) + '</b>'
+    + (adm ? ' + Admission fee (100% in pool) <b>' + rs(adm) + '</b>' : '')
     + (diff ? ' + Difference Added <b>' + rs(diff) + '</b>' : '')
     + (prog ? ' + Programming (ticked) <b>' + rs(prog) + '</b>' : '')
     + ' = <b>' + rs(pool) + '</b><br>'
@@ -10027,9 +10041,9 @@ function teacherPayFigures(name, s){
   }
   return {expected:expected, collected:collected, paid:paid,
     payableNow:collected - paid,
-    /* Collected can pass Expected when arrears or admission fee arrive
-       (English share basis includes admission) - remaining never shows
-       negative. */
+    /* Collected can pass Expected when arrears arrive - remaining
+       never shows negative. (v1.5.11: admission fee is pool money,
+       never in a teacher's collected share.) */
     remainingExpected:Math.max(0, expected - collected)};
 }
 function payableNowText(v){
@@ -10112,6 +10126,7 @@ function renderTeacherPay(){
      (+ Programming only if ticked). Expenses come out of that pool and
      the remainder is split equally between the owners. */
   var ownRowsArr = [['Ticked subjects share (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.tickedSubjectsShare], ['Teacher commission (academy share)', s.teacherCommission]];
+  if(s.admissionIncome) ownRowsArr.push(['Admission fee (100% in the pool)', s.admissionIncome]);
   if(s.differenceAdded) ownRowsArr.push(['Difference Added (this month)', s.differenceAdded]);
   if(s.programmingInPool) ownRowsArr.push(['Programming (ticked, in the pool)', s.programmingInPool]);
   ownRowsArr = ownRowsArr.concat([['Expense pool total', s.expenseFundingPool], ['Expenses (paid from the expense pool)', s.expenseCovered], ['Remaining for owners', s.distributable], ['Each owner share (equal split)', s.ownerShare]]).concat(_takenRows);
@@ -11371,9 +11386,8 @@ async function reverseChallan(id){
      per student first (familySplit / challan allocations, so a family
      payment credits each sibling), then settled across the student's
      subjects in allocation order - the same order the fee preview and
-     receipt use (subjectSettlementFor). Admission fee counts under
-     the subject whose share basis includes it (English), else the
-     student's main subject.
+     receipt use (subjectSettlementFor). v1.5.11: admission fee counts
+     under its own Admission Fee row, 100% academy/pool, no teacher.
    - Discount: discount given that month, split after the cash.
    - Remaining: balance still due on that month's challans.
    - Teacher / Owner share + Academy commission: from Collected, using
@@ -11429,16 +11443,14 @@ function subjSplitSequential(st, amount, alreadySettled){
 function subjShareSplit(st, subject, amount, admission){
   amount = num(amount);
   if(amount <= 0) return {teacher:0, academy:0};
+  /* v1.5.11: admission fee is 100% academy/pool for every subject
+     and shift - before morning, owner and teacher branches. */
+  if(admission) return {teacher:0, academy:amount};
   if(studentShift(st) === 'Morning') return {teacher:0, academy:amount};
   var subj = subjectByName(subject);
   if(subj && subj.teacher && isOwnerTeacher(subj.teacher)) return {teacher:amount, academy:0};
   if(realSubjectTeacher(subject)){
     var rule = (fbData.shareRules || {})[subject] || {teacherPct:70, basis:'received'};
-    /* v1.4.84: admission fee earns the teacher a share only when the
-       subject basis includes it (English received+adm); otherwise the
-       whole admission slice is academy commission. Finance and the
-       Subject-wise report both come through here, so they agree. */
-    if(admission && rule.basis !== 'received+adm') return {teacher:0, academy:amount};
     var pct = Math.max(0, Math.min(100, num(rule.teacherPct)));
     return {teacher:amount * pct / 100, academy:amount * (100 - pct) / 100};
   }
@@ -12406,7 +12418,7 @@ function exportReport(kind){
     downloadFile('fscc-subject-collection-' + scr.month + '.csv', reportRowsToCSV(scr.headers, scr.rows), 'text/csv');
   } else if(kind === 'finance'){
     var _takenRows2 = ownerTakenRows(s);
-    var rows = [['Total income', s.income], ['Ticked subjects share (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.tickedSubjectsShare], ['Teacher commission (academy share)', s.teacherCommission], ['Difference Added (this month)', s.differenceAdded || 0], ['Expense pool total', s.expenseFundingPool], ['Total expenses', s.expense], ['Expenses covered from the pool', s.expenseCovered], ['Remaining', s.remaining], ['Teacher shares set aside', s.teacherTotal], ['Remaining for owners (distributable)', s.distributable], ['Owner share each (equal split)', s.ownerShare]].concat(_takenRows2).concat([['In-hand cash', s.inHand], ['Still to give', s.toGiveTotal]]);
+    var rows = [['Total income', s.income], ['Ticked subjects share (' + (s.commonPoolLabel || 'DIT / CIT') + ')', s.tickedSubjectsShare], ['Teacher commission (academy share)', s.teacherCommission], ['Admission fee (100% in the pool)', s.admissionIncome || 0], ['Difference Added (this month)', s.differenceAdded || 0], ['Expense pool total', s.expenseFundingPool], ['Total expenses', s.expense], ['Expenses covered from the pool', s.expenseCovered], ['Remaining', s.remaining], ['Teacher shares set aside', s.teacherTotal], ['Remaining for owners (distributable)', s.distributable], ['Owner share each (equal split)', s.ownerShare]].concat(_takenRows2).concat([['In-hand cash', s.inHand], ['Still to give', s.toGiveTotal]]);
     if(s.expenseUncovered) rows.push(['Uncovered expenses (pool is smaller than expenses)', s.expenseUncovered]);
     downloadFile('fscc-finance-' + FB_MONTH + '.csv', reportRowsToCSV(['Item', 'Amount (Rs)'], rows), 'text/csv');
   }
@@ -13277,8 +13289,8 @@ function renderTcShareInputs(list){
   subs.forEach(function(n){
     var r = (fbData.shareRules || {})[n] || {};
     var pct = (r.teacherPct != null && r.teacherPct !== '') ? r.teacherPct : ((SHARE_DEFAULTS[n] || {}).teacherPct != null ? SHARE_DEFAULTS[n].teacherPct : 70);
-    var basis = (r.basis === 'received+adm' || r.basis === 'received') ? r.basis : ((SHARE_DEFAULTS[n] || {}).basis || 'received');
-    h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0"><span style="min-width:140px"><b>' + esc(n) + '</b></span><label style="font-weight:400">Teacher % <input type="number" min="0" max="100" step="0.5" data-tcshare="' + esc(n) + '" value="' + pct + '" style="width:80px"></label><label style="font-weight:400">Basis <select data-tcsharebasis="' + esc(n) + '" style="width:auto"><option value="received"' + (basis === 'received' ? ' selected' : '') + '>Received only</option><option value="received+adm"' + (basis === 'received+adm' ? ' selected' : '') + '>Received + Admission fee</option></select></label><span class="note" style="margin:0">Academy: ' + (100 - Number(pct)) + '%</span></div>';
+    var basis = 'received'; /* v1.5.11: admission fee always pool, never in a share basis */
+    h += '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0"><span style="min-width:140px"><b>' + esc(n) + '</b></span><label style="font-weight:400">Teacher % <input type="number" min="0" max="100" step="0.5" data-tcshare="' + esc(n) + '" value="' + pct + '" style="width:80px"></label><label style="font-weight:400">Basis <select data-tcsharebasis="' + esc(n) + '" style="width:auto"><option value="received"' + (basis === 'received' ? ' selected' : '') + '>Received only</option></select></label><span class="note" style="margin:0">Academy: ' + (100 - Number(pct)) + '%</span></div>';
   });
   el.innerHTML = h;
 }
@@ -13290,7 +13302,7 @@ function readTcShares(){
   });
   document.querySelectorAll('select[data-tcsharebasis]').forEach(function(sel){
     var n = sel.getAttribute('data-tcsharebasis');
-    if(n && out[n]) out[n].basis = (sel.value === 'received+adm') ? 'received+adm' : 'received';
+    if(n && out[n]) out[n].basis = 'received'; /* v1.5.11 */
   });
   return out;
 }
