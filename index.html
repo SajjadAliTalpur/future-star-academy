@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.9">
+<meta name="app-version" content="1.5.10">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2637,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.9 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.10 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2735,7 +2735,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.9';
+var APP_VERSION = '1.5.10';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -5950,6 +5950,9 @@ function studentHasSubject(st, subj){
 }
 function teacherStudents(t){
   if(!t) return [];
+  /* v1.5.10: Demo Teacher (reviewer login) has no class/subject
+     assignment - no students, no share, login only. */
+  if(typeof isDemoTeacherRec === 'function' && isDemoTeacherRec(t)) return [];
   var subs = t.subjects || [];
   return sortStudentsByRoll(data.students.filter(function(s){
     if((s.status || 'Active') === 'Left') return false;
@@ -7400,7 +7403,8 @@ function isFundingTicked(name){ return expenseFundingSubjects().indexOf(String(n
 function realSubjectTeacher(subject){
   var subj = subjectByName(subject);
   if(!subj || !subj.teacher || isOwnerTeacher(subj.teacher)) return '';
-  var ok = (fbData.teachers || []).some(function(t){ return t && t.name === subj.teacher; });
+  if(isDemoTeacherName(subj.teacher)) return '';
+  var ok = (fbData.teachers || []).some(function(t){ return t && t.name === subj.teacher && !isDemoTeacherRec(t); });
   return ok ? subj.teacher : '';
 }
 function paymentSubjectSlices(p){
@@ -9948,9 +9952,20 @@ function loadSingleReceipt(){
 }
 
 /* ---------- Teacher pay ---------- */
+/* v1.5.10: Demo Teacher is a reviewer login only (Play Store). It must
+   never appear in finance: its English subject duplicated Sir Sumair's
+   expected share (Rs 28,560 twice). Login stays untouched. */
+function isDemoTeacherName(name){
+  return partnerKey(name) === 'demo teacher';
+}
+function isDemoTeacherRec(t){
+  if(!t) return false;
+  var ph = String(t.phone || '').replace(/\D/g, '');
+  return isDemoTeacherName(t.name) || ph === '03000000001';
+}
 function teacherNamesAll(){
   // v1.4.53: ONLY real added teacher records - never seeded subject-teacher names.
-  return (fbData.teachers || []).map(function(t){ return t.name; }).filter(function(v){ return !!v; });
+  return (fbData.teachers || []).filter(function(t){ return t && t.name && !isDemoTeacherRec(t); }).map(function(t){ return t.name; });
 }
 /* v1.4.83: Teacher Pay clarity (Sir Sumair screenshot, Dec 2026: Share
    Due Rs 27,650, Paid Rs 9,800, Balance Rs 17,850 while some fees had
@@ -9981,6 +9996,7 @@ function teacherExpectedShareByName(name){
 function teacherPayFigures(name, s){
   s = s || financeSummary(FB_MONTH);
   var month = s.month || FB_MONTH;
+  if(isDemoTeacherName(name)) return {expected:0, collected:0, paid:0, payableNow:0, remainingExpected:0};
   var expected = teacherExpectedShareByName(name);
   /* v1.4.84: real teachers accrue teacherDue per subject slice;
      owner-teachers (Ahmed Office Automation, Sajjad Programming)
@@ -9990,6 +10006,25 @@ function teacherPayFigures(name, s){
   activeTeacherPayments().forEach(function(t){
     if(t.teacher === name && monthOf(t.date) === month) paid += num(t.amount_paid);
   });
+  /* v1.5.10: partners (Sir Sajjad Ali, Sir Ahmed Raza) also earn owner
+     pool share + morning share + Programming/own-subject money. That
+     lived only in partnerTotals and never reached this table, so
+     Sajjad showed Rs 0 and Ahmed's morning share was missing.
+     Add owner+morning+programming (partnerSubject is already inside
+     ownerSubjectByName gross, so it is not added twice), and count
+     owner drawings as paid so Payable Now is the real remaining. */
+  var _pt = null;
+  (s.partnerTotals || []).forEach(function(x){ if(partnerKey(x.name) === partnerKey(name)) _pt = x; });
+  if(_pt){
+    /* own-subject gross is already in collected via ownerSubjectByName;
+       take whichever own-subject figure is larger, never both. */
+    var _ownGross = num((s.ownerSubjectByName || {})[name]);
+    var _ownPartner = num(_pt.programming) + num(_pt.partnerSubject);
+    collected = num((s.teacherDue || {})[name]) + Math.max(_ownGross, _ownPartner)
+      + num(_pt.ownerShare) + num(_pt.morning);
+    paid += num(_pt.taken);
+    if(expected < collected) expected = collected;
+  }
   return {expected:expected, collected:collected, paid:paid,
     payableNow:collected - paid,
     /* Collected can pass Expected when arrears or admission fee arrive
@@ -10088,8 +10123,18 @@ function renderTeacherPay(){
   if(s.partnerSubjectIncome) subjRowsArr.push(['Partner-subject income (Office / Graphics - goes to its teacher, not the pool)', s.partnerSubjectIncome]);
   if(s.unassignedIncome) subjRowsArr.push(['Unassigned income (not in any pool)', s.unassignedIncome]);
   var subjRows = subjRowsArr.map(function(r){ return '<tr><td>' + r[0] + '</td><td><b>' + rs(r[1]) + '</b></td></tr>'; }).join('');
+  /* v1.5.10: per-partner owner + morning breakdown - this is where
+     Sajjad's owner share and Ahmed's morning share actually show. */
+  var partnerRows = (s.partnerTotals || []).map(function(o){
+    var ownSubj = num(o.programming) + num(o.partnerSubject);
+    var total = num(o.ownerShare) + num(o.morning) + ownSubj;
+    return '<tr><td class="tp-teacher-cell">' + esc(o.name) + (o.role ? ' <span class="note">(' + esc(o.role) + ')</span>' : '') + '</td><td>' + rs(o.ownerShare) + '</td><td>' + rs(o.morning) + '</td><td>' + rs(ownSubj) + '</td><td><b>' + rs(total) + '</b></td><td>' + rs(o.taken) + '</td><td><b>' + rs(total - num(o.taken)) + '</b></td></tr>';
+  }).join('');
   html = '<div class="portal-section"><h4 style="margin-top:0;color:var(--blue)">Owners - Expense Pool</h4>'
     + '<div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + ownRows + '</tbody></table></div>'
+    + '<h4 style="color:var(--blue)">Owner &amp; Morning Share (per partner)</h4>'
+    + '<div class="table-scroll"><table class="tp-month-table"><thead><tr><th>Partner</th><th>Owner Share (pool)</th><th>Morning Share</th><th>Programming / Own Subject</th><th>Total</th><th>Taken</th><th>Remaining</th></tr></thead><tbody>' + partnerRows + '</tbody></table></div>'
+    + '<p class="note">Morning income: ' + rs(s.morningTotal) + ' - ' + esc(s.morningLeadName || '') + ' (morning lead) gets ' + rs(s.morningLeadTotal) + ', the rest is split between the other partners. Programming stays 100% with ' + esc(s.programmingOwnerName || '') + ' unless ticked in Expenses Funding.</p>'
     + '<h4 style="color:var(--blue)">Teacher Subjects</h4><div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + subjRows + '</tbody></table></div>'
     + '<h4 style="color:var(--blue)">Still To Give (payable now, from collected fees) - Total ' + rs(s.toGiveTotal) + '</h4>'
     + (s.toGive.length ? s.toGive.map(function(g){ return '<p style="margin:4px 0">' + esc(g.who) + ': <b>' + rs(g.amount) + '</b></p>'; }).join('') : '<p>Nothing outstanding.</p>')
@@ -13560,6 +13605,7 @@ function teacherExpectedShareForStudent(teacher, st){
   return Math.round(total);
 }
 function teacherExpectedShare(teacher){
+  if(typeof isDemoTeacherRec === 'function' && isDemoTeacherRec(teacher)) return 0;
   return teacherStudents(teacher).reduce(function(a, st){ return a + teacherExpectedShareForStudent(teacher, st); }, 0);
 }
 function openTeacherDetails(){
