@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.11">
+<meta name="app-version" content="1.5.12">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2637,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.11 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.12 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2735,7 +2735,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.11';
+var APP_VERSION = '1.5.12';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -6848,7 +6848,10 @@ var LAZY_COLLECTIONS = {
   marks:{coll:'academy_marks', key:'marks', render:function(){ if(typeof renderExams === 'function') renderExams(); if(typeof renderAdminResults === 'function') renderAdminResults(); }},
   leaves:{coll:'academy_leaves', key:'leaves', render:function(){ if(typeof renderLeaves === 'function') renderLeaves(); }},
   topics:{coll:'academy_daily_topics', key:'topics', render:function(){ if(typeof renderTopics === 'function') renderTopics(); }},
-  drawingsAll:{coll:'academy_owner_drawings', key:'drawingsAll', render:function(){ if(typeof renderExpenses === 'function') renderExpenses(); }},
+  /* v1.5.12: Owner Taken history lives on Teacher Pay - when the
+     all-time drawings arrive, re-render Teacher Pay and the report
+     too, not only Expenses, or the history stays empty/stale. */
+  drawingsAll:{coll:'academy_owner_drawings', key:'drawingsAll', render:function(){ if(typeof renderExpenses === 'function') renderExpenses(); if(typeof renderTeacherPay === 'function') renderTeacherPay(); if(typeof renderOwnerTakenReport === 'function') renderOwnerTakenReport(); }},
   audit:{coll:'academy_audit', key:'audit', audit:true, render:function(){ if(typeof renderActivityLog === 'function') renderActivityLog(); }}
 };
 function fbLoadLazy(name, force){
@@ -6872,7 +6875,7 @@ function fbLoadLazy(name, force){
 }
 function fbLazyForTab(tab){
   var map = {homework:['homework'], exams:['exams','marks'], results:['exams','marks'],
-    leaves:['leaves'], topics:['topics'], expenses:['drawingsAll'], reports:['drawingsAll'],
+    leaves:['leaves'], topics:['topics'], expenses:['drawingsAll'], reports:['drawingsAll'], teacherpay:['drawingsAll'],
     activity:['audit'], settings:['homework','exams','marks','leaves','topics','drawingsAll','audit']};
   (map[tab] || []).forEach(function(n){ fbLoadLazy(n, n === 'audit'); });
 }
@@ -7629,7 +7632,11 @@ function shiftSplitFor(month){
   var taken = {};
   partners.forEach(function(p){ var _v = takenByKey[partnerKey(p.name)] || 0; taken[p.name] = _v; var _short = p.name.replace(/^Sir\s+/i, ''); if(_short !== p.name) taken[_short] = _v; });
   var teacherPaid = {};
-  activeTeacherPayments().forEach(function(t){ teacherPaid[t.teacher] = (teacherPaid[t.teacher] || 0) + num(t.amount_paid); });
+  /* v1.5.12: also total active teacher payments per partnerKey, so a
+     partner paid from the teachers side counts as paid everywhere.
+     Reversed payments are excluded by activeTeacherPayments(). */
+  var teacherPaidByKey = {};
+  activeTeacherPayments().forEach(function(t){ teacherPaid[t.teacher] = (teacherPaid[t.teacher] || 0) + num(t.amount_paid); var _tk = partnerKey(t.teacher); if(_tk) teacherPaidByKey[_tk] = (teacherPaidByKey[_tk] || 0) + num(t.amount_paid); });
   var toGive = [];
   var teacherNames = [];
   Object.keys(teacherDue).forEach(function(t){ if(teacherNames.indexOf(t) < 0) teacherNames.push(t); });
@@ -7638,6 +7645,9 @@ function shiftSplitFor(month){
      people with a real due or payment (teacherDue/teacherPaid keys) plus
      owner shares. */
   teacherNames.forEach(function(t){
+    /* v1.5.12: partners are settled in the owner/partner balance
+       below - never as a second teacher line for the same person. */
+    if(partners.some(function(p){ return partnerKey(p.name) === partnerKey(t); })) return;
     var bal = (teacherDue[t] || 0) - (teacherPaid[t] || 0);
     if(bal !== 0) toGive.push({who:t, amount:bal});
   });
@@ -7649,12 +7659,14 @@ function shiftSplitFor(month){
     var _prog = (progOwner && partnerKey(progOwner.name) === _k) ? programmingNet : 0;
     var _psub = partnerSubjectByKey[_k] || 0;
     var _osh = isOwnerPartner(p) ? ownerShare : 0;
-    return {id:p.id, name:p.name, role:p.role || '', total:_osh + _morn + _prog + _psub, taken:taken[p.name] || 0, morning:_morn, programming:_prog, partnerSubject:_psub, ownerShare:_osh};
+    var _tp = teacherPaidByKey[_k] || 0;
+    return {id:p.id, name:p.name, role:p.role || '', total:_osh + _morn + _prog + _psub, taken:taken[p.name] || 0, teacherPaid:_tp, paidTotal:(taken[p.name] || 0) + _tp, morning:_morn, programming:_prog, partnerSubject:_psub, ownerShare:_osh};
   }
   var partnerTotals = partners.map(partnerTotalFor);
   var ownerTotals = owners.map(partnerTotalFor);
   ownerTotals.forEach(function(o){
-    var bal = o.total - o.taken;
+    /* v1.5.12: drawings + teacher-side payments both settle the owner. */
+    var bal = o.total - num(o.paidTotal != null ? o.paidTotal : o.taken);
     if(bal !== 0) toGive.push({who:o.name + ' (owner share)', amount:bal});
   });
   var toGiveTotal = 0; toGive.forEach(function(g){ toGiveTotal += g.amount; });
@@ -10018,7 +10030,9 @@ function teacherPayFigures(name, s){
   var collected = num((s.teacherDue || {})[name]) + num((s.ownerSubjectByName || {})[name]);
   var paid = 0;
   activeTeacherPayments().forEach(function(t){
-    if(t.teacher === name && monthOf(t.date) === month) paid += num(t.amount_paid);
+    /* v1.5.12: partnerKey match - 'Sajjad Ali' and 'Sir Sajjad Ali'
+       are the same person, exactly as owner drawings already match. */
+    if(partnerKey(t.teacher) === partnerKey(name) && monthOf(t.date) === month) paid += num(t.amount_paid);
   });
   /* v1.5.10: partners (Sir Sajjad Ali, Sir Ahmed Raza) also earn owner
      pool share + morning share + Programming/own-subject money. That
@@ -10143,7 +10157,9 @@ function renderTeacherPay(){
   var partnerRows = (s.partnerTotals || []).map(function(o){
     var ownSubj = num(o.programming) + num(o.partnerSubject);
     var total = num(o.ownerShare) + num(o.morning) + ownSubj;
-    return '<tr><td class="tp-teacher-cell">' + esc(o.name) + (o.role ? ' <span class="note">(' + esc(o.role) + ')</span>' : '') + '</td><td>' + rs(o.ownerShare) + '</td><td>' + rs(o.morning) + '</td><td>' + rs(ownSubj) + '</td><td><b>' + rs(total) + '</b></td><td>' + rs(o.taken) + '</td><td><b>' + rs(total - num(o.taken)) + '</b></td></tr>';
+    /* v1.5.12: Taken column is drawings + teacher-side payments. */
+    var _paidT = num(o.paidTotal != null ? o.paidTotal : o.taken);
+    return '<tr><td class="tp-teacher-cell">' + esc(o.name) + (o.role ? ' <span class="note">(' + esc(o.role) + ')</span>' : '') + '</td><td>' + rs(o.ownerShare) + '</td><td>' + rs(o.morning) + '</td><td>' + rs(ownSubj) + '</td><td><b>' + rs(total) + '</b></td><td>' + rs(_paidT) + '</td><td><b>' + rs(total - _paidT) + '</b></td></tr>';
   }).join('');
   html = '<div class="portal-section"><h4 style="margin-top:0;color:var(--blue)">Owners - Expense Pool</h4>'
     + '<div class="table-scroll"><table><thead><tr><th>Item</th><th>Amount</th></tr></thead><tbody>' + ownRows + '</tbody></table></div>'
@@ -10255,7 +10271,10 @@ async function saveOwnerDrawing(){
     var rec = {date:date, owner:owner, amount:amount};
     await fb.db.collection('academy_owner_drawings').add(rec);
     fbData.drawings.push(rec);
-    (fbData.drawingsAll = fbData.drawingsAll || []).push(rec);
+    /* v1.5.12: only append to drawingsAll if the full history has
+       actually loaded - a fresh one-entry array would hide every
+       older entry until the lazy load overwrote it. */
+    if(fb._lazyLoaded && fb._lazyLoaded.drawingsAll && Array.isArray(fbData.drawingsAll)) fbData.drawingsAll.push(rec);
     setMsg('odMsg', owner + ' took ' + rs(amount) + ' on ' + date + '.', 'ok');
     $('odAmount').value = '';
     renderTeacherPay();
@@ -10264,19 +10283,25 @@ async function saveOwnerDrawing(){
 /* v1.4.53: Owner Taken history - all time, owner-titled partners only, with
    owner + date-range filters and a running total per owner. */
 function ownerTakenHistoryHTML(fOwner, fFrom, fTo){
+  /* v1.5.12: match owners by partnerKey (Sir/no-Sir are one person),
+     the same way partner Taken already counted them. Exact-name
+     matching hid entries here while they counted in the totals. */
+  var ownerByKey = {};
+  ownersList().forEach(function(p){ ownerByKey[partnerKey(p.name)] = p.name; });
   var owners = ownersList().map(function(p){ return p.name; });
-  var list = (fbData.drawingsAll || fbData.drawings || []).filter(function(d){ return owners.indexOf(d.owner) >= 0; });
-  if(fOwner) list = list.filter(function(d){ return d.owner === fOwner; });
+  var list = (fbData.drawingsAll || fbData.drawings || []).filter(function(d){ return !!ownerByKey[partnerKey(d.owner)]; });
+  if(fOwner) list = list.filter(function(d){ return partnerKey(d.owner) === partnerKey(fOwner); });
   if(fFrom) list = list.filter(function(d){ return (d.date || '') >= fFrom; });
   if(fTo) list = list.filter(function(d){ return (d.date || '') <= fTo; });
   list = list.slice().sort(function(a, b){ return (a.date || '') < (b.date || '') ? -1 : ((a.date || '') > (b.date || '') ? 1 : 0); });
   if(!list.length) return '<p class="note">No owner-taken entries yet.</p>';
   var running = {};
   var rows = list.map(function(d){
-    running[d.owner] = (running[d.owner] || 0) + num(d.amount);
-    return '<tr><td>' + esc(d.date || '') + '</td><td>' + esc(d.owner) + '</td><td><b>' + rs(d.amount) + '</b></td><td>' + rs(running[d.owner]) + '</td></tr>';
+    var _canon = ownerByKey[partnerKey(d.owner)] || d.owner;
+    running[_canon] = (running[_canon] || 0) + num(d.amount);
+    return '<tr><td>' + esc(d.date || '') + '</td><td>' + esc(_canon) + '</td><td><b>' + rs(d.amount) + '</b></td><td>' + rs(running[_canon]) + '</td></tr>';
   }).join('');
-  var totals = owners.map(function(n){ var t = 0; list.forEach(function(d){ if(d.owner === n) t += num(d.amount); }); return t > 0 ? esc(n) + ': <b>' + rs(t) + '</b>' : ''; }).filter(Boolean).join(' · ');
+  var totals = owners.map(function(n){ var t = 0; list.forEach(function(d){ if(partnerKey(d.owner) === partnerKey(n)) t += num(d.amount); }); return t > 0 ? esc(n) + ': <b>' + rs(t) + '</b>' : ''; }).filter(Boolean).join(' · ');
   return '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Owner</th><th>Amount Taken</th><th>Running Total</th></tr></thead><tbody>' + rows + '</tbody></table></div>' + (totals ? '<p style="margin-top:8px">Totals - ' + totals + '</p>' : '');
 }
 function renderOwnerTakenHistory(){
