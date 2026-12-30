@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.12">
+<meta name="app-version" content="1.5.13">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2637,7 +2637,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.12 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.13 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2735,7 +2735,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.12';
+var APP_VERSION = '1.5.13';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -5761,7 +5761,7 @@ var ADMIN_TAB_RENDERERS = {
   fees:['renderFinanceDashboard','renderPaymentsList','renderAdvances'],
   feecollect:['renderFinanceDashboard','renderPaymentsList','renderAdvances','renderChallans'],
   receipts:['renderReceiptSearch'],
-  teacherpay:['renderTeacherPay','renderTeachers','renderSubjects'],
+  teacherpay:['renderTeacherPay','renderPartnerSelects','renderTeachers','renderSubjects'],
   expenses:['renderExpenses','renderPartnerSelects','renderPartners'],
   reports:['renderReports','renderSubjects'],
   attendance:['renderAttendanceAdmin'],
@@ -10185,6 +10185,10 @@ function renderTeacherPay(){
     if(_curV && teacherNamesAll().indexOf(_curV) >= 0) tpView.value = _curV;
     tpView.onchange = renderTpHistory;
   }
+  /* v1.5.13: fill the Owner Taken entry dropdown here too - before,
+     renderPartnerSelects() ran only on the Expenses tab, so opening
+     Teacher Pay directly left the Owner dropdown blank. */
+  renderPartnerSelects();
   renderTpHistory();
   renderOwnerTakenHistory();
 }
@@ -10266,6 +10270,7 @@ async function reverseTeacherPayment(id){
 async function saveOwnerDrawing(){
   if(!fbNeedLive()){ setMsg('odMsg', 'Live data is unavailable. Please try again when the connection returns.', 'err'); return; }
   var owner = $('odOwner').value, amount = num($('odAmount').value), date = $('odDate').value || todayStr();
+  if(!owner){ setMsg('odMsg', 'Please select an owner first.', 'err'); return; }
   if(amount <= 0){ setMsg('odMsg', 'Please enter an amount greater than zero.', 'err'); return; }
   try{
     var rec = {date:date, owner:owner, amount:amount};
