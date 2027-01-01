@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.14">
+<meta name="app-version" content="1.5.15">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2059,8 +2059,8 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <div class="msg" id="tpMsg"></div>
 </div>
 <div class="set-card acc-gold">
-<h4 style="margin-top:0">Payment History - This Month</h4>
-<div style="margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="tpViewTeacher">Teacher:</label><select id="tpViewTeacher" style="width:auto"><option value="">All teachers</option></select><span class="note" style="margin:0">Each payment is saved as its own entry - pay a little at a time.</span></div>
+<h4 style="margin-top:0">Payment History</h4>
+<div style="margin:6px 0 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><label for="tpViewTeacher">Teacher:</label><select id="tpViewTeacher" style="width:auto" onchange="renderTpHistory()"><option value="">All teachers</option></select><label for="tpViewMonth">Month:</label><input id="tpViewMonth" type="month" style="width:auto"><button class="btn small" type="button" onclick="viewTeacherPayMonth(this)">View History</button><button class="btn small outline" type="button" onclick="viewTeacherPayThisMonth()">This Month</button><span class="note" style="margin:0">Each payment is saved as its own entry - pay a little at a time.</span></div>
 <div id="tpHistory"></div>
 </div>
 <div id="tpCards"></div>
@@ -2638,7 +2638,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.14 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.15 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2736,7 +2736,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.14';
+var APP_VERSION = '1.5.15';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -10193,6 +10193,29 @@ function renderTeacherPay(){
   renderTpHistory();
   renderOwnerTakenHistory();
 }
+var tpViewMonth = '';
+var tpViewRows = null;
+function viewTeacherPayThisMonth(){
+  tpViewMonth = ''; tpViewRows = null;
+  var mp = $('tpViewMonth'); if(mp) mp.value = FB_MONTH;
+  renderTpHistory();
+}
+async function viewTeacherPayMonth(btn){
+  var mp = $('tpViewMonth');
+  var month = (mp && mp.value) || FB_MONTH;
+  if(month === FB_MONTH){ viewTeacherPayThisMonth(); return; }
+  if(!fb.db){ showToast('Live data is not connected yet. Please reload the page.', 'err'); return; }
+  setBtnLoading(btn, true, 'Loading...');
+  try{
+    var snap = await fb.db.collection('academy_teacher_payments').where('date', '>=', month + '-01').where('date', '<=', month + '-31').get();
+    var rows = [];
+    snap.forEach(function(d){ var o = d.data(); o.id = d.id; rows.push(o); });
+    tpViewMonth = month; tpViewRows = rows;
+    renderTpHistory();
+  }catch(e){
+    showToast('Could not load payment history for ' + month + '. Please try again.', 'err');
+  }finally{ setBtnLoading(btn, false); }
+}
 function renderTpHistory(){
   var el = $('tpHistory'); if(!el) return;
   var _tp = {};
@@ -10205,17 +10228,29 @@ function renderTpHistory(){
     return '<span style="display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;background:' + (_g === 'Girl' ? '#f9e2ec;color:#9d174d' : (_g === 'Boy' ? '#dbeafe;color:#0b3d91' : '#e8edf5;color:#5a6b85')) + ';font-weight:800;font-size:13px;vertical-align:middle;margin-right:6px">' + esc((name || '?').trim().charAt(0).toUpperCase()) + '</span>';
   }
   var sel = $('tpViewTeacher') ? $('tpViewTeacher').value : '';
+  var _mp = $('tpViewMonth'); if(_mp && !_mp.value) _mp.value = tpViewMonth || FB_MONTH;
   var s = financeSummary(FB_MONTH);
-  var list = fbData.teacherPayments.filter(function(t){ return monthOf(t.date) === FB_MONTH; }).sort(function(a, b){ return (a.date < b.date ? -1 : 1); });
+  var _oldView = !!(tpViewMonth && tpViewRows);
+  var list = (_oldView ? tpViewRows : fbData.teacherPayments.filter(function(t){ return monthOf(t.date) === FB_MONTH; })).slice().sort(function(a, b){ return (a.date < b.date ? -1 : 1); });
   if(sel) list = list.filter(function(t){ return t.teacher === sel; });
   var html = '';
   if(!list.length){
-    html = '<p class="note">No teacher payments recorded this month yet.</p>';
+    html = '<p class="note">' + (_oldView ? 'No teacher payments recorded in ' + esc(tpViewMonth) + '.' : 'No teacher payments recorded this month yet.') + '</p>';
   } else {
     var tot = 0; list.forEach(function(t){ if(!t.reversed) tot += num(t.amount_paid); });
     html = '<div class="table-scroll"><table class="tp-history-table"><thead><tr><th>Date</th><th>Teacher</th><th>Subject</th><th>Amount</th><th>Note</th><th>Status</th><th></th></tr></thead><tbody>';
-    list.forEach(function(t){ html += '<tr><td>' + esc(t.date) + '</td><td class="tp-teacher-cell">' + _tpAv(t.teacher) + esc(t.teacher) + '</td><td>' + esc(t.subject || '') + '</td><td><b>' + rs(t.amount_paid) + '</b></td><td>' + esc(t.note || '') + '</td><td>' + (t.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td>' + (t.reversed ? '' : (t.id ? '<button class="btn small outline" type="button" onclick="reverseTeacherPayment(\'' + t.id + '\')">Reverse</button>' : '')) + '</td></tr>'; });
-    html += '</tbody></table></div><p>Total paid this month: <b>' + rs(tot) + '</b></p>';
+    list.forEach(function(t){ html += '<tr><td>' + esc(t.date) + '</td><td class="tp-teacher-cell">' + _tpAv(t.teacher) + esc(t.teacher) + '</td><td>' + esc(t.subject || '') + '</td><td><b>' + rs(t.amount_paid) + '</b></td><td>' + esc(t.note || '') + '</td><td>' + (t.reversed ? '<b style="color:red">Reversed</b>' : 'Paid') + '</td><td>' + (_oldView || t.reversed ? '' : (t.id ? '<button class="btn small outline" type="button" onclick="reverseTeacherPayment(\'' + t.id + '\')">Reverse</button>' : '')) + '</td></tr>'; });
+    html += '</tbody></table></div><p>Total paid ' + (_oldView ? 'in ' + esc(tpViewMonth) : 'this month') + ': <b>' + rs(tot) + '</b></p>';
+  }
+  if(_oldView){
+    var _perOld = {};
+    tpViewRows.forEach(function(t){ if(!t.reversed) _perOld[t.teacher] = (_perOld[t.teacher] || 0) + num(t.amount_paid); });
+    var _oldRows = Object.keys(_perOld).sort().map(function(n){ return '<tr><td class="tp-teacher-cell">' + _tpAv(n) + esc(n) + '</td><td><b>' + rs(_perOld[n]) + '</b></td></tr>'; }).join('');
+    html += '<h4 style="color:var(--blue)">' + esc(tpViewMonth) + ' - Total Paid Per Teacher</h4>'
+      + '<p class="note">Old month view only. This month figures are not changed.</p>'
+      + (_oldRows ? '<div class="table-scroll"><table><thead><tr><th>Teacher</th><th>Total Paid</th></tr></thead><tbody>' + _oldRows + '</tbody></table></div>' : '<p class="note">No payments in this month.</p>');
+    el.innerHTML = html;
+    return;
   }
   var per = {};
   activeTeacherPayments().forEach(function(t){ if(monthOf(t.date) !== FB_MONTH) return; per[t.teacher] = (per[t.teacher] || 0) + num(t.amount_paid); });
