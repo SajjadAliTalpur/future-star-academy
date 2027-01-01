@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.13">
+<meta name="app-version" content="1.5.14">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2104,6 +2104,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 </div>
 <div class="set-card acc-gold">
 <h4 style="margin-top:0">Expenses</h4>
+<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin-top:6px"><div><label for="exViewMonth">View Month</label><input id="exViewMonth" type="month" style="width:auto"></div><button class="btn small" type="button" onclick="viewExpensesMonth(this)">View Expenses</button><button class="btn small outline" type="button" onclick="viewExpensesThisMonth()">This Month</button></div>
 <div id="exList" style="margin-top:10px"></div>
 </div>
 <div class="set-card acc-teal">
@@ -2637,7 +2638,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.13 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.14 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2735,7 +2736,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.13';
+var APP_VERSION = '1.5.14';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -10359,18 +10360,56 @@ function saveExpenseFunding(){
   setMsg('expFundMsg', 'Expenses funding saved: ' + picked.join(', ') + '.', 'ok');
   renderAdminFinance();
 }
-function renderExpenses(){
-  renderExpensesFunding();
-  var total = 0;
-  fbData.expenses.forEach(function(x){ if(x.type !== 'difference') total += num(x.amount); });
-  var html = '<p><b>Total expenses this month (' + FB_MONTH + '): ' + rs(total) + '</b></p>';
-  var _fs = financeSummary(FB_MONTH);
-  html += expensePoolBreakdownHTML(_fs);
-  html += '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Amount</th><th>Paid By</th><th>Given?</th></tr></thead><tbody>';
-  fbData.expenses.filter(function(x){ return x.type !== 'difference'; }).slice().sort(function(a, b){ return (a.date < b.date ? 1 : -1); }).forEach(function(x){
+var exViewMonth = '';
+var exViewRows = null;
+function expensesTableHTML(rows){
+  var html = '<div class="table-scroll"><table><thead><tr><th>Date</th><th>Item</th><th>Category</th><th>Amount</th><th>Paid By</th><th>Given?</th></tr></thead><tbody>';
+  rows.slice().sort(function(a, b){ return (a.date < b.date ? 1 : -1); }).forEach(function(x){
     html += '<tr><td>' + esc(x.date) + '</td><td>' + esc(x.item) + '</td><td>' + esc(x.category) + '</td><td>' + rs(x.amount) + '</td><td>' + esc(x.paid_by) + '</td><td>' + (x.is_given ? 'Yes' : 'No') + '</td></tr>';
   });
+  if(!rows.length) html += '<tr><td colspan="6">No expenses recorded for this month.</td></tr>';
   html += '</tbody></table></div>';
+  return html;
+}
+function viewExpensesThisMonth(){
+  exViewMonth = ''; exViewRows = null;
+  var mp = $('exViewMonth'); if(mp) mp.value = FB_MONTH;
+  renderExpenses();
+}
+async function viewExpensesMonth(btn){
+  var mp = $('exViewMonth');
+  var month = (mp && mp.value) || FB_MONTH;
+  if(month === FB_MONTH){ viewExpensesThisMonth(); return; }
+  if(!fb.db){ showToast('Live data is not connected yet. Please reload the page.', 'err'); return; }
+  setBtnLoading(btn, true, 'Loading...');
+  try{
+    var snap = await fb.db.collection('academy_expenses').where('date', '>=', month + '-01').where('date', '<=', month + '-31').get();
+    var rows = [];
+    snap.forEach(function(d){ var o = d.data(); o.id = d.id; if(o.type !== 'difference') rows.push(o); });
+    exViewMonth = month; exViewRows = rows;
+    renderExpenses();
+  }catch(e){
+    showToast('Could not load expenses for ' + month + '. Please try again.', 'err');
+  }finally{ setBtnLoading(btn, false); }
+}
+function renderExpenses(){
+  renderExpensesFunding();
+  var mp = $('exViewMonth'); if(mp && !mp.value) mp.value = exViewMonth || FB_MONTH;
+  var html = '';
+  if(exViewMonth && exViewRows){
+    var oldTotal = 0;
+    exViewRows.forEach(function(x){ oldTotal += num(x.amount); });
+    html += '<p><b>Total expenses (' + esc(exViewMonth) + '): ' + rs(oldTotal) + '</b></p>';
+    html += '<p class="note">Old month view only. This month expense pool and owner shares are not changed.</p>';
+    html += expensesTableHTML(exViewRows);
+  }else{
+    var total = 0;
+    fbData.expenses.forEach(function(x){ if(x.type !== 'difference') total += num(x.amount); });
+    html += '<p><b>Total expenses this month (' + FB_MONTH + '): ' + rs(total) + '</b></p>';
+    var _fs = financeSummary(FB_MONTH);
+    html += expensePoolBreakdownHTML(_fs);
+    html += expensesTableHTML(fbData.expenses.filter(function(x){ return x.type !== 'difference'; }));
+  }
   var el = $('exList'); if(el) el.innerHTML = html;
   renderDifferenceAdded();
 }
