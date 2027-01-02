@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="1.5.15">
+<meta name="app-version" content="1.5.16">
 <title>Future Star Computer &amp; Tuition Center - Shahdadpur</title>
 <meta name="description" content="Future Star Computer & Tuition Center (FSCC), Shahdadpur. Evening classes from 4:00 PM - Programming, English, Science and Mathematics. Timetable, results, notes and videos.">
 <link rel="icon" type="image/png" href="logo.png">
@@ -2638,7 +2638,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <p class="note" id="rollProgress" style="margin-top:6px"></p>
 <p class="note" id="rollLastAttempt" style="margin-top:6px"></p>
 <p class="note" id="rollDiag" style="margin-top:6px"></p>
-<p class="note" style="margin-top:6px">Roll tool v1.5.15 - this page checks for new versions itself; no hard refresh needed.</p>
+<p class="note" style="margin-top:6px">Roll tool v1.5.16 - this page checks for new versions itself; no hard refresh needed.</p>
 <div class="msg" id="rollMsg"></div>
 </div>
 <div class="set-card acc-blue" id="brandingCard">
@@ -2736,7 +2736,7 @@ body.portal-open .modal#parentPanel,body.portal-open .modal#teacherPanel{backgro
 <script>
 /* v1.4.54: APP_VERSION - single source of truth for the auto hard-refresh (brief §9).
    Must match <meta name="app-version"> and the visible "Roll tool v1.4.83" stamp. */
-var APP_VERSION = '1.5.15';
+var APP_VERSION = '1.5.16';
 /* v1.5.0: admin-editable branding. Name, city line, tagline and logo
    live in data.branding (localStorage) and in their own Firestore doc
    academy_settings/branding, so the protected site-doc functions stay
@@ -10254,12 +10254,46 @@ function renderTpHistory(){
   }
   var per = {};
   activeTeacherPayments().forEach(function(t){ if(monthOf(t.date) !== FB_MONTH) return; per[t.teacher] = (per[t.teacher] || 0) + num(t.amount_paid); });
+  var _totPayable = 0, _totFees = 0, _totTeacher = 0, _totAcademy = 0;
   var rows = teacherNamesAll().map(function(t){
     var f = teacherPayFigures(t, s);
-    return '<tr><td class="tp-teacher-cell">' + _tpAv(t) + esc(t) + '</td><td>' + rs(f.expected) + '</td><td>' + rs(f.collected) + '</td><td>' + rs(f.paid) + '</td><td><b>' + payableNowText(f.payableNow) + '</b></td><td>' + rs(f.remainingExpected) + '</td><td><button class="btn small" type="button" data-teacher="' + esc(t) + '" onclick="payTeacherShare(this.dataset.teacher)">Pay</button></td></tr>';
+    if(num(f.payableNow) > 0) _totPayable += num(f.payableNow);
+    /* Full estimate breakdown: this teacher students subject fees,
+       split teacher vs academy by the same share % as expected share. */
+    var rec = null;
+    (fbData.teachers || []).forEach(function(x){ if(x && x.name === t) rec = x; });
+    var subs = [];
+    function _addSub(v){ v = String(v || '').trim(); if(v && subs.indexOf(v) < 0) subs.push(v); }
+    if(rec){ (rec.subjects || []).forEach(_addSub); _addSub(rec.subject); _addSub(rec.course); }
+    (fbData.subjects || []).forEach(function(sj){ if(sj && sj.teacher === t) _addSub(sj.name); });
+    var gross = 0, tShare = 0, studCount = 0;
+    teacherStudents({name:t, subjects:subs}).forEach(function(st){
+      var hasChallan = studentChallans(st.roll).some(function(c){ return c.month === FB_MONTH; })
+        || familyChallansFor(st.roll).some(function(c){ return c.month === FB_MONTH; });
+      if(!hasChallan) return;
+      var lines = studentFeeLines(st);
+      var mine = lines.filter(function(l){ return subs.indexOf(l.name) >= 0; });
+      if(!mine.length) return;
+      studCount++;
+      mine.forEach(function(l){
+        var fee = l.fee;
+        if(fee == null) fee = lines.length ? effectiveFee(st) / lines.length : 0;
+        gross += num(fee);
+        tShare += num(fee) * estTeacherPct(l.name) / 100;
+      });
+    });
+    gross = Math.round(gross); tShare = Math.round(tShare);
+    var aShare = Math.max(0, gross - tShare);
+    _totFees += gross; _totTeacher += tShare; _totAcademy += aShare;
+    var subLabel = subs.map(function(n){ return esc(n) + ' ' + estTeacherPct(n) + '%'; }).join(', ');
+    return '<tr><td class="tp-teacher-cell">' + _tpAv(t) + esc(t) + (subLabel ? '<br><span class="note">' + subLabel + '</span>' : '') + '</td>'
+      + '<td>' + studCount + '</td><td>' + rs(gross) + '</td><td>' + rs(tShare) + '</td><td>' + rs(aShare) + '</td>'
+      + '<td>' + rs(f.collected) + '</td><td>' + rs(f.paid) + '</td><td><b>' + payableNowText(f.payableNow) + '</b></td><td>' + rs(f.remainingExpected) + '</td>'
+      + '<td><button class="btn small" type="button" data-teacher="' + esc(t) + '" onclick="payTeacherShare(this.dataset.teacher)">Pay</button></td></tr>';
   }).join('');
-  html += '<h4 style="color:var(--blue)">This Month - Expected vs Collected vs Paid</h4>'
-    + '<div class="table-scroll"><table class="tp-month-table"><thead><tr><th>Teacher</th><th>Total Expected Share (full month)</th><th>Share from Collected Fees (fees received so far)</th><th>Paid (all instalments)</th><th>Payable Now (amount that should be with the admin)</th><th>Remaining Expected (when the remaining fees arrive)</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
+  html += '<h4 style="color:var(--blue)">This Month - Full Estimate Per Teacher</h4>'
+    + '<p style="font-size:1.05rem"><b>Total held by academy for teachers: ' + rs(_totPayable) + '</b> - amount from collected fees still to pay. Estimate below: students subject fees <b>' + rs(_totFees) + '</b> = teachers <b>' + rs(_totTeacher) + '</b> + academy <b>' + rs(_totAcademy) + '</b> (full month, if all fees arrive; owners also get pool/morning share in collected column).</p>'
+    + '<div class="table-scroll"><table class="tp-month-table"><thead><tr><th>Teacher (subject share %)</th><th>Students</th><th>Total Fees Estimate (full month)</th><th>Teacher Share (full month)</th><th>Academy Share (full month)</th><th>Share From Collected Fees</th><th>Already Paid</th><th>To Pay Teacher (held by academy)</th><th>Will Get When Remaining Fees Arrive</th><th></th></tr></thead><tbody>' + rows + '</tbody></table></div>';
   el.innerHTML = html;
 }
 
